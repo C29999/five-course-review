@@ -38,4 +38,8 @@
   };
 
   window.LEARNING_EXAM_BANK = { version: 1, updated: "2026-12-22", exams: [sig] };
+  for (const question of sig.questions) {
+    question.signalChapter = 4;
+    question.focusLabel = "信号与系统 · 第四章 信号的频域分析";
+  }
 })();

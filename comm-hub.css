@@ -1,0 +1,56 @@
+#course2 .subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 20px}
+#course2 .subnav button{justify-content:center;padding:13px 10px 11px;border-radius:11px 11px 0 0;text-align:center;font-size:16px}
+#course2 .subnav button[aria-pressed=true]{background:#f1edf8;color:#543580}
+#course2.comm-hub-ready [data-pane="chapters"],
+#course2.comm-hub-ready > .curriculum,
+#course2.comm-hub-ready [data-pane="study"],
+#course2.comm-hub-ready [data-pane="speed"],
+#course2.comm-hub-ready [data-pane="map"],
+#course2.comm-hub-ready [data-pane="deep"],
+#course2.comm-hub-ready [data-pane="ref"]{display:none!important}
+#course2.comm-hub-ready .focus-links{display:none!important}
+#course2.comm-hub-ready .focus-tools>.focus-heading{margin-bottom:6px}
+#course2.comm-hub-ready .focus-tools>.focus-heading h3{font-size:25px}
+#course2.comm-hub-ready .focus-tools>p{max-width:850px}
+#course2.comm-hub-ready .focus-item{scroll-margin-top:86px}
+#course2.comm-hub-ready .focus-target-flash{outline:3px solid #d58a20;outline-offset:3px;box-shadow:0 10px 30px #6c4a1f25;transition:outline-color .25s,box-shadow .25s}
+
+.hub-practice-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:4px 0 14px;padding:2px 0 14px;border-bottom:1px solid #d6e2de}
+.hub-practice-head h3{margin:0 0 5px;font-size:25px;color:#39265b}
+.hub-practice-head p{margin:0;color:#5e7378;font-size:13px;line-height:1.65}
+.hub-practice-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.hub-exam-open{display:inline-flex;align-items:center;gap:8px;border:1px solid #0a6c58;border-radius:10px;background:#0a6c58;color:#fff;padding:9px 13px;font-size:14px;font-weight:700;white-space:nowrap}
+.hub-exam-open:hover{background:#087d66;color:#fff}
+.hub-exam-open b{border-radius:6px;background:#d8ffab;color:#0b4e43;padding:1px 6px;font-size:12px}
+
+#course2.comm-hub-ready [data-pane="practice"] .examtools{margin:0 0 8px}
+#course2.comm-hub-ready [data-pane="practice"] .banktext{margin:10px 0 6px;color:#526e74;line-height:1.7}
+#course2.comm-hub-ready [data-pane="practice"] .bankinfo{display:none!important}
+#course2.comm-hub-ready [data-pane="practice"] .examcard{padding-top:18px}
+#course2.comm-hub-ready [data-pane="practice"] .examcard .trail{margin-top:10px}
+
+.q-focus-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.q-focus-link{display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid #d5c8e6;border-radius:8px;background:#f5f1fb;color:#50377a;padding:6px 9px;text-align:left;font-size:12.5px;line-height:1.45}
+.q-focus-link:hover{background:#ebe3f7;color:#3f2968}
+.q-focus-link span{font-weight:700}
+.q-focus-link b{flex:none;color:#5f3d92;font-size:11.5px}
+.q-familiar{border:1px solid #d8bd80;border-radius:999px;background:#fffaf0;color:#805713;padding:5px 9px;font-size:12px;font-weight:700}
+.q-familiar:hover{background:#fff2d6;color:#6e4700}
+.q-familiar[aria-pressed=true]{border-color:#e19a12;background:#ffefc2;color:#6a4300}
+
+@media(max-width:760px){
+  #course2 .subnav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #course2 .subnav button{font-size:14px!important;padding:11px 4px 9px!important}
+  .hub-practice-head{align-items:flex-start;flex-direction:column;gap:10px}
+  .hub-practice-actions{justify-content:flex-start}
+  .q-focus-row{align-items:flex-start;flex-direction:column}
+  .q-focus-link,.q-familiar{width:100%;justify-content:space-between}
+  .q-familiar{width:auto}
+}
+@media(max-width:365px){
+  .q-focus-link{border-radius:7px;padding:6px 8px}
+  .hub-practice-head h3{font-size:22px}
+}
+@media print{
+  .hub-practice-head,.q-focus-row,.q-familiar{display:none!important}
+}
