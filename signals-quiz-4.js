@@ -38,8 +38,21 @@
   };
 
   window.LEARNING_EXAM_BANK = { version: 1, updated: "2026-12-22", exams: [sig] };
+  const topicByQuestion = {
+    1: "s-22–23", 2: "s-31", 3: "s-28", 4: "s-28", 5: "s-24–27",
+    6: "s-24–27", 7: "s-28", 8: "s-22–23", 9: "s-22–23", 10: "s-22–23",
+    11: "s-24–27", 12: "s-24–27", 13: "s-28", 14: "s-28", 15: "s-28",
+    16: "s-24–27", 17: "s-28", 18: "s-28", 19: "s-31", 20: "s-31",
+  };
+  const topicLabels = {
+    "s-22–23": "判断跳变点的收敛值，计算谐波功率",
+    "s-24–27": "用六组常用变换对求频谱",
+    "s-28": "同时缩放和移位时求相位",
+    "s-31": "判断四种运算后的最小采样率",
+  };
   for (const question of sig.questions) {
     question.signalChapter = 4;
-    question.focusLabel = "信号与系统 · 第四章 信号的频域分析";
+    question.signalFocusId = topicByQuestion[question.id];
+    question.focusLabel = topicLabels[question.signalFocusId] || "信号与系统 · 信号的频域分析";
   }
 })();

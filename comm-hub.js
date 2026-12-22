@@ -45,6 +45,12 @@
     if (!root || !root.querySelector(".comm-focus")) return;
     const familiar = loadFamiliar();
     const focusMap = new Map();
+    const testCount = [window.LEARNING_COMM_QUIZ_1, ...(window.LEARNING_EXAM_BANK?.exams || [])]
+      .filter(Boolean)
+      .reduce((sum, exam) => sum + exam.questions.length, 0);
+    const homeworkCount = (window.LEARNING_COMM_HOMEWORK_BANK?.exams || [])
+      .reduce((sum, exam) => sum + exam.questions.length, 0);
+    const learningCount = testCount + homeworkCount;
 
     for (const item of root.querySelectorAll(".focus-item")) {
       const id = Number(item.dataset.focus);
@@ -64,7 +70,7 @@
       subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button>';
     }
     const counts = root.querySelector(".hero .counts");
-    if (counts) counts.innerHTML = "39 个考点/知识点 <i></i> 85 道基础题 <i></i> 44 道学习通原题";
+    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> 85 道基础题 <i></i> ${learningCount} 道学习通题`;
 
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";
@@ -116,7 +122,7 @@
       head.innerHTML = `
         <div><h3>刷题</h3><p id="hub-practice-note"></p></div>
         <div class="hub-practice-actions">
-          <button class="hub-exam-open" id="hub-exam-open" type="button"><span>学习通原题</span><b>44 题</b></button>
+          <button class="hub-exam-open" id="hub-exam-open" type="button"><span>学习通题库</span><b>${learningCount} 题</b></button>
         </div>`;
       practice.insertBefore(head, practice.firstChild);
       const note = head.querySelector("#hub-practice-note");
@@ -235,10 +241,22 @@
     if (window.LearningExamDrawer?.close) window.LearningExamDrawer.close();
     const nav = document.querySelector('nav [data-n="1"]');
     if (nav && nav.getAttribute("aria-pressed") !== "true") nav.click();
-    document.querySelector('#modes [data-mode="learn"]')?.click();
+    if (typeof window.setSignalTab === "function") window.setSignalTab("knowledge");
+    else document.querySelector('#modes [data-mode="learn"]')?.click();
     setTimeout(() => {
-      document.querySelector(`#reading [data-chapter="${Number(chapter)}"]`)?.click();
-      document.querySelector("#reading")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      if (typeof chapter === "string" && chapter.startsWith("s-")) {
+        document.querySelector('#reading [data-chapter="all"]')?.click();
+        setTimeout(() => {
+          const item = document.getElementById(chapter);
+          if (!item) return;
+          item.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+          item.classList.add("sig-topic-flash");
+          setTimeout(() => item.classList.remove("sig-topic-flash"), 1900);
+        }, 30);
+      } else {
+        document.querySelector(`#reading [data-chapter="${Number(chapter)}"]`)?.click();
+        document.querySelector("#reading")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      }
     }, 60);
   }
 

@@ -2,10 +2,11 @@
 (function () {
   "use strict";
   const legacy = window.LEARNING_EXAM_BANK?.exams?.find((exam) => exam.id === "signals-quiz-4");
-  const exams = [window.LEARNING_COMM_QUIZ_1, legacy].filter(Boolean);
+  const homework = window.LEARNING_COMM_HOMEWORK_BANK?.exams || [];
+  const exams = [window.LEARNING_COMM_QUIZ_1, ...homework, legacy].filter(Boolean);
   if (!exams.length) return;
 
-  const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", calc: "计算" };
+  const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算" };
   const STORE_KEY = "learning-exam-progress-v2";
   const state = {
     exam: exams[0],
@@ -40,6 +41,16 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(savedProgress));
     } catch (_) {}
+  }
+  function recordAttempt(question, correct) {
+    const record = examRecord();
+    if (!Array.isArray(record.attempts)) record.attempts = [];
+    record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now() });
+    if (record.attempts.length > 300) record.attempts.splice(0, record.attempts.length - 300);
+    persist();
+    window.dispatchEvent(new CustomEvent("study-progress-change", {
+      detail: { examId: state.exam.id, qid: String(question.id), correct: !!correct },
+    }));
   }
   function examRecord(examId = state.exam.id) {
     const key = String(examId);
@@ -148,6 +159,20 @@
         };
       }
     }
+    if (question.signalFocusId) {
+      const focus = window.SIGNAL_FOCUS_MAP?.get?.(question.signalFocusId);
+      const stars = focus?.stars || 3;
+      return {
+        kind: "signal",
+        id: question.signalFocusId,
+        chapter: question.signalChapter,
+        stars,
+        score: focus?.score || stars * 100,
+        title: focus?.title || question.focusLabel || "信号的频域分析",
+        meta: focus ? `信号与系统 · 第 ${focus.chapter} 章` : "信号与系统 · 第四章",
+        label: `信号与系统 · ${focus?.title || question.focusLabel || "信号的频域分析"}`,
+      };
+    }
     if (question.signalChapter) {
       return {
         kind: "signal",
@@ -183,6 +208,7 @@
   }
   function answerDisplay(question) {
     if (question.type === "calc") return "参考解答见下方";
+    if (question.type === "short") return "参考解答见解析";
     if (question.type === "judge") {
       const raw = String(question.answer);
       return raw === "对" ? "A · 对" : raw === "错" ? "B · 错" : raw;
@@ -190,7 +216,15 @@
     return Array.isArray(question.answer) ? question.answer.join("、") : String(question.answer);
   }
 
-  function openDrawer() {
+  function openDrawer(examId) {
+    if (typeof examId === "string") {
+      const selected = exams.find((exam) => exam.id === examId);
+      if (selected) {
+        state.exam = selected;
+        state.type = "all";
+        state.retry = [];
+      }
+    }
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     showSetup();
@@ -325,7 +359,7 @@
       }).join("")}</div>`
       : "";
     const submitLabel = objective ? (isMultiple ? "提交多选答案" : "提交答案") : "显示答案与解析";
-    const hint = objective ? (isMultiple ? "可多选，选好后提交" : "请选择一个选项") : "先自己写出完整过程";
+    const hint = objective ? (isMultiple ? "可多选，选好后提交" : "请选择一个选项") : question.type === "fill" ? "先写出你的答案" : question.type === "short" ? "先自己组织答案" : "先自己写出完整过程";
     card.innerHTML = `
       ${progress(state.pos, state.queue.length)}
       <div class="le-meta">
@@ -387,7 +421,7 @@
     if (!knowledge) return;
     setTimeout(() => {
       if (knowledge.kind === "comm" && typeof window.openCommFocus === "function") window.openCommFocus(knowledge.id);
-      else if (knowledge.kind === "signal" && typeof window.openSignalsKnowledge === "function") window.openSignalsKnowledge(knowledge.chapter);
+      else if (knowledge.kind === "signal" && typeof window.openSignalsKnowledge === "function") window.openSignalsKnowledge(knowledge.id || knowledge.chapter);
     }, 0);
   }
 
@@ -467,6 +501,7 @@
       state.retry.push(question);
       setWrong(question, true);
     }
+    recordAttempt(question, good);
     markOptions(question);
     $("#le-before-submit").remove();
     renderReveal(question, state.outcome);
@@ -485,6 +520,7 @@
       state.retry.push(question);
       setWrong(question, true);
     }
+    recordAttempt(question, kind === "known");
     finishQuestion();
   }
 
@@ -530,7 +566,11 @@
   }
 
   launcher.onclick = openDrawer;
-  window.LearningExamDrawer = { open: openDrawer, close: closeDrawer };
+  window.LearningExamDrawer = {
+    open: openDrawer,
+    close: closeDrawer,
+    getProgress: () => JSON.parse(JSON.stringify(savedProgress)),
+  };
   $("#le-close", overlay).onclick = closeDrawer;
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) closeDrawer();
