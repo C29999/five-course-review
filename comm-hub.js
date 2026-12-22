@@ -1,4 +1,4 @@
-/* 通信原理双栏改版：只保留“考点 / 知识点”和“刷题”，并把题目绑定到重难点表。 */
+/* 通信原理三栏改版：考点 / 知识点、刷题、题目曲线分析。 */
 (function () {
   "use strict";
 
@@ -45,9 +45,7 @@
     if (!root || !root.querySelector(".comm-focus")) return;
     const familiar = loadFamiliar();
     const focusMap = new Map();
-    const testCount = [window.LEARNING_COMM_QUIZ_1, ...(window.LEARNING_EXAM_BANK?.exams || [])]
-      .filter(Boolean)
-      .reduce((sum, exam) => sum + exam.questions.length, 0);
+    const testCount = window.LEARNING_COMM_QUIZ_1?.questions.length || 0;
     const homeworkCount = (window.LEARNING_COMM_HOMEWORK_BANK?.exams || [])
       .reduce((sum, exam) => sum + exam.questions.length, 0);
     const learningCount = testCount + homeworkCount;
@@ -67,7 +65,7 @@
 
     const subnav = root.querySelector(".subnav");
     if (subnav) {
-      subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button>';
+      subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="analytics" aria-pressed="false" type="button">题目曲线分析</button>';
     }
     const counts = root.querySelector(".hero .counts");
     if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> 85 道基础题 <i></i> ${learningCount} 道学习通题`;
@@ -135,7 +133,7 @@
       updateSummary();
 
       head.querySelector("#hub-exam-open").onclick = () => {
-        if (window.LearningExamDrawer?.open) window.LearningExamDrawer.open();
+        if (window.LearningExamDrawer?.open) window.LearningExamDrawer.open("comm-all");
         else document.querySelector("#le-launch")?.click();
       };
 
@@ -157,6 +155,7 @@
           button.textContent = value ? "★ 已熟悉" : "☆ 标记熟悉";
         }
         updateSummary();
+        renderCommInsights();
       };
 
       for (const card of cards) {
@@ -180,6 +179,191 @@
           toggleFamiliar(key, !familiar[key]);
         };
       }
+
+      const commChapterNames = new Map([
+        [1, "通信基础知识"], [2, "随机过程与噪声"], [3, "信道与信道容量"],
+        [4, "模拟信号的调制与解调"], [5, "模拟信号的数字化"], [6, "数字信号的基带传输"],
+        [7, "数字信号的频带传输"], [8, "现代数字调制与解调"], [9, "差错控制编码"],
+      ]);
+      const analysisPane = document.createElement("div");
+      analysisPane.dataset.pane = "analytics";
+      analysisPane.id = "comm-analysis-pane";
+      analysisPane.hidden = true;
+      analysisPane.innerHTML = `
+        <section class="sig-insights comm-insights" id="comm-insights">
+          <div class="sig-insights-head">
+            <div><h3>题目曲线分析</h3><p>按章掌握度 · 已练基础题与学习通题合并统计</p></div>
+            <div class="sig-kpis" id="comm-kpis"></div>
+          </div>
+          <div class="sig-chart" id="comm-chart"><svg></svg></div>
+          <div class="sig-weak" id="comm-weak"></div>
+        </section>`;
+      practice.insertAdjacentElement("afterend", analysisPane);
+
+      const focusChapter = (focus) => {
+        const match = String(focus?.meta || "").trim().match(/^(\d+)/);
+        return match ? Number(match[1]) : 0;
+      };
+
+      function renderCommInsights() {
+        const progress = window.LearningExamDrawer?.getProgress?.() || {};
+        const learningSources = [
+          window.LEARNING_COMM_QUIZ_1,
+          ...(window.LEARNING_COMM_HOMEWORK_BANK?.exams || []),
+        ].filter(Boolean);
+        const attemptCache = new Map();
+        function latestAttempt(examId, questionId) {
+          if (!attemptCache.has(examId)) {
+            const map = new Map();
+            const record = progress[examId] || {};
+            for (const attempt of record.attempts || []) map.set(String(attempt.qid), !!attempt.correct);
+            attemptCache.set(examId, map);
+          }
+          return attemptCache.get(examId).get(String(questionId));
+        }
+
+        const states = [];
+        for (const card of cards) {
+          const key = cardKey(card);
+          const focusId = Number(card.dataset.focusId);
+          let value = null;
+          if (card.dataset.record) {
+            const saved = card.dataset.saved || "";
+            if (saved && card.dataset.correct) value = saved === card.dataset.correct;
+            else if (familiar[key]) value = true;
+          } else if (familiar[key]) {
+            value = true;
+          }
+          states.push({ focusId, value, familiar: !!familiar[key] });
+        }
+        for (const exam of learningSources) {
+          const record = progress[exam.id] || {};
+          for (const question of exam.questions) {
+            const id = String(question.id);
+            let value = null;
+            const latest = latestAttempt(exam.id, id);
+            if (latest !== undefined) value = latest;
+            else if (record.wrong?.[id]) value = false;
+            else if (record.familiar?.[id]) value = true;
+            states.push({ focusId: Number(question.focusId), value, familiar: !!record.familiar?.[id] });
+          }
+        }
+
+        const tested = states.filter((state) => state.value !== null);
+        const correct = tested.filter((state) => state.value).length;
+        const wrong = tested.filter((state) => !state.value).length;
+        const familiarCount = states.filter((state) => state.familiar).length;
+        analysisPane.querySelector("#comm-kpis").innerHTML = `
+          <span><b>${tested.length}</b><small>已练题</small></span>
+          <span><b>${tested.length ? Math.round(correct / tested.length * 100) + "%" : "—"}</b><small>正确率</small></span>
+          <span><b>${wrong}</b><small>当前错题</small></span>
+          <span><b>${familiarCount}</b><small>已熟悉题</small></span>`;
+
+        const chapterStats = new Map();
+        const focusStats = new Map();
+        for (const state of states) {
+          if (state.value === null) continue;
+          const focus = focusMap.get(state.focusId);
+          if (!focus) continue;
+          for (const [map, key] of [[chapterStats, focusChapter(focus)], [focusStats, focus.id]]) {
+            if (!map.has(key)) map.set(key, { correct: 0, total: 0 });
+            const item = map.get(key);
+            item.total++;
+            if (state.value) item.correct++;
+          }
+        }
+
+        const host = analysisPane.querySelector("#comm-chart");
+        const width = Math.max(320, Math.round(host.clientWidth || 720));
+        const height = width < 560 ? 224 : 254;
+        const margin = { top: 19, right: 18, bottom: 42, left: 42 };
+        const plotW = width - margin.left - margin.right;
+        const plotH = height - margin.top - margin.bottom;
+        const chapters = [...commChapterNames.entries()];
+        const points = chapters.map(([chapter, name], index) => {
+          const stat = chapterStats.get(chapter);
+          const mastery = stat && stat.total ? stat.correct / stat.total : null;
+          return {
+            chapter,
+            name,
+            mastery,
+            x: margin.left + index * plotW / (chapters.length - 1),
+            y: mastery === null ? null : margin.top + (1 - mastery) * plotH,
+          };
+        });
+
+        let svg = `<defs><linearGradient id="commCurveFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#65469a" stop-opacity=".24"/><stop offset="1" stop-color="#65469a" stop-opacity=".02"/></linearGradient></defs>`;
+        for (const tick of [0, 0.5, 1]) {
+          const y = margin.top + (1 - tick) * plotH;
+          svg += `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="#ded8eb" stroke-dasharray="${tick === 0 ? "0" : "4 5"}"/><text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" class="sig-axis-label">${Math.round(tick * 100)}%</text>`;
+        }
+        points.forEach((point, index) => {
+          const label = width < 560 ? `${point.chapter}` : `${point.chapter} ${point.name.slice(0, 4)}`;
+          svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${label}</text>`;
+        });
+        const plotted = points.filter((point) => point.mastery !== null);
+        if (plotted.length) {
+          const d = plotted.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
+          if (plotted.length > 1) {
+            const first = plotted[0];
+            const last = plotted[plotted.length - 1];
+            svg += `<path d="${d} L${last.x.toFixed(1)} ${margin.top + plotH} L${first.x.toFixed(1)} ${margin.top + plotH} Z" fill="url(#commCurveFill)"/>`;
+          }
+          svg += `<path d="${d}" fill="none" stroke="#65469a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        for (const point of points) {
+          const firstFocus = [...focusMap.values()]
+            .filter((focus) => focusChapter(focus) === point.chapter)
+            .sort((a, b) => b.score - a.score)[0];
+          const label = point.mastery === null ? "未练" : `${Math.round(point.mastery * 100)}%`;
+          const color = point.mastery === null ? "#fff" : point.mastery >= 0.8 ? "#0a7b66" : point.mastery >= 0.5 ? "#d58a20" : "#b94e38";
+          const stroke = point.mastery === null ? "#aabdc0" : "#fff";
+          svg += `<g class="sig-chart-point" data-comm-chapter-jump="${firstFocus?.id || ""}" tabindex="0" role="button" aria-label="第 ${point.chapter} 章 ${point.name}，掌握度 ${label}">`;
+          svg += `<circle cx="${point.x}" cy="${point.y ?? margin.top + plotH}" r="13" fill="transparent"/>`;
+          svg += `<circle cx="${point.x}" cy="${point.y ?? margin.top + plotH}" r="${point.mastery === null ? 4 : 5.5}" fill="${color}" stroke="${stroke}" stroke-width="2"/>`;
+          if (width >= 560) svg += `<text x="${point.x}" y="${(point.y ?? margin.top + plotH) - 11}" text-anchor="middle" class="sig-point-label">${label}</text>`;
+          svg += `<title>第 ${point.chapter} 章 ${point.name}：${label}</title></g>`;
+        }
+        if (!tested.length) svg += `<text x="${width / 2}" y="${margin.top + plotH / 2 - 4}" text-anchor="middle" class="sig-empty-label">完成任意一题后生成掌握曲线</text>`;
+        host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="通信原理各章掌握度曲线">${svg}</svg>`;
+
+        const ranked = [...focusMap.values()].map((focus) => {
+          const stat = focusStats.get(focus.id);
+          return { ...focus, chapter: focusChapter(focus), mastery: stat && stat.total ? stat.correct / stat.total : null };
+        }).sort((a, b) => {
+          const aKnown = a.mastery === null ? 2 : a.mastery < 1 ? 0 : 1;
+          const bKnown = b.mastery === null ? 2 : b.mastery < 1 ? 0 : 1;
+          if (aKnown !== bKnown) return aKnown - bKnown;
+          if (aKnown === 0 && a.mastery !== b.mastery) return a.mastery - b.mastery;
+          return b.score - a.score;
+        }).slice(0, 5);
+        analysisPane.querySelector("#comm-weak").innerHTML = `<h4>优先复习</h4><div class="sig-weak-list">${ranked.map((focus) => {
+          const tag = focus.mastery === null ? "未练" : `${Math.round(focus.mastery * 100)}%`;
+          const tone = focus.mastery === null ? "new" : focus.mastery < 0.5 ? "low" : focus.mastery < 1 ? "mid" : "done";
+          return `<button type="button" class="sig-weak-item" data-comm-weak-jump="${focus.id}"><span class="sig-weak-title"><b>${"★".repeat(focus.stars)}</b> ${focus.title}</span><small>第 ${focus.chapter} 章 · <em class="${tone}">${tag}</em></small></button>`;
+        }).join("")}</div>`;
+      }
+
+      analysisPane.addEventListener("click", (event) => {
+        const jump = event.target.closest("[data-comm-chapter-jump],[data-comm-weak-jump]");
+        if (!jump) return;
+        const id = Number(jump.dataset.commChapterJump || jump.dataset.commWeakJump);
+        if (id) openCommFocus(id);
+      });
+      window.addEventListener("study-progress-change", (event) => {
+        if (String(event.detail?.examId || "").startsWith("comm-")) renderCommInsights();
+      });
+      practice.addEventListener("click", (event) => {
+        if (event.target.closest("button.pick[data-letter]")) setTimeout(renderCommInsights, 0);
+      });
+      subnav?.addEventListener("click", (event) => {
+        if (event.target.closest('[data-part="analytics"]')) setTimeout(renderCommInsights, 30);
+      });
+      const commObserver = new ResizeObserver(() => {
+        if (!analysisPane.hidden) renderCommInsights();
+      });
+      commObserver.observe(analysisPane.querySelector("#comm-chart"));
+      renderCommInsights();
     }
 
     root.addEventListener("click", (event) => {
@@ -199,7 +383,7 @@
     }
 
     function updateAfterSearch() {
-      if (!root.hidden && !root.querySelector('[data-pane="focus"]:not([hidden])') && !root.querySelector('[data-pane="practice"]:not([hidden])')) {
+      if (!root.hidden && !root.querySelector('[data-pane="focus"]:not([hidden])') && !root.querySelector('[data-pane="practice"]:not([hidden])') && !root.querySelector('[data-pane="analytics"]:not([hidden])')) {
         root.querySelector('.subnav [data-part="focus"]')?.click();
       }
     }

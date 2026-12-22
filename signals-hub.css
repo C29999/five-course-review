@@ -11,7 +11,7 @@
 #course1.sig-hub-ready #reading .chap{margin-bottom:34px}
 #course1.sig-hub-ready #reading .lesson{scroll-margin-top:92px}
 
-.sig-hub-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 20px;border-bottom:1px solid #d1dfdc}
+.sig-hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 20px;border-bottom:1px solid #d1dfdc}
 .sig-hub-nav button{justify-content:center;border:0;border-bottom:3px solid transparent;border-radius:11px 11px 0 0;background:transparent;padding:13px 10px 11px;text-align:center;color:#5e7378;font-size:16px;font-weight:650}
 .sig-hub-nav button:hover{background:#edf7f4;color:#0a6c58}
 .sig-hub-nav button[aria-pressed=true]{border-bottom-color:#0a6c58;background:#e8f4ef;color:#075e50}
@@ -25,6 +25,7 @@
 .sig-topic-flash{outline:3px solid #d58a20;outline-offset:3px;box-shadow:0 10px 28px #6c4a1f22}
 
 .sig-insights{margin:8px 0 18px;padding:18px 0 4px;border-top:1px solid #d6e2de;border-bottom:1px solid #d6e2de}
+#course1.sig-hub-ready>.sig-insights[hidden]{display:none!important}
 .sig-insights-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .sig-insights-head h3{margin:0 0 4px;color:#164d43;font-size:19px}
 .sig-insights-head p{margin:0;color:#6b7f84;font-size:13px}
@@ -61,7 +62,7 @@
 #course1.sig-hub-ready #practice .question .q-focus-row{margin:9px 0 11px}
 
 @media(max-width:760px){
-  .sig-hub-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .sig-hub-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .sig-hub-nav button{font-size:14px;padding:11px 4px 9px}
   .sig-insights{padding-top:15px}
   .sig-insights-head h3{font-size:18px}

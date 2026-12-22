@@ -3,8 +3,22 @@
   "use strict";
   const legacy = window.LEARNING_EXAM_BANK?.exams?.find((exam) => exam.id === "signals-quiz-4");
   const homework = window.LEARNING_COMM_HOMEWORK_BANK?.exams || [];
-  const exams = [window.LEARNING_COMM_QUIZ_1, ...homework, legacy].filter(Boolean);
-  if (!exams.length) return;
+  const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, legacy].filter(Boolean);
+  if (!sourceExams.length) return;
+  const commExams = sourceExams.filter((exam) => exam.course === "comm");
+  const commTotal = commExams.reduce((sum, exam) => sum + exam.questions.length, 0);
+  const commBank = commExams.length > 1 ? {
+    id: "comm-all",
+    course: "comm",
+    courseName: "通信原理",
+    title: `全部学习通题库（${commTotal} 题）`,
+    source: "学习通 · 通信原理（高阶）· 聚合题库",
+    meta: `${commTotal} 题 · ${commExams.length} 套测验与已完成作业`,
+    note: "汇总通信原理学习通测验和已完成作业。抽题仍按考点重要性排序，错题和熟悉标记与原套卷共用同一份记录。",
+    aggregate: true,
+    questions: commExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
+  } : null;
+  const exams = [commBank, ...sourceExams].filter(Boolean);
 
   const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算" };
   const STORE_KEY = "learning-exam-progress-v2";
@@ -36,6 +50,9 @@
     }
   }
   const savedProgress = loadProgress();
+  function questionOwner(question, fallback = state.exam.id) {
+    return question.ownerId || fallback;
+  }
 
   function persist() {
     try {
@@ -43,13 +60,14 @@
     } catch (_) {}
   }
   function recordAttempt(question, correct) {
-    const record = examRecord();
+    const owner = questionOwner(question);
+    const record = examRecord(owner);
     if (!Array.isArray(record.attempts)) record.attempts = [];
-    record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now() });
+    record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now(), examId: owner });
     if (record.attempts.length > 300) record.attempts.splice(0, record.attempts.length - 300);
     persist();
     window.dispatchEvent(new CustomEvent("study-progress-change", {
-      detail: { examId: state.exam.id, qid: String(question.id), correct: !!correct },
+      detail: { examId: owner, qid: String(question.id), correct: !!correct },
     }));
   }
   function examRecord(examId = state.exam.id) {
@@ -61,19 +79,19 @@
     return record;
   }
   function isWrong(question, examId) {
-    return !!examRecord(examId).wrong[String(question.id)];
+    return !!examRecord(questionOwner(question, examId)).wrong[String(question.id)];
   }
   function setWrong(question, value) {
-    const wrong = examRecord().wrong;
+    const wrong = examRecord(questionOwner(question)).wrong;
     if (value) wrong[String(question.id)] = true;
     else delete wrong[String(question.id)];
     persist();
   }
   function isFamiliar(question, examId) {
-    return !!examRecord(examId).familiar[String(question.id)];
+    return !!examRecord(questionOwner(question, examId)).familiar[String(question.id)];
   }
   function setFamiliar(question, value) {
-    const familiar = examRecord().familiar;
+    const familiar = examRecord(questionOwner(question)).familiar;
     if (value) familiar[String(question.id)] = true;
     else delete familiar[String(question.id)];
     persist();
@@ -83,8 +101,9 @@
   for (const exam of exams) {
     for (const question of exam.questions) {
       try {
-        if (localStorage.getItem(`learning-exam-known-${exam.id}-${question.id}`) === "1" && !isFamiliar(question, exam.id)) {
-          examRecord(exam.id).familiar[String(question.id)] = true;
+        const owner = questionOwner(question, exam.id);
+        if (localStorage.getItem(`learning-exam-known-${owner}-${question.id}`) === "1" && !isFamiliar(question, exam.id)) {
+          examRecord(owner).familiar[String(question.id)] = true;
         }
       } catch (_) {}
     }
@@ -248,8 +267,12 @@
     $("#le-done").hidden = true;
     const setup = $("#le-setup");
     setup.hidden = false;
-    const examOptions = exams.map((exam) =>
-      `<option value="${esc(exam.id)}"${exam.id === state.exam.id ? " selected" : ""}>${esc(exam.courseName)} · ${esc(exam.title)}</option>`).join("");
+    const examOptions = exams.map((exam) => {
+      const label = exam.aggregate
+        ? `${exam.courseName} · ${exam.title}`
+        : `${exam.courseName} · ${exam.title}（${exam.questions.length} 题）`;
+      return `<option value="${esc(exam.id)}"${exam.id === state.exam.id ? " selected" : ""}>${esc(label)}</option>`;
+    }).join("");
     const counts = {};
     for (const question of state.exam.questions) counts[question.type] = (counts[question.type] || 0) + 1;
     const chips = [`<button class="le-chip" type="button" data-le-type="all" aria-pressed="${state.type === "all"}">全部 ${state.exam.questions.length}</button>`]

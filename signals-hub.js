@@ -95,7 +95,8 @@
     nav.className = "sig-hub-nav";
     nav.innerHTML = `
       <button type="button" data-sig-tab="knowledge" aria-pressed="true">考点 / 知识点</button>
-      <button type="button" data-sig-tab="practice" aria-pressed="false">刷题</button>`;
+      <button type="button" data-sig-tab="practice" aria-pressed="false">刷题</button>
+      <button type="button" data-sig-tab="analytics" aria-pressed="false">题目曲线分析</button>`;
     hero.insertAdjacentElement("afterend", nav);
 
     function setTab(tab) {
@@ -104,10 +105,16 @@
       for (const button of nav.querySelectorAll("[data-sig-tab]")) {
         button.setAttribute("aria-pressed", String(button.dataset.sigTab === tab));
       }
+      insights.hidden = tab !== "analytics";
+      if (tab === "analytics") {
+        reading.hidden = true;
+        practice.hidden = true;
+        renderInsights();
+      }
       if (tab === "knowledge") {
         modes.querySelector('[data-mode="learn"]')?.click();
         setTimeout(() => reading.querySelector('[data-chapter="all"]')?.click(), 0);
-      } else {
+      } else if (tab === "practice") {
         modes.querySelector('[data-mode="quiz"]')?.click();
         setTimeout(() => practice.querySelector('[data-set="all"]')?.click(), 0);
         setTimeout(renderInsights, 20);
@@ -213,12 +220,13 @@
     insights.id = "sig-insights";
     insights.innerHTML = `
       <div class="sig-insights-head">
-        <div><h3>学情分析</h3><p>按章掌握度 · 仅统计已练题</p></div>
+        <div><h3>题目曲线分析</h3><p>按章掌握度 · 仅统计已练题</p></div>
         <div class="sig-kpis" id="sig-kpis"></div>
       </div>
       <div class="sig-chart" id="sig-chart"><svg></svg></div>
       <div class="sig-weak" id="sig-weak"></div>`;
-    practice.insertBefore(insights, practiceHead.nextSibling);
+    insights.hidden = true;
+    root.append(insights);
 
     function latestLearningStatus() {
       const progress = window.LearningExamDrawer?.getProgress?.() || {};
