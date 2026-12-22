@@ -624,7 +624,11 @@ summary{display:none!important}
 .focus-heading,.focus-filters,.focus-order,.focus-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .focus-heading{justify-content:space-between}
 .focus-heading h3{letter-spacing:0;color:var(--base)}
+.focus-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 #mastered-count{font-size:14px;color:var(--key);font-weight:600}
+.focus-start{border:1px solid var(--accent);background:var(--base);color:white;font-size:14px;font-weight:650;padding:8px 15px}
+.focus-start:hover{background:var(--accent);color:white}
+.focus-start:disabled{opacity:.5;cursor:not-allowed}
 .focus-tools p,.focus-order small,.scope{font-size:14px;color:var(--muted)}
 .focus-tools p{margin:5px 0 14px}
 .focus-filters{gap:6px}
@@ -669,6 +673,30 @@ summary{display:none!important}
 .focus-links label{margin-left:auto}
 .focus-links button{padding:6px 0;margin:0 6px 0 0}
 #focus-empty{padding:38px;text-align:center}
+.comm-focus.quiz-mode .focus-tools,.comm-focus.quiz-mode #focus-list,.comm-focus.quiz-mode #focus-empty{display:none}
+.focus-quiz{margin:12px 0 18px;padding:26px 30px 28px;background:#fff;border:1px solid #d8d2e9;border-top:5px solid var(--accent);border-radius:13px;scroll-margin-top:100px}
+.focus-quiz-head,.focus-quiz-bar,.focus-quiz-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.focus-quiz-head{justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:17px}
+.focus-quiz-head small{display:block;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em}
+.focus-quiz-head h3{font-size:25px;margin-top:3px;outline:none}
+.focus-quiz-exit{color:var(--muted);border:1px solid var(--line);background:white;font-size:14px;padding:7px 12px}
+.focus-quiz-bar{margin:18px 0}
+.focus-quiz-bar span{font-size:14px;color:var(--muted);white-space:nowrap}
+.focus-quiz-bar progress{flex:1;min-width:120px;height:8px}
+.focus-quiz-topic{font-size:22px;margin:4px 0 5px;color:var(--base)}
+.focus-quiz-meta{font-size:14px;color:var(--muted);margin-bottom:17px}
+.focus-quiz-question{font-size:17px;line-height:1.9;padding:17px 19px;background:#f6f4fb;border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+.focus-quiz-actions{margin-top:18px}
+.focus-quiz-actions .answer{border:1px solid var(--accent);background:var(--base);color:white;font-weight:650;padding:9px 17px}
+.focus-quiz-actions .answer:hover{background:var(--accent);color:white}
+.focus-quiz-actions .again{border:1px solid var(--line);background:white;font-weight:600}
+.focus-quiz-actions .retry{border:1px solid var(--accent);background:white;color:var(--base);font-weight:650}
+.focus-quiz-answer{margin-top:18px;padding:15px 18px;background:#eef7f3;border:1px solid #c7e1d6;border-radius:9px;line-height:1.88;outline:none}
+.focus-quiz-answer>b{display:block;color:var(--key);margin-bottom:4px}
+.focus-quiz-note{margin-top:18px;padding:16px 18px;background:#f6f4fb;border-radius:9px;line-height:1.8}
+.focus-quiz-summary{font-size:17px}
+.focus-quiz-summary b{color:var(--base)}
+.focus-quiz-status{min-height:1.5em;margin-top:12px;color:var(--muted);font-size:14px}
 .mapch .route{background:transparent}
 #course2 .maptable td.jumpc{white-space:normal;min-width:100px}
 #course2 .maptable td.jumpc button{margin:2px 0;white-space:nowrap}
@@ -681,6 +709,7 @@ summary{display:none!important}
 @media(max-width:650px){
  #course2 .subnav button{font-size:13px;padding-inline:0}
  .focus-heading h3{font-size:20px}
+ .focus-actions{width:100%;justify-content:space-between}
  .focus-tools p,.focus-order small,#mastered-count,.scope{font-size:13px}
  .focus-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
  .focus-filters button{font-size:13px;padding:8px 1px}
@@ -695,12 +724,19 @@ summary{display:none!important}
  .focus-links{gap:4px 8px}
  .focus-links button{font-size:13px}
  .focus-links label{font-size:13px}
+ .focus-quiz{padding:19px 16px 21px}
+ .focus-quiz-head h3{font-size:22px}
+ .focus-quiz-topic{font-size:19px}
+ .focus-quiz-question{font-size:16px;padding:14px}
+ .focus-quiz-actions button{flex:1 1 140px}
 }
 @media(max-width:374px){
  .focus-filters button,#course2 .subnav button{font-size:12px}
 }
 @media print{
  .focus-tools .focus-filters,.focus-order,.focus-links,.learnt{display:none}
+ .focus-start,.focus-quiz{display:none!important}
+ .comm-focus.quiz-mode .focus-tools,.comm-focus.quiz-mode #focus-list{display:block}
  .focus-item>summary{break-after:avoid}
  .focus-detail{padding:6px 12px}
 }
@@ -1781,13 +1817,31 @@ summary{display:none!important}
     <div class="counts">30 节入门课 <i></i> 31 道章节原题 <i></i> 24 个演示</div></div>
     <div class="subnav"><button class="part" data-part="focus">重点优先</button><button class="part" data-part="chapters">章节精讲</button><button class="part" data-part="study">从零学</button><button class="part" data-part="speed">考前速查</button><button class="part" data-part="map">考点地图</button><button class="part" data-part="deep">题型精讲</button><button class="part" data-part="bank">章节原题</button><button class="part" data-part="ref">资料索引</button></div><div class="comm-focus" data-pane="focus">
      <div class="focus-tools">
-       <div class="focus-heading"><h3>按重点复习</h3><span id="mastered-count" role="status"></span></div>
+       <div class="focus-heading"><h3>按重点复习</h3><div class="focus-actions"><span id="mastered-count" role="status"></span><button class="focus-start" id="start-focus-quiz" type="button">随机抽测 10 题</button></div></div>
        <p>按《通信原理-课程重难点》排序，红星和红色难点优先。每项配一道自编例题和一道闭卷练习。</p>
        <div class="focus-filters"><button data-scope="all">全部 39</button><button data-scope="red">只看标红 14</button><button data-scope="five">五星 8</button><button data-scope="high">四星及以上</button><button data-scope="hard">难点</button><button data-scope="calc">计算</button><button data-scope="plot">画图</button><button data-scope="todo">未掌握</button></div>
        <div class="focus-order"><small id="matched-count" role="status"></small>
        <select id="focus-order" aria-label="考点排序"><option value="red">标红优先</option><option value="stars">星级从高到低</option><option value="chapter">章节顺序</option></select>
        <button class="route" id="expand-topics">展开全部</button></div>
      </div>
+     <section class="focus-quiz" id="focus-quiz" aria-labelledby="focus-quiz-title" hidden>
+       <div class="focus-quiz-head"><div><small>闭卷抽测</small><h3 id="focus-quiz-title" tabindex="-1">先自己作答</h3></div><button class="focus-quiz-exit" id="focus-quiz-exit" type="button">退出抽测</button></div>
+       <div class="focus-quiz-bar"><span id="focus-quiz-progress"></span><progress id="focus-quiz-progressbar" max="10" value="0"></progress></div>
+       <div id="focus-quiz-stage">
+         <h4 class="focus-quiz-topic" id="focus-quiz-topic"></h4>
+         <p class="focus-quiz-meta" id="focus-quiz-meta"></p>
+         <p class="focus-quiz-question" id="focus-quiz-question"></p>
+         <div class="focus-quiz-actions" id="focus-quiz-before"><button class="answer" id="focus-quiz-reveal" type="button">我先想好了，查看参考答案</button></div>
+         <div class="focus-quiz-answer" id="focus-quiz-answer" tabindex="-1" hidden><b>参考答案</b><div id="focus-quiz-answer-text"></div></div>
+         <div class="focus-quiz-actions" id="focus-quiz-after" hidden><button class="again" type="button" data-quiz-result="again">还需巩固，回炉再练</button><button class="answer" type="button" data-quiz-result="known">这题会了</button></div>
+       </div>
+       <div id="focus-quiz-done" hidden>
+         <p class="focus-quiz-summary" id="focus-quiz-summary"></p>
+         <div class="focus-quiz-note" id="focus-quiz-note"></div>
+         <div class="focus-quiz-actions"><button class="retry" id="focus-quiz-retry" type="button" hidden></button><button class="answer" id="focus-quiz-new" type="button">再抽一组</button><button class="again" id="focus-quiz-finish" type="button">结束抽测</button></div>
+       </div>
+       <p class="focus-quiz-status" id="focus-quiz-status" role="status" aria-live="polite"></p>
+     </section>
      <div id="focus-list"><details class="focus-item" data-focus="10" data-tags="all red five high calc" data-card open>
          <summary>
           <span class="focus-level"><span class="stars red" aria-label="5 星">★★★★★</span><b class="">重点</b></span>
@@ -4759,6 +4813,7 @@ initDemos();
 const focusList=$('#focus-list'), focusItems=$$('.focus-item'), order=$('#focus-order');
 let scope='all';
 function resetFocus(){
+  if(quizActive)exitFocusQuiz(false);
   scope='all';
   order.value='red';
   focusList.append(...focusItems);
@@ -4783,6 +4838,7 @@ function showFocus(query){
   $('#matched-count').textContent='共 '+count+' 项';
   $('#focus-empty').hidden=!!count||!!query;
   updateFold();
+  updateFocusStart();
   return count;
 }
 for(const e of focusItems){
@@ -4815,6 +4871,142 @@ $('#expand-topics').onclick=()=>{
   for(const d of visible)d.open=expand;
   updateFold();
 };
+
+const focusRoot=$('.comm-focus'),focusStart=$('#start-focus-quiz'),focusQuiz=$('#focus-quiz');
+const quizStage=$('#focus-quiz-stage'),quizDone=$('#focus-quiz-done');
+const quizSize=10;
+let quizActive=false,quizQueue=[],quizPos=0,quizRetry=[],quizKnown=0,quizRound=1;
+
+function updateFocusStart(){
+  const pool=focusItems.filter(entry=>!entry.hidden);
+  focusStart.disabled=!pool.length;
+  focusStart.textContent=pool.length?'随机抽测 '+Math.min(quizSize,pool.length)+' 题':'暂无可抽测题目';
+}
+
+function shuffled(list){
+  const copy=list.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function quizPart(entry){
+  const detail=$('.focus-detail',entry);
+  const heading=$$('h4',detail).find(node=>node.textContent.trim()==='闭卷练习');
+  const question=heading&&heading.nextElementSibling;
+  const answer=$('.focus-key p',entry);
+  if(!question||question.tagName!=='P'||!answer)return null;
+  return {
+    entry,
+    title:$('.focus-name strong',entry).textContent.trim(),
+    meta:$('.focus-name small',entry).textContent.trim(),
+    question:question.innerHTML,
+    answer:answer.innerHTML
+  };
+}
+
+function setQuizProgress(done,total){
+  $('#focus-quiz-progress').textContent=done===total?'本轮完成':'第 '+(done+1)+' / '+total+' 题';
+  $('#focus-quiz-progressbar').max=total;
+  $('#focus-quiz-progressbar').value=done;
+}
+
+function showQuizRound(round,items){
+  quizRound=round;
+  quizQueue=items;
+  quizPos=0;
+  quizRetry=[];
+  quizKnown=0;
+  quizStage.hidden=false;
+  quizDone.hidden=true;
+  $('#focus-quiz-retry').hidden=true;
+  renderFocusQuestion();
+}
+
+function renderFocusQuestion(){
+  const part=quizQueue[quizPos];
+  focusQuiz.dataset.focus=part.entry.dataset.focus;
+  $('#focus-quiz-title').textContent=quizRound===1?'先自己作答':'回炉再巩固';
+  setQuizProgress(quizPos,quizQueue.length);
+  $('#focus-quiz-topic').textContent=part.title;
+  $('#focus-quiz-meta').textContent=part.meta;
+  $('#focus-quiz-question').innerHTML=part.question;
+  $('#focus-quiz-answer-text').innerHTML=part.answer;
+  $('#focus-quiz-answer').hidden=true;
+  $('#focus-quiz-before').hidden=false;
+  $('#focus-quiz-after').hidden=true;
+  $('#focus-quiz-status').textContent='';
+}
+
+function startFocusQuiz(){
+  const candidates=focusItems.filter(entry=>!entry.hidden).map(quizPart).filter(Boolean);
+  if(!candidates.length)return;
+  quizActive=true;
+  focusRoot.classList.add('quiz-mode');
+  focusQuiz.hidden=false;
+  showQuizRound(1,shuffled(candidates).slice(0,Math.min(quizSize,candidates.length)));
+  focusQuiz.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('#focus-quiz-title').focus({preventScroll:true});
+}
+
+function finishFocusRound(){
+  quizStage.hidden=true;
+  quizDone.hidden=false;
+  setQuizProgress(quizQueue.length,quizQueue.length);
+  const total=quizQueue.length, weak=quizRetry.length;
+  $('#focus-quiz-title').textContent=weak?'回炉清单已生成':'这一轮全部拿下';
+  $('#focus-quiz-summary').innerHTML='本轮共作答 <b>'+total+'</b> 题，已标记会了 <b>'+quizKnown+'</b> 题'+(weak?'，还需巩固 <b>'+weak+'</b> 题。':'，没有遗留题。');
+  $('#focus-quiz-note').textContent=weak?'需要巩固的题已经单独收好。回炉时仍然先自己作答，再核对答案；直到都能独立做对为止。':'这些题已经同步到“已掌握”。可以换一组新题，也可以退出回到重点清单。';
+  $('#focus-quiz-retry').hidden=!weak;
+  $('#focus-quiz-retry').textContent='回炉再练 '+weak+' 题';
+  $('#focus-quiz-status').textContent='';
+  $('#focus-quiz-title').focus({preventScroll:true});
+}
+
+function rateFocusQuiz(result){
+  const part=quizQueue[quizPos],check=$('[data-master]',part.entry),known=result==='known';
+  check.checked=known;
+  save('comm-focus-'+part.entry.dataset.focus,known?'1':'0');
+  if(known)quizKnown++;
+  else quizRetry.push(part);
+  quizPos++;
+  setQuizProgress(quizPos,quizQueue.length);
+  if(quizPos<quizQueue.length)renderFocusQuestion();
+  else finishFocusRound();
+}
+
+function exitFocusQuiz(refresh=true){
+  quizActive=false;
+  focusRoot.classList.remove('quiz-mode');
+  focusQuiz.hidden=true;
+  $('#focus-quiz-answer-text').textContent='';
+  if(refresh)showFocus(clean(search.value));
+  else updateFocusStart();
+}
+
+focusStart.onclick=startFocusQuiz;
+$('#focus-quiz-exit').onclick=()=>exitFocusQuiz();
+$('#focus-quiz-finish').onclick=()=>exitFocusQuiz();
+$('#focus-quiz-new').onclick=startFocusQuiz;
+$('#focus-quiz-reveal').onclick=()=>{
+  $('#focus-quiz-before').hidden=true;
+  $('#focus-quiz-answer').hidden=false;
+  $('#focus-quiz-after').hidden=false;
+  $('#focus-quiz-status').textContent='先对照参考过程，再如实判断自己是否能在闭卷时独立完成。';
+  $('#focus-quiz-answer').focus({preventScroll:true});
+};
+for(const button of $$('[data-quiz-result]'))button.onclick=()=>rateFocusQuiz(button.dataset.quizResult);
+$('#focus-quiz-retry').onclick=()=>{
+  const retry=shuffled(quizRetry);
+  showQuizRound(quizRound+1,retry);
+  $('#focus-quiz-title').focus({preventScroll:true});
+};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&quizActive)exitFocusQuiz();
+});
+updateFocusStart();
 
 const studios=$$('.studio'), names=['Linux','信号与系统','通信原理','嵌入式','FPGA'];
 const state=new Map();
