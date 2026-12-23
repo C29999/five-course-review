@@ -51,10 +51,13 @@
     const familiar = loadJson(FAMILIAR_KEY, {});
     const legacyAttempts = Array.isArray(loadJson(ATTEMPT_KEY, [])) ? loadJson(ATTEMPT_KEY, []) : [];
 
-    let signalQuestions = [];
-    try {
-      signalQuestions = window.LEARNING_EXAM_BANK.exams[0].questions;
-    } catch (_) {}
+    const signalExams = window.LEARNING_EXAM_BANK?.exams || [];
+    const signalQuestionOwners = new Map();
+    const signalQuestions = signalExams.flatMap((exam) => exam.questions.map((question) => {
+      signalQuestionOwners.set(String(question.id), exam.id);
+      return question;
+    }));
+    const signalExamIds = new Set(signalExams.map((exam) => exam.id));
     const allQuestionFiles = [
       ...Object.keys(QUESTION_FOCUS).map((id) => ({ id, focusId: QUESTION_FOCUS[id] })),
       ...signalQuestions.map((question) => ({ id: String(question.id), focusId: question.signalFocusId })),
@@ -95,7 +98,7 @@
 
     const heroCounts = root.querySelector(".hero .counts");
     if (heroCounts) {
-      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通测验`;
+      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通题`;
     }
 
     const hero = root.querySelector(".hero");
@@ -127,7 +130,7 @@
         modes.querySelector('[data-mode="quiz"]')?.click();
         inlineHost.hidden = false;
         inlineHost.removeAttribute("hidden");
-        setTimeout(() => window.LearningExamDrawer?.mountInline?.(inlineHost, "signals-quiz-4"), 0);
+        setTimeout(() => window.LearningExamDrawer?.mountInline?.(inlineHost, "signals-all"), 0);
       }
       nav.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
@@ -163,12 +166,12 @@
       const legacyKnown = tests.filter((card) => !!familiar[card.dataset.id]).length;
       let learningKnown = 0;
       const progress = window.LearningExamDrawer?.getProgress?.() || {};
-      const record = progress["signals-quiz-4"] || {};
       for (const question of signalQuestions) {
+        const record = progress[signalQuestionOwners.get(String(question.id))] || {};
         if (record.familiar && record.familiar[String(question.id)]) learningKnown++;
       }
       const note = practice.querySelector("#sig-practice-note");
-      if (note) note.textContent = `${tests.length} 道信号作业题 + ${signalQuestions.length} 道学习通测验，已按考点重要性排序 · 已熟悉 ${legacyKnown + learningKnown} / ${tests.length + signalQuestions.length}`;
+      if (note) note.textContent = `${tests.length} 道信号作业题 + ${signalQuestions.length} 道学习通题，已按考点重要性排序 · 已熟悉 ${legacyKnown + learningKnown} / ${tests.length + signalQuestions.length}`;
     }
 
     function toggleQuestionFamiliar(questionId, value) {
@@ -217,11 +220,11 @@
     practiceHead.innerHTML = `
       <div><h3>刷题</h3><p id="sig-practice-note"></p></div>
       <div class="hub-practice-actions">
-        <button class="hub-exam-open" id="sig-exam-open" type="button"><span>学习通测验</span><b>${signalQuestions.length} 题</b></button>
+        <button class="hub-exam-open" id="sig-exam-open" type="button"><span>学习通题库</span><b>${signalQuestions.length} 题</b></button>
       </div>`;
     practice.insertBefore(practiceHead, practice.firstChild);
     practiceHead.querySelector("#sig-exam-open").onclick = () => {
-      if (window.LearningExamDrawer?.open) window.LearningExamDrawer.open("signals-quiz-4");
+      if (window.LearningExamDrawer?.open) window.LearningExamDrawer.open("signals-all");
       else document.querySelector("#le-launch")?.click();
     };
 
@@ -240,9 +243,14 @@
 
     function latestLearningStatus() {
       const progress = window.LearningExamDrawer?.getProgress?.() || {};
-      const record = progress["signals-quiz-4"] || {};
       const attempts = new Map();
-      for (const attempt of record.attempts || []) attempts.set(String(attempt.qid), !!attempt.correct);
+      const record = { wrong: {}, familiar: {} };
+      for (const exam of signalExams) {
+        const current = progress[exam.id] || {};
+        Object.assign(record.wrong, current.wrong || {});
+        Object.assign(record.familiar, current.familiar || {});
+        for (const attempt of current.attempts || []) attempts.set(String(attempt.qid), !!attempt.correct);
+      }
       return { record, attempts };
     }
 
@@ -424,7 +432,7 @@
     });
 
     window.addEventListener("study-progress-change", (event) => {
-      if (event.detail?.examId !== "signals-quiz-4") return;
+      if (!signalExamIds.has(event.detail?.examId)) return;
       updateFamiliarSummary();
       renderInsights();
     });

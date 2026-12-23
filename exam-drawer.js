@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   function boot() {
-  const legacy = window.LEARNING_EXAM_BANK?.exams?.find((exam) => exam.id === "signals-quiz-4");
   const homework = window.LEARNING_COMM_HOMEWORK_BANK?.exams || [];
-  const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, legacy].filter(Boolean);
+  const signalExams = window.LEARNING_EXAM_BANK?.exams || [];
+  const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, ...signalExams].filter(Boolean);
   if (!sourceExams.length) return;
   const commExams = sourceExams.filter((exam) => exam.course === "comm");
   const commTotal = commExams.reduce((sum, exam) => sum + exam.questions.length, 0);
@@ -19,7 +19,19 @@
     aggregate: true,
     questions: commExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
   } : null;
-  const exams = [commBank, ...sourceExams].filter(Boolean);
+  const signalTotal = signalExams.reduce((sum, exam) => sum + exam.questions.length, 0);
+  const signalBank = signalExams.length > 1 ? {
+    id: "signals-all",
+    course: "signals",
+    courseName: "信号与系统",
+    title: `全部学习通题库（${signalTotal} 题）`,
+    source: "学习通 · 信号与系统（本科）· 聚合题库",
+    meta: `${signalTotal} 题 · ${signalExams.length} 套测验与作业`,
+    note: "汇总第四章测试题、第6–7章已完成作业，以及第1–5章与一课一文的待批阅任务。抽题严格按考点重要性从高到低。",
+    aggregate: true,
+    questions: signalExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
+  } : null;
+  const exams = [commBank, signalBank, ...sourceExams].filter(Boolean);
 
   const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算" };
   const STORE_KEY = "learning-exam-progress-v2";
