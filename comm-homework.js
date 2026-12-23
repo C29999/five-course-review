@@ -1,8 +1,559 @@
-/* 学习通通信原理已完成作业原题；题干与答案来自作业批阅页，解析为学习通解析或复习参考。 */
+/* 学习通通信原理作业原题；已完成作业的答案来自批阅页，待批阅作业使用复习参考推导。 */
 window.LEARNING_COMM_HOMEWORK_BANK = {
   "version": 1,
   "updated": "2026-12-23",
   "exams": [
+    {
+      "id": "comm-hw-1",
+      "course": "comm",
+      "courseName": "通信原理",
+      "title": "（2026-2027-1）第1章作业",
+      "source": "学习通 · 通信原理（高阶）· 已完成作业",
+      "meta": "35 题 · 100 分 · 通信基础、信息量与速率指标",
+      "note": "题干、选项与标准答案来自学习通已完成作业；标为“学习通解析”的文字来自作业批阅页，其余为复习参考解析。",
+      "questions": [
+        {
+          "id": "h1-01",
+          "type": "single",
+          "points": 3.0,
+          "stem": "消息中所包含的有效内容称为( )",
+          "options": [
+            "A. 消息",
+            "B. 信息",
+            "C. 信号",
+            "D. 噪声"
+          ],
+          "answer": "B",
+          "analysis": "信息是消息包含的有效内容;消息是信息的载体;信号是消息的物理载体;噪声是传输过程中非期望干扰信号。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-02",
+          "type": "single",
+          "points": 3.0,
+          "stem": "下列关于消息、信息、信号描述错误的是( )",
+          "options": [
+            "A. 消息是信息的载体",
+            "B. 信息代表消息的不确定性",
+            "C. 信号是消息的物理载体",
+            "D. 通信双方已知确定的消息含有大量信息"
+          ],
+          "answer": "D",
+          "analysis": "通信双方都已经确定、已知的消息不存在不确定性，不携带信息。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-03",
+          "type": "single",
+          "points": 3.0,
+          "stem": "模拟信号最核心的特征是( )",
+          "options": [
+            "A. 参量取值离散",
+            "B. 参量取值连续变化",
+            "C. 只能时间连续",
+            "D. 只能时间离散"
+          ],
+          "answer": "B",
+          "analysis": "模拟信号参量取值连续变化，在时间维度上既可以连续，也可以离散;数字信号参量取值为离散。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-04",
+          "type": "single",
+          "points": 3.0,
+          "stem": "莫尔斯电报机与莫尔斯电码的发明者是( )",
+          "options": [
+            "A. 贝尔",
+            "B. 莫尔斯",
+            "C. 马可尼",
+            "D. 香农"
+          ],
+          "answer": "B",
+          "analysis": "1837 年塞缪尔・莫尔斯发明莫尔斯电码和电报机;贝尔发明电话;马可尼实现无线电报;香农是信息论奠基人。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-05",
+          "type": "single",
+          "points": 3.0,
+          "stem": "在通信系统一般模型中，将原始消息变换为适合信道传输信号的模块是( )",
+          "options": [
+            "A. 信源",
+            "B. 发送设备",
+            "C. 信道",
+            "D. 信宿"
+          ],
+          "answer": "B",
+          "analysis": "发送设备完成消息变换，输出适配信道传输的信号;信源产生原始消息;信道负责传输;信宿恢复原始信息。",
+          "analysisSource": "learning",
+          "focusId": 4
+        },
+        {
+          "id": "h1-06",
+          "type": "single",
+          "points": 3.0,
+          "stem": "模拟通信系统中，把基带信号变换为适合信道传输的频带信号的器件为( )",
+          "options": [
+            "A. 解调器",
+            "B. 调制器",
+            "C. 信源",
+            "D. 信宿"
+          ],
+          "answer": "B",
+          "analysis": "调制器将基带信号变换为频带信号;解调器执行逆变换，将频带信号还原为基带信号。",
+          "analysisSource": "learning",
+          "focusId": 5
+        },
+        {
+          "id": "h1-07",
+          "type": "single",
+          "points": 3.0,
+          "stem": "下列不属于数字通信系统中信源编码功能的是( )",
+          "options": [
+            "A. A/D 模数转换",
+            "B. 压缩数据，去除信源冗余",
+            "C. 降低码元速率",
+            "D. 添加监督码元实现纠错"
+          ],
+          "answer": "D",
+          "analysis": "添加监督码元属于信道编码的功能;信源编码主要实现模数转换、数据压缩，去除冗余。",
+          "analysisSource": "learning",
+          "focusId": 6
+        },
+        {
+          "id": "h1-08",
+          "type": "single",
+          "points": 3.0,
+          "stem": "数字通信最突出的优点是( )",
+          "options": [
+            "A. 占用传输带宽更小",
+            "B. 抗干扰能力强",
+            "C. 硬件设备简单",
+            "D. 系统功耗低"
+          ],
+          "answer": "B",
+          "analysis": "数字通信最大优势是抗干扰能力强;缺点是占用带宽更大、设备相对复杂。",
+          "analysisSource": "learning",
+          "focusId": 6
+        },
+        {
+          "id": "h1-09",
+          "type": "single",
+          "points": 3.0,
+          "stem": "只能实现单向信息传输的通信方式是( )",
+          "options": [
+            "A. 单工通信",
+            "B. 半双工通信",
+            "C. 全双工通信",
+            "D. 并行通信"
+          ],
+          "answer": "A",
+          "analysis": "单工通信只能单向传输;半双工双向但同一时刻仅单方向收发;全双工双方可同时收发。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-10",
+          "type": "single",
+          "points": 3.0,
+          "stem": "对讲机通信属于下面哪一类通信方式( )",
+          "options": [
+            "A. 单工通信",
+            "B. 半双工通信",
+            "C. 全双工通信",
+            "D. 串行通信"
+          ],
+          "answer": "B",
+          "analysis": "对讲机同一时间只允许一方发送，另一方接收，属于半双工通信。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-11",
+          "type": "single",
+          "points": 3.0,
+          "stem": "下面属于串行传输主要特点的是( )",
+          "options": [
+            "A. 多条线路同时传输多位数据",
+            "B. 适合短距离高速传输",
+            "C. 传输线路少，适合远距离通信",
+            "D. 老式打印机与计算机典型应用"
+          ],
+          "answer": "C",
+          "analysis": "串行传输按位顺序依次传输，传输线缆数量少，成本低，适合远距离;并行传输多线并行，适合短距离。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-12",
+          "type": "single",
+          "points": 3.0,
+          "stem": "根据信息量公式 I = log₂(1/P)，事件发生概率越大，则事件携带的信息量（ ）。",
+          "options": [
+            "A. 越大",
+            "B. 越小",
+            "C. 保持不变",
+            "D. 无穷大"
+          ],
+          "answer": "B",
+          "analysis": "信息量与发生概率负相关;事件发生概率越大，不确定性越小，携带信息量越小;必然事件 P=1，信息量等于 0。",
+          "analysisSource": "learning",
+          "focusId": 8
+        },
+        {
+          "id": "h1-13",
+          "type": "single",
+          "points": 3.0,
+          "stem": "信息量单位比特 bit，对应对数运算的底数为( )",
+          "options": [
+            "A. 2",
+            "B. e",
+            "C. 10",
+            "D. 16"
+          ],
+          "answer": "A",
+          "analysis": "对数底数取 2，信息量单位 bit;底数 e 单位奈特 nat;底数 10 单位哈特 Hart。",
+          "analysisSource": "learning",
+          "focusId": 8
+        },
+        {
+          "id": "h1-14",
+          "type": "single",
+          "points": 3.0,
+          "stem": "四进制等概率符号，每个符号携带的信息量是( )",
+          "options": [
+            "A. 1 bit",
+            "B. 2 bit",
+            "C. 3 bit",
+            "D. 4 bit"
+          ],
+          "answer": "B",
+          "analysis": "等概率 M 进制符号的信息量为 I = log₂M；M = 4 时，I = 2 bit。",
+          "analysisSource": "self",
+          "focusId": 8
+        },
+        {
+          "id": "h1-15",
+          "type": "single",
+          "points": 3.0,
+          "stem": "信源熵描述的物理含义是( )",
+          "options": [
+            "A. 单个消息携带的信息量",
+            "B. 信源每个符号的平均信息量",
+            "C. 信道传输总比特数目",
+            "D. 系统误码大小"
+          ],
+          "answer": "B",
+          "analysis": "信源熵 H (X) 代表离散信源每一个符号携带的平均信息量。",
+          "analysisSource": "learning",
+          "focusId": 9
+        },
+        {
+          "id": "h1-16",
+          "type": "single",
+          "points": 3.0,
+          "stem": "模拟通信系统可靠性采用什么指标衡量( )",
+          "options": [
+            "A. 传输带宽",
+            "B. 信噪比 SNR",
+            "C. 误码率",
+            "D. 波特率"
+          ],
+          "answer": "B",
+          "analysis": "模拟通信:有效性看传输带宽;可靠性看输出信噪比。",
+          "analysisSource": "learning",
+          "focusId": 11
+        },
+        {
+          "id": "h1-17",
+          "type": "single",
+          "points": 3.0,
+          "stem": "码元传输速率的单位是( )",
+          "options": [
+            "A. bit/s",
+            "B. Baud",
+            "C. bit",
+            "D. Hz"
+          ],
+          "answer": "B",
+          "analysis": "码元速率单位波特 (Baud);信息传输速率单位 bit/s。",
+          "analysisSource": "learning",
+          "focusId": 10
+        },
+        {
+          "id": "h1-18",
+          "type": "single",
+          "points": 3.0,
+          "stem": "某八进制通信系统，码元速率 1200 Baud，则信息传输速率为( )",
+          "options": [
+            "A. 1200 bit/s",
+            "B. 2400 bit/s",
+            "C. 3600 bit/s",
+            "D. 9600 bit/s"
+          ],
+          "answer": "C",
+          "analysis": "R_b = R_B·log₂M = 1200×log₂8 = 3600 bit/s，选 C。",
+          "analysisSource": "self",
+          "focusId": 10
+        },
+        {
+          "id": "h1-19",
+          "type": "single",
+          "points": 3.0,
+          "stem": "数字通信系统可靠性评价指标为( )",
+          "options": [
+            "A. 频带利用率",
+            "B. 误码率、误信率",
+            "C. 信息速率",
+            "D. 码元速率"
+          ],
+          "answer": "B",
+          "analysis": "数字通信可靠性指标:误码率、误信率;有效性:码元速率、信息速率、频带利用率。",
+          "analysisSource": "learning",
+          "focusId": 11
+        },
+        {
+          "id": "h1-20",
+          "type": "single",
+          "points": 3.0,
+          "stem": "关于码元速率与信息速率关系，说法正确的是( )",
+          "options": [
+            "A. 码元速率一定大于信息速率",
+            "B. 二进制条件下码元速率数值等于信息速率",
+            "C. 码元速率和进制数有关系",
+            "D. 信息速率单位为 Baud"
+          ],
+          "answer": "B",
+          "analysis": "二进制 M = 2 时，R_b = R_B·log₂2 = R_B，数值相等；码元速率只与码元宽度有关，信息速率单位为 bit/s。",
+          "analysisSource": "self",
+          "focusId": 10
+        },
+        {
+          "id": "h1-21",
+          "type": "multiple",
+          "points": 4.0,
+          "stem": "数字通信系统主要优点包含( )",
+          "options": [
+            "A. 抗干扰能力强",
+            "B. 便于加密处理",
+            "C. 便于检错、纠错",
+            "D. 传输带宽需求小"
+          ],
+          "answer": "ABC",
+          "analysis": "数字通信优点:抗干扰强、便于加密、便于检错纠错;缺点是需要更大传输带宽。",
+          "analysisSource": "learning",
+          "focusId": 6
+        },
+        {
+          "id": "h1-22",
+          "type": "multiple",
+          "points": 4.0,
+          "stem": "属于复用技术的有( )",
+          "options": [
+            "A. 频分复用 FDM",
+            "B. 时分复用 TDM",
+            "C. 码分复用 CDM",
+            "D. 波分复用 WDM"
+          ],
+          "answer": "ABCD",
+          "analysis": "通信复用方式主要包含频分复用、时分复用、码分复用、波分复用。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-23",
+          "type": "multiple",
+          "points": 4.0,
+          "stem": "下面属于全双工通信实例的有( )",
+          "options": [
+            "A. 固定有线电话",
+            "B. 4G/5G 移动通信",
+            "C. 对讲机",
+            "D. 计算机以太网网络通信"
+          ],
+          "answer": "ABD",
+          "analysis": "固定电话、移动通信、计算机网络属于全双工;对讲机属于半双工通信。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-24",
+          "type": "multiple",
+          "points": 4.0,
+          "stem": "针对信源熵，下列说法正确的有( )",
+          "options": [
+            "A. 信源熵是信源符号的平均信息量",
+            "B. 信源符号等概率独立时，信源熵取得最大值",
+            "C. 信源熵单位:比特 / 符号",
+            "D. 信源熵就是某一个符号的信息量"
+          ],
+          "answer": "ABC",
+          "analysis": "信源熵是统计意义上的平均信息量，不等于单个符号的信息量;等概时熵达到最大值。",
+          "analysisSource": "learning",
+          "focusId": 9
+        },
+        {
+          "id": "h1-25",
+          "type": "multiple",
+          "points": 4.0,
+          "stem": "数字通信系统有效性指标包含( )",
+          "options": [
+            "A. 码元传输速率",
+            "B. 信息传输速率",
+            "C. 频带利用率",
+            "D. 误信率"
+          ],
+          "answer": "ABC",
+          "analysis": "有效性指标:码元速率、信息速率、频带利用率;误信率属于可靠性指标。",
+          "analysisSource": "learning",
+          "focusId": 11
+        },
+        {
+          "id": "h1-26",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "消息是信息的载体，信号是消息的物理载体。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "消息承载信息，信号是消息在通信系统传输中的物理实现形式。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-27",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "数字信号的参量取值是离散的。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "数字信号参量取值离散;模拟信号参量取值连续变化。",
+          "analysisSource": "learning",
+          "focusId": 3
+        },
+        {
+          "id": "h1-28",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "信道编码的主要作用是去除信源冗余，完成数据压缩。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "信源编码负责去除冗余、数据压缩;信道编码增加监督码元，实现检错纠错。",
+          "analysisSource": "learning",
+          "focusId": 6
+        },
+        {
+          "id": "h1-29",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "半双工通信可以实现收发双方同时收发消息。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "半双工可以双向通信，但是同一时刻只允许单方向传输，不能同时收发。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-30",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "并行传输速度快，但适合短距离传输，不适合远距离。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "并行传输使用多根传输线，速率高，但线缆成本高，干扰问题突出，适合短距离。",
+          "analysisSource": "learning",
+          "focusId": 7
+        },
+        {
+          "id": "h1-31",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "必然会发生的事件，携带的信息量等于 0。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "必然事件 P(x) = 1，I = log₂(1/1) = 0，没有不确定性，信息量为 0。",
+          "analysisSource": "self",
+          "focusId": 8
+        },
+        {
+          "id": "h1-32",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "M 进制等概率符号，每个符号的信息量等于 log₂M 比特。（ ）",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "等概率 M 进制符号的概率 P = 1/M，I = log₂(1/P) = log₂M。",
+          "analysisSource": "self",
+          "focusId": 8
+        },
+        {
+          "id": "h1-33",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "模拟通信系统有效性指标使用信噪比衡量。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "模拟通信有效性使用传输带宽衡量;可靠性使用信噪比衡量。",
+          "analysisSource": "learning",
+          "focusId": 11
+        },
+        {
+          "id": "h1-34",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "码元速率只由码元宽度 T 决定，和信号进制数无关。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "码元速率，仅取决于码元持续时间，和进制无关。",
+          "analysisSource": "learning",
+          "focusId": 10
+        },
+        {
+          "id": "h1-35",
+          "type": "judge",
+          "points": 2.0,
+          "stem": "二进制数字通信系统中，误码率与误信率二者数值相等。( )",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "二进制中 1 个码元携带 1 比特信息，码元发生错误等价于比特错误，误码率等于误信率。",
+          "analysisSource": "learning",
+          "focusId": 11
+        }
+      ]
+    },
     {
       "id": "comm-hw-4",
       "course": "comm",
@@ -555,6 +1106,484 @@ window.LEARNING_COMM_HOMEWORK_BANK = {
       ]
     },
     {
+      "id": "comm-hw-6",
+      "course": "comm",
+      "courseName": "通信原理",
+      "title": "第六章-数字基带传输系统章节作业",
+      "source": "学习通 · 通信原理（高阶）· 已完成作业",
+      "meta": "30 题 · 90 分 · 数字基带传输、奈奎斯特准则与眼图",
+      "note": "题干、选项与标准答案来自学习通已完成作业；标为“学习通解析”的文字来自作业批阅页，其余为复习参考解析。",
+      "questions": [
+        {
+          "id": "h6-01",
+          "type": "single",
+          "points": 3.0,
+          "stem": "在数字基带传输系统中，发送滤波器、信道和接收滤波器共同构成了一个基带传输系统，其总传输特性为H(ω)。为了实现无码间串扰传输，H(ω)必须满足：",
+          "options": [
+            "A. 在频域上为理想矩形",
+            "B. 在时域上其冲激响应h(t)的抽样值满足在t=kTs（k≠0）时为零",
+            "C. 其滚降系数α必须等于1",
+            "D. 其带宽必须严格等于码元速率"
+          ],
+          "answer": "B",
+          "analysis": "A和D是理想情况，C是特定情况，B是奈奎斯特第一准则的时域表述，是普适要求。",
+          "analysisSource": "learning",
+          "focusId": 37
+        },
+        {
+          "id": "h6-02",
+          "type": "single",
+          "points": 3.0,
+          "stem": "奈奎斯特第一准则（第一无失真条件）的本质是：",
+          "options": [
+            "A. 信道带宽必须无穷大",
+            "B. 码元速率必须小于信道带宽",
+            "C. 系统冲激响应在相邻码元抽样时刻无串扰",
+            "D. 必须采用多进制传输"
+          ],
+          "answer": "C",
+          "analysis": "奈奎斯特第一准则的核心是系统冲激响应在除本码元抽样时刻外的所有其他码元抽样时刻的值均为零。",
+          "analysisSource": "learning",
+          "focusId": 37
+        },
+        {
+          "id": "h6-03",
+          "type": "single",
+          "points": 3.0,
+          "stem": "归零码的“归零”是指（ ）",
+          "options": [
+            "A. 码元周期内信号幅值回归零电平",
+            "B. 码元之间有零电平间隔",
+            "C. 信号幅值为零",
+            "D. 同步信号为零"
+          ],
+          "answer": "A",
+          "analysis": "归零码在每个码元周期内都会回到零电平，因此称为归零码；代价是占用带宽较大。",
+          "analysisSource": "self",
+          "focusId": 34
+        },
+        {
+          "id": "h6-04",
+          "type": "single",
+          "points": 3.0,
+          "stem": "以下属于单极性不归零码特点的是（ ）",
+          "options": [
+            "A. 无直流分量",
+            "B. 抗干扰能力强",
+            "C. 有直流分量",
+            "D. 便于同步"
+          ],
+          "answer": "C",
+          "analysis": "P120，第2自然段",
+          "analysisSource": "learning",
+          "focusId": 34
+        },
+        {
+          "id": "h6-05",
+          "type": "single",
+          "points": 3.0,
+          "stem": "数字基带传输系统不需要下面哪个模块( )",
+          "options": [
+            "A. 发送滤波器",
+            "B. 信道",
+            "C. 载波调制器",
+            "D. 抽样判决器"
+          ],
+          "answer": "C",
+          "analysis": "数字基带传输直接传输基带信号，无需进行载波调制;载波调制器属于数字频带传输系统部件。基带传输系统组成包含发送滤波器、信道、接收滤波器、同步提取电路、抽样判决器。",
+          "analysisSource": "learning",
+          "focusId": 33
+        },
+        {
+          "id": "h6-06",
+          "type": "single",
+          "points": 3.0,
+          "stem": "下列基带信号波形中，功率谱中含有位定时离散分量的是( )",
+          "options": [
+            "A. 单极性不归零 NRZ",
+            "B. 单极性归零 RZ",
+            "C. 双极性不归零 NRZ",
+            "D. 差分不归零波形"
+          ],
+          "answer": "B",
+          "analysis": "单极性归零 RZ 码每个码元周期内存在归零跳变，功率谱中包含位定时离散谱线，可直接提取同步时钟;不归零码没有定时离散分量。",
+          "analysisSource": "learning",
+          "focusId": 35
+        },
+        {
+          "id": "h6-07",
+          "type": "single",
+          "points": 3.0,
+          "stem": "0、1 等概率的双极性不归零基带信号的功率谱特点是( )",
+          "options": [
+            "A. 含有直流分量与定时离散分量",
+            "B. 只有连续谱，无直流、无离散谱分量",
+            "C. 仅存在直流分量",
+            "D. 仅存在定时离散分量"
+          ],
+          "answer": "B",
+          "analysis": "0、1 等概双极性不归零信号，稳态波分量为零，功率谱只有连续谱，不存在直流分量和定时离散谱线。",
+          "analysisSource": "learning",
+          "focusId": 35
+        },
+        {
+          "id": "h6-08",
+          "type": "single",
+          "points": 3.0,
+          "stem": "码元速率 1200 波特的八电平信号，信息速率为( )",
+          "options": [
+            "A. 1200bit/s",
+            "B. 3600bit/s",
+            "C. 4800bit/s",
+            "D. 9600bit/s"
+          ],
+          "answer": "B",
+          "analysis": "八电平每个码元携带 log₂8 = 3 bit，R_b = 1200×3 = 3600 bit/s，选 B。",
+          "analysisSource": "self",
+          "focusId": 10
+        },
+        {
+          "id": "h6-09",
+          "type": "single",
+          "points": 3.0,
+          "stem": "曼彻斯特(双相)码的主要缺点为( )",
+          "options": [
+            "A. 不能提取位同步信息",
+            "B. 存在较大直流分量",
+            "C. 信号传输带宽加倍",
+            "D. 无检错能力"
+          ],
+          "answer": "C",
+          "analysis": "曼彻斯特码每个原始码元间隔内完成一次跳变，等效带宽相比原始信号扩大一倍;优点是自带同步信息、无直流、具备检错能力。",
+          "analysisSource": "learning",
+          "focusId": 34
+        },
+        {
+          "id": "h6-10",
+          "type": "single",
+          "points": 3.0,
+          "stem": "码间串扰产生的根本原因为( )",
+          "options": [
+            "A. 信道加性高斯白噪声干扰",
+            "B. 系统总传输特性不理想，脉冲拖尾蔓延至相邻码元抽样时刻",
+            "C. 判决门限电平设置错误",
+            "D. 接收放大器增益过低"
+          ],
+          "answer": "B",
+          "analysis": "码间串扰 ISI 是系统传输特性不理想，信号脉冲产生拖尾，对相邻码元抽样时刻造成干扰;加性噪声属于随机干扰，和码间串扰是两类不同干扰。",
+          "analysisSource": "learning",
+          "focusId": 36
+        },
+        {
+          "id": "h6-11",
+          "type": "single",
+          "points": 3.0,
+          "stem": "奈奎斯特第一准则时域无码间串扰条件（忽略系统时延 t₀ = 0）为（ ）。",
+          "options": [
+            "A. h(kT) = 1（k = 0），h(kT) = 0（k ≠ 0）",
+            "B. h(kT) = 1，对所有整数 k",
+            "C. h(kT) = 0，对所有整数 k",
+            "D. h(kT) = k"
+          ],
+          "answer": "A",
+          "analysis": "奈奎斯特第一准则时域条件:系统冲激响应仅在本码元抽样时刻取值不为 0，其余所有整数倍码元抽样时刻取值全部为 0。",
+          "analysisSource": "learning",
+          "focusId": 37
+        },
+        {
+          "id": "h6-12",
+          "type": "single",
+          "points": 3.0,
+          "stem": "理想低通无码间串扰基带系统能够达到的最高频带利用率是( )",
+          "options": [
+            "A. 1 Bd/Hz",
+            "B. 2 Bd/Hz",
+            "C. 0.5 Bd/Hz",
+            "D. 4 Bd/Hz"
+          ],
+          "answer": "B",
+          "analysis": "理想低通基带系统，奈奎斯特速率，理论最大频带利用率。",
+          "analysisSource": "learning",
+          "focusId": 37
+        },
+        {
+          "id": "h6-13",
+          "type": "single",
+          "points": 3.0,
+          "stem": "升余弦滚降系统，滚降系数 α = 1，该系统频带利用率为（ ）。",
+          "options": [
+            "A. 2 Bd/Hz",
+            "B. 1 Bd/Hz",
+            "C. 1.5 Bd/Hz",
+            "D. 0.5 Bd/Hz"
+          ],
+          "answer": "B",
+          "analysis": "升余弦滚降系统频带利用率 η = 2/(1+α) Bd/Hz；代入 α = 1，η = 1 Bd/Hz。",
+          "analysisSource": "self",
+          "focusId": 38
+        },
+        {
+          "id": "h6-14",
+          "type": "single",
+          "points": 3.0,
+          "stem": "升余弦滚降系数 α 增大，下列描述正确的是（ ）。",
+          "options": [
+            "A. 拖尾衰减变慢，频带利用率升高",
+            "B. 拖尾衰减变快，频带利用率下降",
+            "C. 拖尾衰减变快，频带利用率升高",
+            "D. 拖尾衰减变慢，频带利用率下降"
+          ],
+          "answer": "B",
+          "analysis": "滚降系数越大，滤波器过渡带越宽，脉冲拖尾以速率快速衰减，降低定时误差带来的影响，但系统占用带宽增加，频带利用率下降。",
+          "analysisSource": "learning",
+          "focusId": 38
+        },
+        {
+          "id": "h6-15",
+          "type": "single",
+          "points": 3.0,
+          "stem": "二进制等概率双极性基带信号，最佳判决门限电平为( )",
+          "options": [
+            "A. +A",
+            "B. −A",
+            "C. 0",
+            "D. A/2"
+          ],
+          "answer": "C",
+          "analysis": "双极性信号发送、且 0、1 等概率，最佳判决门限为 0，该门限不受信道增益变化影响。",
+          "analysisSource": "learning",
+          "focusId": 36
+        },
+        {
+          "id": "h6-16",
+          "type": "single",
+          "points": 3.0,
+          "stem": "二进制等概率单极性基带信号，最佳判决门限电平是( )",
+          "options": [
+            "A. 0",
+            "B. A/2",
+            "C. A",
+            "D. 2A"
+          ],
+          "answer": "B",
+          "analysis": "单极性信号电平为 0、A，0、1 等概率时最佳判决门限取两电平中点 A/2。",
+          "analysisSource": "self",
+          "focusId": 36
+        },
+        {
+          "id": "h6-17",
+          "type": "single",
+          "points": 3.0,
+          "stem": "在同等信号与噪声条件下，二进制基带系统抗噪声性能对比正确的是( )",
+          "options": [
+            "A. 单极性优于双极性",
+            "B. 双极性优于单极性",
+            "C. 两者抗噪性能完全一致",
+            "D. 无法进行性能比较"
+          ],
+          "answer": "B",
+          "analysis": "相同信噪比条件，双极性基带系统误码率更低，抗噪声性能优于单极性;双极性最佳门限不受信道增益波动影响。",
+          "analysisSource": "learning",
+          "focusId": 36
+        },
+        {
+          "id": "h6-18",
+          "type": "single",
+          "points": 3.0,
+          "stem": "眼图中，眼睛张开幅度最大的时刻代表( )",
+          "options": [
+            "A. 最佳抽样时刻",
+            "B. 最佳判决门限电平",
+            "C. 噪声容限",
+            "D. 定时误差灵敏度"
+          ],
+          "answer": "A",
+          "analysis": "眼图模型，眼睛张开最大的时刻为最佳抽样时刻;眼图水平中线位置对应最佳判决门限;斜边斜率反映定时误差灵敏度。",
+          "analysisSource": "learning",
+          "focusId": 39
+        },
+        {
+          "id": "h6-19",
+          "type": "single",
+          "points": 3.0,
+          "stem": "眼图的斜边斜率越大，说明( )",
+          "options": [
+            "A. 系统抗定时误差的能力越差",
+            "B. 系统抗定时误差的能力越强",
+            "C. 噪声容限数值越大",
+            "D. 码间串扰程度越小"
+          ],
+          "answer": "A",
+          "analysis": "眼图斜边斜率越大，抽样时刻发生微小偏移就会带来很大信号畸变，系统对于定时误差越敏感。",
+          "analysisSource": "learning",
+          "focusId": 39
+        },
+        {
+          "id": "h6-20",
+          "type": "single",
+          "points": 3.0,
+          "stem": "匹配滤波器的设计准则是( )",
+          "options": [
+            "A. 抽样时刻输出信噪比达到最大",
+            "B. 彻底消除码间串扰",
+            "C. 滤除掉信道全部噪声",
+            "D. 压缩信号传输带宽"
+          ],
+          "answer": "A",
+          "analysis": "匹配滤波器是最大输出信噪比准则下的最佳线性滤波器，目标是在指定抽样时刻，使输出信噪比取得最大值。",
+          "analysisSource": "learning",
+          "focusId": 39
+        },
+        {
+          "id": "h6-21",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "基带传输只能在有线信道中进行，频带传输只能在无线信道中进行。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "频带传输也可以在有线信道中进行。",
+          "analysisSource": "learning",
+          "focusId": 33
+        },
+        {
+          "id": "h6-22",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "单极性不归零 NRZ 码功率谱中含有位定时离散谱分量。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "单极性不归零码脉宽等于码元周期，不存在位定时离散谱;只有单极性归零 RZ 码才有位定时离散分量。",
+          "analysisSource": "learning",
+          "focusId": 35
+        },
+        {
+          "id": "h6-23",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "AMI 码主要缺点:当出现长串连续 0 码时，输出长时间为零电平，难以提取位定时信息。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "AMI 码遇到大量连续 0，输出持续零电平，缺少电平跳变，定时提取困难，HDB₃码就是针对该缺陷提出的改进方案。",
+          "analysisSource": "learning",
+          "focusId": 34
+        },
+        {
+          "id": "h6-24",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "码间串扰是信道加性噪声作用产生的干扰。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "错",
+          "analysis": "码间串扰来源于系统传输总特性不理想造成脉冲拖尾;加性噪声属于随机干扰，二者是两类完全不同的干扰。",
+          "analysisSource": "learning",
+          "focusId": 36
+        },
+        {
+          "id": "h6-25",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "奈奎斯特第一准则既存在时域描述条件，也存在频域叠加等效条件。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "时域条件:抽样时刻除本码元点外其余点冲激响应为 0;频域条件:传输函数按平移叠加后结果为常数。",
+          "analysisSource": "learning",
+          "focusId": 37
+        },
+        {
+          "id": "h6-26",
+          "type": "judge",
+          "points": 3.0,
+          "stem": "眼图属于实验观测手段，可以定性评估码间串扰和噪声，不能直接定量计算误码率。",
+          "options": [
+            "A. 对",
+            "B. 错"
+          ],
+          "answer": "对",
+          "analysis": "眼图借助示波器观测接收波形，只能定性判断码间串扰、噪声强弱，不能直接得到精确误码率数值。",
+          "analysisSource": "learning",
+          "focusId": 39
+        },
+        {
+          "id": "h6-27",
+          "type": "multiple",
+          "points": 3.0,
+          "stem": "下面属于数字基带信号常用波形的是( )",
+          "options": [
+            "A. 单极性不归零 NRZ",
+            "B. 单极性归零 RZ",
+            "C. 双极性不归零 NRZ",
+            "D. 曼彻斯特(双相码)"
+          ],
+          "answer": "ABCD",
+          "analysis": "单极性 NRZ/RZ、双极性 NRZ、曼彻斯特双相码、差分波形、多电平波形均为本章介绍的基带信号波形。",
+          "analysisSource": "learning",
+          "focusId": 34
+        },
+        {
+          "id": "h6-28",
+          "type": "multiple",
+          "points": 3.0,
+          "stem": "能够造成基带传输系统判决出错的因素包含( )",
+          "options": [
+            "A. 码间串扰 ISI",
+            "B. 信道加性高斯噪声",
+            "C. 判决门限电平设置不合理",
+            "D. 抽样定时时刻发生偏移"
+          ],
+          "answer": "ABCD",
+          "analysis": "码间串扰、信道噪声、判决门限偏离最佳值、抽样定时偏移，都会提升错误判决发生的概率。",
+          "analysisSource": "learning",
+          "focusId": 36
+        },
+        {
+          "id": "h6-29",
+          "type": "multiple",
+          "points": 3.0,
+          "stem": "关于升余弦滚降传输特性，说法正确的有( )",
+          "options": [
+            "A. 滚降系数 α = 0，退化为理想低通传输特性",
+            "B. 滚降系数越大，脉冲拖尾衰减速度越快",
+            "C. 滚降系数越大，频带利用率越低",
+            "D. 满足奈奎斯特第一准则，可实现无码间串扰传输"
+          ],
+          "answer": "ABCD",
+          "analysis": "α = 0 时退化为理想低通；α 增大，拖尾以 1/t³ 快速衰减，但占用带宽增加、频带利用率下降；升余弦特性满足奈奎斯特第一准则。",
+          "analysisSource": "self",
+          "focusId": 38
+        },
+        {
+          "id": "h6-30",
+          "type": "multiple",
+          "points": 3.0,
+          "stem": "关于基带信号与基带传输，下列说法正确的是（ ）",
+          "options": [
+            "A. 基带信号必须经调制搬移到高频后才能传输，不经调制直接传输的方式不属于数字通信系统",
+            "B. 数字基带信号是数字码元序列的脉冲电压或电流表现形式",
+            "C. 数字基带信号的频谱从零频或很低频率开始，不经调制直接传输的方式称为基带传输"
+          ],
+          "answer": "BC",
+          "analysis": "教材第141页6.1节原文：“数字码流所占据的频谱从零频或很低频率开始，称为数字基带信号”“基带信号可以不经滤波调制而直接传输，这种系统称为数字基带传输系统”；第142页6.2节：“数字基带信号是数字码元序列的脉冲电压或电流表现形式”。同页指出基带传输广泛应用于局域网、计算机通信、光纤通信等，A项错误。",
+          "analysisSource": "learning",
+          "focusId": 34
+        }
+      ]
+    },
+    {
       "id": "comm-hw-7-1",
       "course": "comm",
       "courseName": "通信原理",
@@ -962,6 +1991,123 @@ window.LEARNING_COMM_HOMEWORK_BANK = {
           "analysis": "16QAM 共有 16 个星座状态，每符号携带 log₂16=4 bit。",
           "analysisSource": "self",
           "focusId": 45
+        }
+      ]
+    },
+    {
+      "id": "comm-hw-7-2",
+      "course": "comm",
+      "courseName": "通信原理",
+      "title": "第七章 数字频带传输系统作业-2",
+      "source": "学习通 · 通信原理（高阶）· 待批阅作业",
+      "meta": "7 题 · 50 分 · 现代调制与已提交作答",
+      "note": "题干与已提交作答来自学习通待批阅作业；标准答案尚未公布，参考答案与解析为复习推导，仅作练习参考。",
+      "questions": [
+        {
+          "id": "h7b-01",
+          "type": "short",
+          "points": 20.0,
+          "stem": "设发送数字为101101，试分别画出 2ASK、2FSK、2PSK 及2DPSK 信号的波形示意图。(假设载波为正弦波（载波的调制初始时刻相位为0度），基带信号码元速率为1000Bd ；2ASK、2PSK和2DPSK载波频率均为1000Hz；2FSK信号“, 0”对应载频2000Hz，“1”对应载频1000Hz；2PSK，信号相比载波相位差0°代表“1”，180°代表“0”；对2DPSK信号，前后码元初相位差0°代表“0”，180°代表“1”，其参考相位为0度)",
+          "options": [],
+          "answer": "见解析",
+          "analysis": "码元速率 1000 Baud，所以每码元宽 T_b = 1 ms；1000 Hz 载波在每码元内恰好画 1 个完整正弦周期，2000 Hz 则画 2 个周期，按此把 101101 分成六个等宽码元格：2ASK 中“1”画一个初相 0° 的完整正弦波、“0”画零电平，故六格依次为“有、无、有、有、无、有”；2FSK 中“1”用 1000 Hz、“0”用 2000 Hz，故六格内正弦周期数依次为 1、2、1、1、2、1，且幅度不变；2PSK 中“1”与载波同相、“0”反相，故各码元初相依次为 0、π、0、0、π、0，表现为第 1→2、2→3、4→5、5→6 码元处正弦倒相，第 3→4 码元处不倒相；2DPSK 以参考相位 0° 起算，“1”使初相较前一码元翻转 180°、“0”保持不变，故各码元初相依次为 π、π、0、π、π、0，即六格波形依次反相、反相、同相、反相、反相、同相，在码元边界处按这些相位关系画出连续分段正弦波即为所求示意图。",
+          "analysisSource": "self",
+          "focusId": 42
+        },
+        {
+          "id": "h7b-02",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "在正交幅度调制（QAM）中，信息同时载荷在载波的（ ）上。",
+          "options": [
+            "A. 频率",
+            "B. 相位",
+            "C. 幅度"
+          ],
+          "answer": "BC",
+          "analysis": "QAM 同时利用载波的幅度和相位承载信息，因此选 BC。",
+          "analysisSource": "self",
+          "focusId": 45
+        },
+        {
+          "id": "h7b-03",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "关于 GMSK，描述正确的是( )",
+          "options": [
+            "A. 在 MSK 前增加高斯低通滤波器",
+            "B. 高斯滤波器的 BT 值越小，带外辐射越小",
+            "C. 高斯滤波会引入码间串扰",
+            "D. GMSK 包络不再恒定"
+          ],
+          "answer": "ABC",
+          "analysis": "GMSK 在 MSK 前加高斯低通滤波器；BT 越小频谱越集中、带外辐射越小，但滤波会引入码间串扰；其包络仍恒定，D 错。",
+          "analysisSource": "self",
+          "focusId": 43
+        },
+        {
+          "id": "h7b-04",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "MSK 信号具备哪些特点( )",
+          "options": [
+            "A. 包络恒定",
+            "B. 码元转换时刻相位连续",
+            "C. 频移指数 h = 0.5",
+            "D. 功率谱旁瓣衰减速度优于普通 2FSK"
+          ],
+          "answer": "ABCD",
+          "analysis": "MSK 是恒包络、相位连续的调制，频移指数 h = 0.5，功率谱旁瓣衰减比普通 2FSK 快，ABCD 均正确。",
+          "analysisSource": "self",
+          "focusId": 43
+        },
+        {
+          "id": "h7b-05",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "下面关于 QPSK 与 OQPSK 说法正确的有( )",
+          "options": [
+            "A. QPSK 会出现最大相位跳变 π",
+            "B. OQPSK 相位最大跳变为 π/2",
+            "C. OQPSK 通过 Q 支路延时消除跳变",
+            "D. OQPSK 抗噪声性能优于 QPSK"
+          ],
+          "answer": "ABC",
+          "analysis": "QPSK 最大相位跳变为 π；OQPSK 将 Q 支路延时半个码元，使最大跳变降为 π/2，但抗噪声性能与 QPSK 相同，D 错，选 ABC。",
+          "analysisSource": "self",
+          "focusId": 43
+        },
+        {
+          "id": "h7b-06",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "下面关于 2PSK 与 2DPSK 说法正确的有( )",
+          "options": [
+            "A. 2PSK 存在倒相位模糊问题",
+            "B. 2DPSK 依靠相邻码元相位差携带信息，解决相位模糊",
+            "C. 二者功率谱形状、信号带宽相同",
+            "D. 差分相干 2DPSK 解调不需要本地相干载波"
+          ],
+          "answer": "ABCD",
+          "analysis": "2PSK 可能出现倒 π 模糊；2DPSK 用相邻码元相位差携带信息，差分相干解调无需恢复本地载波；两者功率谱与带宽相同，ABCD 均正确。",
+          "analysisSource": "self",
+          "focusId": 42
+        },
+        {
+          "id": "h7b-07",
+          "type": "multiple",
+          "points": 5.0,
+          "stem": "关于 2ASK 系统，描述正确的有( )",
+          "options": [
+            "A. 信号带宽等于 2 倍码元速率",
+            "B. 可以相干解调，也可以包络检波非相干解调",
+            "C. 等概率条件下最佳判决门限为 a/2",
+            "D. 非相干解调存在门限效应"
+          ],
+          "answer": "ABCD",
+          "analysis": "2ASK 带宽约为 2R_B，可相干或包络检波解调；等概时最佳门限为 a/2，包络检波存在门限效应，ABCD 均正确。",
+          "analysisSource": "self",
+          "focusId": 42
         }
       ]
     },

@@ -14,8 +14,8 @@
     courseName: "通信原理",
     title: `全部学习通题库（${commTotal} 题）`,
     source: "学习通 · 通信原理（高阶）· 聚合题库",
-    meta: `${commTotal} 题 · ${commExams.length} 套测验与已完成作业`,
-    note: "汇总通信原理学习通测验和已完成作业。抽题仍按考点重要性排序，错题和熟悉标记与原套卷共用同一份记录。",
+    meta: `${commTotal} 题 · ${commExams.length} 套测验与作业`,
+    note: "汇总学习通测验与已核实答案的作业：6 套已完成作业 + 第七章作业-2 参考整理。抽题严格按考点重要性从高到低。",
     aggregate: true,
     questions: commExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
   } : null;
@@ -178,14 +178,6 @@
   const $ = (selector, root = overlay) => root.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const rich = (value) => esc(value).replace(/&lt;br\s*\/?&gt;/gi, "<br>");
-  const shuffle = (list) => {
-    const a = list.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
   const current = () => state.queue[state.pos];
   const wrongQuestions = () => state.exam.questions.filter((question) => isWrong(question));
   const familiarCount = () => state.exam.questions.filter((question) => isFamiliar(question)).length;
@@ -383,17 +375,12 @@
       <div class="le-setup-grid">
         <div class="le-field"><label for="le-count">本轮题量</label>
           <select class="le-select" id="le-count">
-            <option value="5"${state.count === 5 ? " selected" : ""}>随机 5 题</option>
-            <option value="10"${state.count === 10 ? " selected" : ""}>随机 10 题</option>
-            <option value="all"${state.count === "all" ? " selected" : ""}>符合条件的全部题目</option>
+            <option value="5"${state.count === 5 ? " selected" : ""}>按重要性取前 5 题</option>
+            <option value="10"${state.count === 10 ? " selected" : ""}>按重要性取前 10 题</option>
+            <option value="all"${state.count === "all" ? " selected" : ""}>按重要性排序全部题目</option>
           </select>
         </div>
-        <div class="le-field"><label for="le-order">本组顺序</label>
-          <select class="le-select" id="le-order">
-            <option value="importance"${state.order === "importance" ? " selected" : ""}>按考点重要性排序</option>
-            <option value="random"${state.order === "random" ? " selected" : ""}>随机顺序</option>
-          </select>
-        </div>
+        <div class="le-field"><span class="le-label">抽题顺序</span><div class="le-fixed-order">按考点重要性从高到低，不再随机</div></div>
       </div>
       <p class="le-source-note"><b>${esc(state.exam.source)}</b><br>${esc(state.exam.meta)}。${esc(state.exam.note)}</p>
       <div class="le-setup-actions">
@@ -417,9 +404,6 @@
     $("#le-count").onchange = (event) => {
       state.count = event.target.value === "all" ? "all" : Number(event.target.value);
     };
-    $("#le-order").onchange = (event) => {
-      state.order = event.target.value;
-    };
     $("#le-start").onclick = () => startRound(filteredQuestions(), { round: 1 });
     $("#le-wrong-start").onclick = () => startRound(wrongQuestions(), { all: true, forceImportance: true, round: 1 });
   }
@@ -427,10 +411,7 @@
   function startRound(pool, options = {}) {
     if (!pool || !pool.length) return;
     const amount = options.all || state.count === "all" ? pool.length : Math.min(Number(state.count), pool.length);
-    let picked = shuffle(pool).slice(0, amount);
-    const importanceOrder = state.order === "importance" || options.forceImportance;
-    if (importanceOrder) picked = sortByImportance(picked);
-    else picked = shuffle(picked);
+    const picked = sortByImportance(pool).slice(0, amount);
     state.queue = picked;
     state.pos = 0;
     state.retry = [];
@@ -440,7 +421,7 @@
     state.submitted = false;
     state.outcome = "";
     state.selected = new Set();
-    state.sortMode = importanceOrder ? "importance" : "random";
+    state.sortMode = "importance";
     $("#le-setup").hidden = true;
     $("#le-done").hidden = true;
     renderQuestion();

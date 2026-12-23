@@ -15,6 +15,7 @@
 .le-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .le-field label,.le-field .le-label{display:block;margin-bottom:7px;color:#3b5960;font-size:13px;font-weight:700}
 .le-select{width:100%;border:1px solid #cadad6;border-radius:10px;background:#fff;padding:10px 12px;font:inherit;color:inherit}
+.le-fixed-order{border:1px solid #cadad6;border-radius:10px;background:#edf4f1;padding:10px 12px;color:#36565b;font-size:14px;line-height:1.45}
 .le-chips{display:flex;flex-wrap:wrap;gap:7px}
 .le-chip{border:1px solid #cbd8d5;border-radius:999px;background:#fff;padding:7px 12px;font-size:13px}
 .le-chip[aria-pressed=true]{border-color:#0a6c58;background:#0a6c58;color:#fff}
