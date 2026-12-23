@@ -1174,8 +1174,8 @@ window.LEARNING_COMM_HOMEWORK_BANK = {
             "D. 便于同步"
           ],
           "answer": "C",
-          "analysis": "P120，第2自然段",
-          "analysisSource": "learning",
+          "analysis": "单极性码用 0 和正电平表示两种码元，0、1 等概时平均电平不为 0，所以含有直流分量；它也不如双极性码抗干扰、不如归零码便于提取同步，因此选 C。",
+          "analysisSource": "self",
           "focusId": 34
         },
         {
@@ -1302,8 +1302,8 @@ window.LEARNING_COMM_HOMEWORK_BANK = {
             "D. 4 Bd/Hz"
           ],
           "answer": "B",
-          "analysis": "理想低通基带系统，奈奎斯特速率，理论最大频带利用率。",
-          "analysisSource": "learning",
+          "analysis": "理想低通基带系统无码间串扰时最高码元速率为 R_B = 2B，因此最高频带利用率为 R_B/B = 2 Bd/Hz，选 B。",
+          "analysisSource": "self",
           "focusId": 37
         },
         {
@@ -1444,8 +1444,8 @@ window.LEARNING_COMM_HOMEWORK_BANK = {
             "B. 错"
           ],
           "answer": "错",
-          "analysis": "频带传输也可以在有线信道中进行。",
-          "analysisSource": "learning",
+          "analysis": "基带传输和频带传输都可以使用有线或无线信道，区别在于是否先把基带信号搬移到高频载波；题目说法错误。",
+          "analysisSource": "self",
           "focusId": 33
         },
         {

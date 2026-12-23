@@ -265,6 +265,85 @@
     }
     return Array.isArray(question.answer) ? question.answer.join("、") : String(question.answer);
   }
+  function guideText(node) {
+    return node ? node.textContent.replace(/\s+/g, " ").trim() : "";
+  }
+  function analysisSteps(text) {
+    const value = String(text || "").trim();
+    if (!value) return [];
+    const pieces = value.split(/[；;。]/).map((item) => item.trim()).filter(Boolean);
+    return pieces.length > 1 ? pieces.map((item) => `${item}。`) : [value];
+  }
+  function correctOptionDetail(question) {
+    const letters = correctLetters(question);
+    if (!question.options?.length || !letters) return "";
+    const matched = question.options
+      .map((raw, index) => optionParts(raw, index))
+      .filter((part) => letters.includes(part.letter));
+    if (!matched.length) return "";
+    return `<div class="le-key-detail">${matched.map((part) => `<span><b>${esc(part.letter)}</b>${esc(part.body)}</span>`).join("")}</div>`;
+  }
+  function beginnerGuide(question) {
+    const knowledge = knowledgeOf(question);
+    if (!knowledge) return null;
+    if (knowledge.kind === "comm") {
+      const item = document.querySelector(`#course2 .focus-item[data-focus="${Number(knowledge.id)}"]`);
+      const detail = item?.querySelector(".focus-detail");
+      if (!detail) return null;
+      const walk = [...detail.querySelectorAll(".walk > div")].map((node) => {
+        const label = guideText(node.querySelector("b"));
+        const body = guideText(node.querySelector("p"));
+        return label && body ? `${label}：${body}` : guideText(node);
+      }).filter(Boolean);
+      return {
+        title: knowledge.title,
+        meta: knowledge.meta,
+        concept: guideText(detail.querySelector(".plain")),
+        cue: guideText(detail.querySelector(".cue")),
+        ask: guideText(detail.querySelector(".exam-prompt")),
+        walk,
+      };
+    }
+    if (knowledge.kind === "signal") {
+      const lesson = document.getElementById(knowledge.id);
+      if (!lesson) return null;
+      const problem = lesson.querySelector(".problem");
+      return {
+        title: knowledge.title,
+        meta: knowledge.meta,
+        concept: guideText(lesson.querySelector(".concept")),
+        cue: [...lesson.querySelectorAll(".equations > div")].map(guideText).filter(Boolean).slice(0, 3).join("；"),
+        ask: guideText(problem?.querySelector(".ask")),
+        walk: [...(problem?.querySelectorAll(".answer ol > li") || [])].map(guideText).filter(Boolean),
+        tip: guideText(problem?.querySelector(".answer .tip")),
+      };
+    }
+    return null;
+  }
+  function beginnerGuideHtml(question) {
+    const guide = beginnerGuide(question);
+    if (!guide) return "";
+    const blocks = [];
+    if (guide.concept) {
+      blocks.push(`<div class="le-guide-block"><h4><span>1</span>先补概念</h4><p>${rich(guide.concept)}</p></div>`);
+    }
+    if (guide.cue) {
+      blocks.push(`<div class="le-guide-block"><h4><span>2</span>${guide.walk?.length ? "公式与做题抓手" : "做题抓手"}</h4><p>${rich(guide.cue)}</p></div>`);
+    }
+    if (guide.ask || guide.walk?.length || guide.tip) {
+      const parts = [];
+      if (guide.ask) parts.push(`<p class="le-guide-ask">${rich(guide.ask)}</p>`);
+      if (guide.walk?.length) parts.push(`<ol class="le-guide-walk">${guide.walk.map((step) => `<li>${rich(step)}</li>`).join("")}</ol>`);
+      if (guide.tip) parts.push(`<p class="le-guide-tip">${rich(guide.tip)}</p>`);
+      blocks.push(`<details class="le-guide-example"><summary>3　看同考点的分步例题</summary><div>${parts.join("")}</div></details>`);
+    }
+    if (!blocks.length) return "";
+    return `
+      <section class="le-beginner">
+        <div class="le-beginner-head"><small>ZERO-BASIS WALKTHROUGH</small><h3>小白精讲</h3><span>${esc(guide.title)}</span></div>
+        ${blocks.join("")}
+      </section>`;
+  }
 
   function selectExam(examId) {
     if (typeof examId === "string") {
@@ -553,10 +632,16 @@
       detail = "对照过程后，选择“这题会了”或“还需巩固”。";
       tone = "neutral";
     }
+    const steps = analysisSteps(question.analysis);
+    const stepsHtml = steps.length
+      ? `<ol class="le-steps">${steps.map((step) => `<li>${rich(step)}</li>`).join("")}</ol>`
+      : `<p>${rich(question.analysis)}</p>`;
+    const guideHtml = beginnerGuideHtml(question);
     $("#le-reveal-slot").innerHTML = `
       <div class="le-feedback ${tone}" role="status"><b>${title}</b><span>${detail}</span></div>
-      <div class="le-answer" tabindex="-1"><h3>正确答案</h3><span class="le-key">${esc(answerDisplay(question))}</span></div>
-      <div class="le-analysis"><h3>题目解析 <small>${source}</small></h3><p>${rich(question.analysis)}</p></div>`;
+      <div class="le-answer" tabindex="-1"><h3>正确答案</h3><span class="le-key">${esc(answerDisplay(question))}</span>${correctOptionDetail(question)}</div>
+      ${guideHtml}
+      <div class="le-analysis"><h3>题目解析 <small>${source}</small></h3>${stepsHtml}</div>`;
     if (outcome === "self") {
       $("#le-next-slot").innerHTML = `
         <div class="le-actions le-after">
