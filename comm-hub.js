@@ -61,9 +61,10 @@
     const familiar = loadFamiliar();
     const baseAttempts = loadBaseAttempts();
     const focusMap = new Map();
-    const testCount = window.LEARNING_COMM_QUIZ_1?.questions.length || 0;
+    const isChoiceQuestion = (question) => ["single", "multiple", "judge"].includes(question.type);
+    const testCount = (window.LEARNING_COMM_QUIZ_1?.questions || []).filter(isChoiceQuestion).length;
     const homeworkCount = (window.LEARNING_COMM_HOMEWORK_BANK?.exams || [])
-      .reduce((sum, exam) => sum + exam.questions.length, 0);
+      .reduce((sum, exam) => sum + exam.questions.filter(isChoiceQuestion).length, 0);
     const learningCount = testCount + homeworkCount;
 
     for (const item of root.querySelectorAll(".focus-item")) {
@@ -84,7 +85,7 @@
       subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="analytics" aria-pressed="false" type="button">题目曲线分析</button>';
     }
     const counts = root.querySelector(".hero .counts");
-    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> ${learningCount} 道学习通题`;
+    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> ${learningCount} 道学习通选择题`;
 
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";

@@ -106,10 +106,14 @@
       const leftLatest = latestAttempt(left);
       const rightLatest = latestAttempt(right);
       const primary = leftLatest > rightLatest || (leftLatest === rightLatest && localNewer) ? left : right;
+      const familiar = {};
+      for (const source of [left.familiar || {}, right.familiar || {}]) {
+        for (const [key, value] of Object.entries(source)) if (value) familiar[key] = true;
+      }
       merged[id] = {
         ...primary,
         wrong: { ...(primary.wrong || {}) },
-        familiar: { ...(primary.familiar || {}) },
+        familiar,
         attempts: mergeAttempts(left.attempts, right.attempts),
       };
     }
@@ -175,29 +179,39 @@
   }
   async function fetchRemote() {
     const chunks = await Promise.all(SHARD_IDS.map(fetchShard));
-    const packed = chunks.join("");
-    if (!packed) return null;
-    const value = await unpack(packed);
-    return value && typeof value === "object" && value.records && typeof value.records === "object" ? value : null;
+    const copies = [];
+    for (const offset of [0, 2]) {
+      const packed = `${chunks[offset]}${chunks[offset + 1]}`;
+      if (!packed) continue;
+      try {
+        const value = await unpack(packed);
+        if (value && typeof value === "object" && value.records && typeof value.records === "object") copies.push(value);
+      } catch (_) {}
+    }
+    if (!copies.length) throw new Error("cloud copy unavailable");
+    return copies.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))[0];
   }
   async function pushShards(records) {
     if (!compressed) return false;
     const packed = await pack({ updatedAt: Date.now(), records });
-    if (!packed || packed.length > CHUNK_SIZE * SHARD_IDS.length) return false;
-    for (let index = 0; index < SHARD_IDS.length; index++) {
-      const chunk = packed.slice(index * CHUNK_SIZE, (index + 1) * CHUNK_SIZE) || "~";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        const response = await fetch(ENDPOINT + SHARD_IDS[index], {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: "fcr-sync", data: { i: index, c: chunk } }),
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`cloud write ${response.status}`);
-      } finally {
-        clearTimeout(timer);
+    if (!packed || packed.length > CHUNK_SIZE * 2) return false;
+    const chunks = [packed.slice(0, CHUNK_SIZE) || "~", packed.slice(CHUNK_SIZE, CHUNK_SIZE * 2) || "~"];
+    for (const offset of [0, 2]) {
+      for (let part = 0; part < 2; part++) {
+        const index = offset + part;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch(ENDPOINT + SHARD_IDS[index], {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: "fcr-sync", data: { i: index, c: chunks[part] } }),
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error(`cloud write ${response.status}`);
+        } finally {
+          clearTimeout(timer);
+        }
       }
     }
     localSet(META_KEY, JSON.stringify({ updatedAt: Date.now() }));

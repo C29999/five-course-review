@@ -2,9 +2,13 @@
 (function () {
   "use strict";
   function boot() {
+  const isChoiceQuestion = (question) => ["single", "multiple", "judge"].includes(question.type);
   const homework = window.LEARNING_COMM_HOMEWORK_BANK?.exams || [];
-  const signalExams = window.LEARNING_EXAM_BANK?.exams || [];
-  const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, ...signalExams].filter(Boolean);
+  const rawSignalExams = window.LEARNING_EXAM_BANK?.exams || [];
+  const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, ...rawSignalExams]
+    .filter(Boolean)
+    .filter((exam) => exam.questions.some(isChoiceQuestion))
+    .map((exam) => ({ ...exam, questions: exam.questions.filter(isChoiceQuestion) }));
   if (!sourceExams.length) return;
   const commExams = sourceExams.filter((exam) => exam.course === "comm");
   const commTotal = commExams.reduce((sum, exam) => sum + exam.questions.length, 0);
@@ -12,22 +16,23 @@
     id: "comm-all",
     course: "comm",
     courseName: "通信原理",
-    title: `全部学习通题库（${commTotal} 题）`,
+    title: `全部选择题题库（${commTotal} 题）`,
     source: "学习通 · 通信原理（高阶）· 聚合题库",
-    meta: `${commTotal} 题 · ${commExams.length} 套测验与作业`,
-    note: "汇总学习通测验与已核实答案的作业：6 套已完成作业 + 第七章作业-2 参考整理。抽题严格按考点重要性从高到低。",
+    meta: `${commTotal} 题 · ${commExams.length} 套（单选 / 多选 / 判断）`,
+    note: "当前只刷选择题：计算、填空、简答暂时隐藏。抽题按考点重要性从高到低，错题与熟悉标记保留。",
     aggregate: true,
     questions: commExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
   } : null;
+  const signalExams = sourceExams.filter((exam) => exam.course === "signals");
   const signalTotal = signalExams.reduce((sum, exam) => sum + exam.questions.length, 0);
   const signalBank = signalExams.length > 1 ? {
     id: "signals-all",
     course: "signals",
     courseName: "信号与系统",
-    title: `全部学习通题库（${signalTotal} 题）`,
+    title: `全部选择题题库（${signalTotal} 题）`,
     source: "学习通 · 信号与系统（本科）· 聚合题库",
-    meta: `${signalTotal} 题 · ${signalExams.length} 套测验与作业`,
-    note: "汇总第四章测试题、第6–7章已完成作业，以及第1–5章与一课一文的待批阅任务。抽题严格按考点重要性从高到低。",
+    meta: `${signalTotal} 题 · ${signalExams.length} 套（单选 / 多选 / 判断）`,
+    note: "当前只刷选择题：填空、简答、计算与待批阅任务暂时隐藏。抽题按考点重要性从高到低，错题与熟悉标记保留。",
     aggregate: true,
     questions: signalExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
   } : null;
@@ -504,7 +509,7 @@
         <span title="按累计作答次数计算"><b>${attemptSummary.accuracy === null ? "—" : `${attemptSummary.accuracy}%`}</b><small>正确率</small></span>
         <span><b>${familiar}</b><small>已熟悉</small></span>
         <span><b>${wrongCount}</b><small>错题</small></span>
-        <span><b>${state.exam.questions.length}</b><small>题库总数</small></span>
+        <span><b>${state.exam.questions.length}</b><small>选择题总数</small></span>
       </div>
       <div class="le-field"><span class="le-label">题型</span><div class="le-chips">${chips.join("")}</div></div>
       <div class="le-setup-grid">
@@ -515,7 +520,7 @@
             <button type="button" data-le-count="all" aria-pressed="${countAll}"${poolCount ? "" : " disabled"}>全部 ${poolCount}</button>
           </div>
         </div>
-        <div class="le-field"><span class="le-label">抽题顺序</span><div class="le-fixed-order">按考点重要性从高到低，不再随机</div></div>
+        <div class="le-field"><span class="le-label">刷题模式</span><div class="le-fixed-order">只刷选择题 · 按考点重要性从高到低</div></div>
       </div>
       <p class="le-source-note"><b>${esc(state.exam.source)}</b><br>${esc(state.exam.meta)}。${esc(state.exam.note)}</p>
       <div class="le-setup-actions">

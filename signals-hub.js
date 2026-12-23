@@ -53,7 +53,8 @@
 
     const signalExams = window.LEARNING_EXAM_BANK?.exams || [];
     const signalQuestionOwners = new Map();
-    const signalQuestions = signalExams.flatMap((exam) => exam.questions.map((question) => {
+    const isChoiceQuestion = (question) => ["single", "multiple", "judge"].includes(question.type);
+    const signalQuestions = signalExams.flatMap((exam) => exam.questions.filter(isChoiceQuestion).map((question) => {
       signalQuestionOwners.set(String(question.id), exam.id);
       return question;
     }));
@@ -98,7 +99,7 @@
 
     const heroCounts = root.querySelector(".hero .counts");
     if (heroCounts) {
-      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通题`;
+      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通选择题`;
     }
 
     const hero = root.querySelector(".hero");
