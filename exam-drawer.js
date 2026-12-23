@@ -179,7 +179,7 @@
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const rich = (value) => esc(value).replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   const current = () => state.queue[state.pos];
-  const wrongQuestions = () => state.exam.questions.filter((question) => isWrong(question));
+  const wrongQuestions = () => state.exam.questions.filter((question) => isWrong(question) && !isFamiliar(question));
   const familiarCount = () => state.exam.questions.filter((question) => isFamiliar(question)).length;
 
   function fallbackFocus(focusId) {
@@ -473,15 +473,16 @@
         : `${exam.courseName} · ${exam.title}（${exam.questions.length} 题）`;
       return `<option value="${esc(exam.id)}"${exam.id === state.exam.id ? " selected" : ""}>${esc(label)}</option>`;
     }).join("");
+    const drawable = state.exam.questions.filter((question) => !isFamiliar(question));
     const counts = {};
-    for (const question of state.exam.questions) counts[question.type] = (counts[question.type] || 0) + 1;
-    const chips = [`<button class="le-chip" type="button" data-le-type="all" aria-pressed="${state.type === "all"}">全部 ${state.exam.questions.length}</button>`]
-      .concat(availableTypes().map((type) =>
-        `<button class="le-chip" type="button" data-le-type="${type}" aria-pressed="${state.type === type}">${typeNames[type]} ${counts[type] || 0}</button>`));
+    for (const question of drawable) counts[question.type] = (counts[question.type] || 0) + 1;
+    const chips = [`<button class="le-chip" type="button" data-le-type="all" aria-pressed="${state.type === "all"}">全部 ${drawable.length}</button>`]
+      .concat(availableTypes().filter((type) => counts[type]).map((type) =>
+        `<button class="le-chip" type="button" data-le-type="${type}" aria-pressed="${state.type === type}">${typeNames[type]} ${counts[type]}</button>`));
     const wrongCount = wrongQuestions().length;
     const familiar = familiarCount();
     const attemptSummary = examAttemptSummary();
-    const poolCount = filteredQuestions().length;
+    const poolCount = filteredQuestions().filter((question) => !isFamiliar(question)).length;
     const countAll = state.count === "all";
     const countValue = poolCount ? Math.min(poolCount, Math.max(1, countAll ? poolCount : Number(state.count) || 1)) : 1;
     setup.innerHTML = `
@@ -496,17 +497,17 @@
       <div class="le-field"><span class="le-label">题型</span><div class="le-chips">${chips.join("")}</div></div>
       <div class="le-setup-grid">
         <div class="le-field"><label for="le-count">本轮题量（当前最多 ${poolCount} 题）</label>
-          <input class="le-select le-count-input" id="le-count" type="number" min="1" max="${Math.max(1, poolCount)}" step="1" inputmode="numeric" value="${countValue}">
+          <input class="le-select le-count-input" id="le-count" type="number" min="1" max="${Math.max(1, poolCount)}" step="1" inputmode="numeric" value="${countValue}"${poolCount ? "" : " disabled"}>
           <div class="le-count-presets" role="group" aria-label="快捷题量">
             ${[10, 20, 30, 50].map((value) => `<button type="button" data-le-count="${value}" aria-pressed="${!countAll && Number(state.count) === value}"${poolCount < value ? " disabled" : ""}>${value} 题</button>`).join("")}
-            <button type="button" data-le-count="all" aria-pressed="${countAll}">全部 ${poolCount}</button>
+            <button type="button" data-le-count="all" aria-pressed="${countAll}"${poolCount ? "" : " disabled"}>全部 ${poolCount}</button>
           </div>
         </div>
         <div class="le-field"><span class="le-label">抽题顺序</span><div class="le-fixed-order">按考点重要性从高到低，不再随机</div></div>
       </div>
       <p class="le-source-note"><b>${esc(state.exam.source)}</b><br>${esc(state.exam.meta)}。${esc(state.exam.note)}</p>
       <div class="le-setup-actions">
-        <button class="le-start" id="le-start" type="button">开始刷题</button>
+        <button class="le-start" id="le-start" type="button"${poolCount ? "" : " disabled"}>${poolCount ? "开始刷题" : "全部题目已熟悉"}</button>
         <button class="le-wrong-start" id="le-wrong-start" type="button"${wrongCount ? "" : " disabled"}>错题二次训练 ${wrongCount}</button>
       </div>`;
     $("#le-title").textContent = state.exam.title;
@@ -515,13 +516,13 @@
       state.exam = exams.find((exam) => exam.id === event.target.value) || exams[0];
       state.type = "all";
       state.retry = [];
-      if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().length || 1);
+      if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter((question) => !isFamiliar(question)).length || 1);
       showSetup();
     };
     for (const chip of setup.querySelectorAll("[data-le-type]")) {
       chip.onclick = () => {
         state.type = chip.dataset.leType;
-        if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().length || 1);
+        if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter((question) => !isFamiliar(question)).length || 1);
         showSetup();
       };
     }
@@ -556,9 +557,13 @@
   }
 
   function startRound(pool, options = {}) {
-    if (!pool || !pool.length) return;
-    const amount = options.all || state.count === "all" ? pool.length : Math.min(Math.max(1, Number(state.count) || 1), pool.length);
-    const picked = sortByImportance(pool).slice(0, amount);
+    const drawable = (pool || []).filter((question) => !isFamiliar(question));
+    if (!drawable.length) {
+      showSetup();
+      return;
+    }
+    const amount = options.all || state.count === "all" ? drawable.length : Math.min(Math.max(1, Number(state.count) || 1), drawable.length);
+    const picked = sortByImportance(drawable).slice(0, amount);
     state.queue = picked;
     state.pos = 0;
     state.retry = [];
@@ -636,6 +641,7 @@
   function toggleFamiliar(question) {
     const next = !isFamiliar(question);
     setFamiliar(question, next);
+    if (next) state.retry = state.retry.filter((item) => String(item.id) !== String(question.id));
     const button = $("#le-familiar");
     button.setAttribute("aria-pressed", String(next));
     button.textContent = next ? "★ 已熟悉" : "☆ 标记熟悉";
@@ -787,7 +793,8 @@
     $("#le-setup").hidden = true;
     const done = $("#le-done");
     done.hidden = false;
-    const weak = state.retry.length;
+    const retryPool = state.retry.filter((question) => !isFamiliar(question));
+    const weak = retryPool.length;
     const overallWrong = wrongQuestions().length;
     const familiar = familiarCount();
     $("#le-subtitle").textContent = `${state.exam.courseName} · 本轮完成`;
@@ -807,7 +814,7 @@
         <button class="le-finish" id="le-finish" type="button">结束刷题</button>
       </div>`;
     if (weak) $("#le-retry").onclick = () => {
-      const retry = state.retry.slice();
+      const retry = state.retry.filter((question) => !isFamiliar(question));
       state.retry = [];
       startRound(retry, { all: true, forceImportance: true, round: state.round + 1 });
     };
