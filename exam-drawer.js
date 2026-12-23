@@ -322,26 +322,66 @@
   }
   function beginnerGuideHtml(question) {
     const guide = beginnerGuide(question);
-    if (!guide) return "";
-    const blocks = [];
-    if (guide.concept) {
-      blocks.push(`<div class="le-guide-block"><h4><span>1</span>先补概念</h4><p>${rich(guide.concept)}</p></div>`);
+    const knowledge = knowledgeOf(question);
+    const typeLabel = typeNames[question.type] || "题目";
+    const stem = String(question.stem || "").replace(/\s+/g, " ").trim();
+    let ask;
+    if (question.type === "judge") ask = `判断这句话是否正确：“${stem}”`;
+    else if (question.type === "multiple") ask = `从选项中选出所有符合题意的答案。题目问的是：${stem}`;
+    else if (question.type === "single") ask = `从选项中选出最符合题意的一项。题目问的是：${stem}`;
+    else if (question.type === "fill") ask = `根据题意把空缺补充完整：${stem}`;
+    else if (question.type === "short") ask = `按题目要求写出解答：${stem}`;
+    else ask = `按步骤完成计算：${stem}`;
+    const reasoning = analysisSteps(question.analysis);
+    const steps = [];
+    if (knowledge?.title) steps.push(`先锁定考点：${knowledge.title}。`);
+    steps.push(...reasoning);
+    const objective = question.options?.length && question.type !== "calc" && question.type !== "short";
+    const correct = correctLetters(question);
+    const correctParts = objective
+      ? question.options.map((raw, index) => optionParts(raw, index)).filter((part) => correct.includes(part.letter))
+      : [];
+    if (question.type === "judge") {
+      steps.push(`所以本题判断为：${String(question.answer)}。`);
+    } else if (objective && correctParts.length) {
+      steps.push(`所以本题选 ${answerDisplay(question)}：${correctParts.map((part) => `${part.letter}. ${part.body}`).join("；")}。`);
+    } else if (question.type === "fill" || question.type === "short" || question.type === "calc") {
+      steps.push("最后把所得结果与题干条件逐项核对，尤其检查公式、符号、单位和取值范围。");
     }
-    if (guide.cue) {
-      blocks.push(`<div class="le-guide-block"><h4><span>2</span>${guide.walk?.length ? "公式与做题抓手" : "做题抓手"}</h4><p>${rich(guide.cue)}</p></div>`);
+    let review = "";
+    if (objective) {
+      review = `<div class="le-option-review">${question.options.map((raw, index) => {
+        const part = optionParts(raw, index);
+        const ok = correct.includes(part.letter);
+        return `<div class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "×"} ${esc(part.letter)}</b><span>${esc(part.body)}</span><em>${ok ? (question.type === "multiple" ? "本题正确项" : "本题应选") : "排除"}</em></div>`;
+      }).join("")}</div>`;
+    } else {
+      review = `<p class="le-guide-note">本题没有可排除的选项，属于${esc(typeLabel)}。先自己写出答案，再对照上面的参考答案和下面的分步解析补足遗漏。</p>`;
     }
-    if (guide.ask || guide.walk?.length || guide.tip) {
-      const parts = [];
-      if (guide.ask) parts.push(`<p class="le-guide-ask">${rich(guide.ask)}</p>`);
-      if (guide.walk?.length) parts.push(`<ol class="le-guide-walk">${guide.walk.map((step) => `<li>${rich(step)}</li>`).join("")}</ol>`);
-      if (guide.tip) parts.push(`<p class="le-guide-tip">${rich(guide.tip)}</p>`);
-      blocks.push(`<details class="le-guide-example"><summary>3　看同考点的分步例题</summary><div>${parts.join("")}</div></details>`);
-    }
-    if (!blocks.length) return "";
+    let tip;
+    if (question.type === "judge") tip = "判断题看到“只能、一定、全部、无关”等绝对化说法要格外小心；只要能找到一个反例，这句话就应判错。";
+    else if (question.type === "multiple") tip = "多选题必须逐项判断，少选、错选都不能拿满分；不要因为某个选项看起来顺眼就直接全选。";
+    else if (question.type === "fill") tip = "填空题除了数值正确，还要检查正负号、上下标、单位和文字表述是否与题干完全一致。";
+    else if (question.type === "short") tip = "简答题先写结论，再按“条件→公式→代入→结果”展开，避免只写最后一句。";
+    else if (question.type === "calc") tip = "计算题不要跳步，先写公式再代入数值，最后用量纲或数量级检查结果是否合理。";
+    else tip = "单选题先排除明显错误或说法绝对的选项，再把选中的答案代回题干检查是否完整回答问题。";
+    const supplement = [];
+    if (guide?.concept) supplement.push(`<p>${rich(guide.concept)}</p>`);
+    if (guide?.cue) supplement.push(`<p><b>做题抓手：</b>${rich(guide.cue)}</p>`);
+    if (guide?.ask) supplement.push(`<p class="le-guide-ask"><b>同考点例题：</b>${rich(guide.ask)}</p>`);
+    if (guide?.walk?.length) supplement.push(`<ol class="le-guide-walk">${guide.walk.map((step) => `<li>${rich(step)}</li>`).join("")}</ol>`);
+    if (guide?.tip) supplement.push(`<p class="le-guide-tip">${rich(guide.tip)}</p>`);
+    const supplementHtml = supplement.length
+      ? `<details class="le-guide-more"><summary>还不熟？展开同考点的大白话${guide?.ask || guide?.walk?.length ? "和例题" : ""}</summary><div>${supplement.join("")}</div></details>`
+      : "";
     return `
       <section class="le-beginner">
-        <div class="le-beginner-head"><small>ZERO-BASIS WALKTHROUGH</small><h3>小白精讲</h3><span>${esc(guide.title)}</span></div>
-        ${blocks.join("")}
+        <div class="le-beginner-head"><small>QUESTION-BY-QUESTION WALKTHROUGH</small><h3>本题小白精讲</h3><span>${esc(typeLabel)}${knowledge?.title ? ` · ${esc(knowledge.title)}` : ""}</span></div>
+        <div class="le-guide-block"><h4><span>1</span>这题在问什么</h4><p>${rich(ask)}</p></div>
+        <div class="le-guide-block"><h4><span>2</span>一步一步怎么想</h4><ol class="le-question-steps">${steps.map((step) => `<li>${rich(step)}</li>`).join("")}</ol></div>
+        <div class="le-guide-block"><h4><span>3</span>把选项逐个对上</h4>${review}</div>
+        <p class="le-guide-tip"><b>易错提醒　</b>${rich(tip)}</p>
+        ${supplementHtml}
       </section>`;
   }
 
