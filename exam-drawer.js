@@ -26,7 +26,7 @@
   const state = {
     exam: exams[0],
     type: "all",
-    count: 10,
+    count: 20,
     order: "importance",
     queue: [],
     pos: 0,
@@ -441,6 +441,9 @@
     const wrongCount = wrongQuestions().length;
     const familiar = familiarCount();
     const attemptSummary = examAttemptSummary();
+    const poolCount = filteredQuestions().length;
+    const countAll = state.count === "all";
+    const countValue = poolCount ? Math.min(poolCount, Math.max(1, countAll ? poolCount : Number(state.count) || 1)) : 1;
     setup.innerHTML = `
       <div class="le-field"><label for="le-exam">题库</label><select class="le-select" id="le-exam">${examOptions}</select></div>
       <div class="le-stats" role="status">
@@ -452,12 +455,12 @@
       </div>
       <div class="le-field"><span class="le-label">题型</span><div class="le-chips">${chips.join("")}</div></div>
       <div class="le-setup-grid">
-        <div class="le-field"><label for="le-count">本轮题量</label>
-          <select class="le-select" id="le-count">
-            <option value="5"${state.count === 5 ? " selected" : ""}>按重要性取前 5 题</option>
-            <option value="10"${state.count === 10 ? " selected" : ""}>按重要性取前 10 题</option>
-            <option value="all"${state.count === "all" ? " selected" : ""}>按重要性排序全部题目</option>
-          </select>
+        <div class="le-field"><label for="le-count">本轮题量（当前最多 ${poolCount} 题）</label>
+          <input class="le-select le-count-input" id="le-count" type="number" min="1" max="${Math.max(1, poolCount)}" step="1" inputmode="numeric" value="${countValue}">
+          <div class="le-count-presets" role="group" aria-label="快捷题量">
+            ${[10, 20, 30, 50].map((value) => `<button type="button" data-le-count="${value}" aria-pressed="${!countAll && Number(state.count) === value}"${poolCount < value ? " disabled" : ""}>${value} 题</button>`).join("")}
+            <button type="button" data-le-count="all" aria-pressed="${countAll}">全部 ${poolCount}</button>
+          </div>
         </div>
         <div class="le-field"><span class="le-label">抽题顺序</span><div class="le-fixed-order">按考点重要性从高到低，不再随机</div></div>
       </div>
@@ -472,24 +475,49 @@
       state.exam = exams.find((exam) => exam.id === event.target.value) || exams[0];
       state.type = "all";
       state.retry = [];
+      if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().length || 1);
       showSetup();
     };
     for (const chip of setup.querySelectorAll("[data-le-type]")) {
       chip.onclick = () => {
         state.type = chip.dataset.leType;
+        if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().length || 1);
         showSetup();
       };
     }
-    $("#le-count").onchange = (event) => {
-      state.count = event.target.value === "all" ? "all" : Number(event.target.value);
+    const countInput = $("#le-count");
+    const syncCountPresets = () => {
+      for (const button of setup.querySelectorAll("[data-le-count]")) {
+        const value = button.dataset.leCount;
+        button.setAttribute("aria-pressed", String(value === "all" ? state.count === "all" : state.count !== "all" && Number(state.count) === Number(value)));
+      }
     };
+    countInput.oninput = (event) => {
+      const value = Number(event.target.value);
+      if (!Number.isFinite(value) || value < 1) return;
+      state.count = Math.min(poolCount || 1, Math.round(value));
+      syncCountPresets();
+    };
+    countInput.onchange = (event) => {
+      const value = Math.min(poolCount || 1, Math.max(1, Math.round(Number(event.target.value) || 1)));
+      state.count = value;
+      event.target.value = String(value);
+      syncCountPresets();
+    };
+    for (const button of setup.querySelectorAll("[data-le-count]")) {
+      button.onclick = () => {
+        state.count = button.dataset.leCount === "all" ? "all" : Number(button.dataset.leCount);
+        countInput.value = String(state.count === "all" ? poolCount || 1 : state.count);
+        syncCountPresets();
+      };
+    }
     $("#le-start").onclick = () => startRound(filteredQuestions(), { round: 1 });
     $("#le-wrong-start").onclick = () => startRound(wrongQuestions(), { all: true, forceImportance: true, round: 1 });
   }
 
   function startRound(pool, options = {}) {
     if (!pool || !pool.length) return;
-    const amount = options.all || state.count === "all" ? pool.length : Math.min(Number(state.count), pool.length);
+    const amount = options.all || state.count === "all" ? pool.length : Math.min(Math.max(1, Number(state.count) || 1), pool.length);
     const picked = sortByImportance(pool).slice(0, amount);
     state.queue = picked;
     state.pos = 0;

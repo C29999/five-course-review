@@ -16,6 +16,12 @@
 .le-field label,.le-field .le-label{display:block;margin-bottom:7px;color:#3b5960;font-size:13px;font-weight:700}
 .le-select{width:100%;border:1px solid #cadad6;border-radius:10px;background:#fff;padding:10px 12px;font:inherit;color:inherit}
 .le-fixed-order{border:1px solid #cadad6;border-radius:10px;background:#edf4f1;padding:10px 12px;color:#36565b;font-size:14px;line-height:1.45}
+.le-count-input{font-weight:650}
+.le-count-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.le-count-presets button{border:1px solid #cadad6;border-radius:999px;background:#fff;color:#35575b;padding:4px 9px;font-size:12px;font-weight:650}
+.le-count-presets button:hover{border-color:#7ca99b;background:#f3faf7;color:#0a6c58}
+.le-count-presets button[aria-pressed=true]{border-color:#0a6c58;background:#0a6c58;color:#fff}
+.le-count-presets button:disabled{opacity:.42;cursor:not-allowed}
 .le-chips{display:flex;flex-wrap:wrap;gap:7px}
 .le-chip{border:1px solid #cbd8d5;border-radius:999px;background:#fff;padding:7px 12px;font-size:13px}
 .le-chip[aria-pressed=true]{border-color:#0a6c58;background:#0a6c58;color:#fff}
