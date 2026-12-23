@@ -96,6 +96,26 @@
     else delete familiar[String(question.id)];
     persist();
   }
+  function questionHistory(question) {
+    const record = examRecord(questionOwner(question));
+    const attempts = Array.isArray(record.attempts) ? record.attempts : [];
+    let total = 0;
+    let correct = 0;
+    for (const attempt of attempts) {
+      if (String(attempt.qid) !== String(question.id)) continue;
+      total++;
+      if (attempt.correct) correct++;
+    }
+    return { total, correct, accuracy: total ? Math.round(correct / total * 100) : null };
+  }
+  function historyLabel(question) {
+    const stats = questionHistory(question);
+    return `刷过 ${stats.total} 次 · 正确率 ${stats.accuracy === null ? "—" : `${stats.accuracy}%`}`;
+  }
+  function refreshHistoryBadge(question) {
+    const badge = $("#le-history");
+    if (badge) badge.textContent = historyLabel(question);
+  }
 
   // Migrate the earlier "这题会了" flags into the new familiar list.
   for (const exam of exams) {
@@ -135,6 +155,11 @@
       </div>
     </section>`;
   document.body.append(overlay);
+  let inlineMode = false;
+  let inlineHost = null;
+  const inlineTitle = overlay.querySelector(".le-head h2");
+  const inlineSubtitle = overlay.querySelector(".le-head p");
+  const inlineSmall = overlay.querySelector(".le-head small");
 
   const $ = (selector, root = overlay) => root.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -235,7 +260,7 @@
     return Array.isArray(question.answer) ? question.answer.join("、") : String(question.answer);
   }
 
-  function openDrawer(examId) {
+  function selectExam(examId) {
     if (typeof examId === "string") {
       const selected = exams.find((exam) => exam.id === examId);
       if (selected) {
@@ -244,12 +269,62 @@
         state.retry = [];
       }
     }
+  }
+  function detachInline() {
+    if (!inlineMode) return;
+    inlineMode = false;
+    inlineHost = null;
+    overlay.classList.remove("le-inline");
+    overlay.hidden = true;
+    overlay.removeAttribute("style");
+    document.body.classList.remove("le-inline-mode");
+    overlay.setAttribute("hidden", "");
+    $(".le-dialog").setAttribute("role", "dialog");
+    $(".le-dialog").setAttribute("aria-modal", "true");
+    $("#le-close", overlay).hidden = false;
+    inlineSmall.textContent = "LEARNING · ORIGINAL QUIZ";
+    inlineTitle.textContent = "学习通原题刷题";
+    inlineSubtitle.textContent = "选答案、判对错、收错题";
+    if (overlay.parentElement !== document.body) document.body.append(overlay);
+    document.body.style.overflow = "";
+  }
+  function leaveInline() {
+    detachInline();
+  }
+  function mountInline(host, examId) {
+    if (!host) return;
+    selectExam(examId);
+    if (overlay.parentElement !== host) host.append(overlay);
+    inlineMode = true;
+    inlineHost = host;
+    overlay.hidden = false;
+    overlay.classList.add("le-inline");
+    overlay.removeAttribute("hidden");
+    overlay.style.setProperty("display", "block", "important");
+    document.body.classList.add("le-inline-mode");
+    $(".le-dialog").setAttribute("role", "region");
+    $(".le-dialog").removeAttribute("aria-modal");
+    $("#le-close", overlay).hidden = true;
+    inlineSmall.textContent = "LEARNING · 学习通题库";
+    inlineTitle.textContent = state.exam.title;
+    inlineSubtitle.textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
+    document.body.style.overflow = "";
+    showSetup();
+  }
+  function openDrawer(examId) {
+    detachInline();
+    selectExam(examId);
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     showSetup();
     $(".le-dialog").focus({ preventScroll: true });
   }
   function closeDrawer() {
+    if (inlineMode) {
+      showSetup();
+      $(".le-dialog").focus({ preventScroll: true });
+      return;
+    }
     overlay.hidden = true;
     document.body.style.overflow = "";
     launcher.focus({ preventScroll: true });
@@ -370,6 +445,7 @@
     card.hidden = false;
     const knowledge = knowledgeOf(question);
     const familiar = isFamiliar(question);
+    const history = historyLabel(question);
     const objective = question.type !== "calc" && question.options.length > 0;
     const isMultiple = question.type === "multiple";
     const knowledgeHtml = knowledge
@@ -389,6 +465,7 @@
         <span class="le-tag">${typeNames[question.type] || "题目"}</span>
         <span>${question.points} 分</span>
         <span>· 学习通原题</span>
+        <span class="le-history" id="le-history">${history}</span>
         <button class="le-familiar" id="le-familiar" type="button" aria-pressed="${familiar}">${familiar ? "★ 已熟悉" : "☆ 标记熟悉"}</button>
       </div>
       ${knowledgeHtml}
@@ -525,6 +602,7 @@
       setWrong(question, true);
     }
     recordAttempt(question, good);
+    refreshHistoryBadge(question);
     markOptions(question);
     $("#le-before-submit").remove();
     renderReveal(question, state.outcome);
@@ -591,6 +669,8 @@
   launcher.onclick = openDrawer;
   window.LearningExamDrawer = {
     open: openDrawer,
+    mountInline,
+    leaveInline,
     close: closeDrawer,
     getProgress: () => JSON.parse(JSON.stringify(savedProgress)),
   };

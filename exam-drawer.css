@@ -35,6 +35,7 @@
 .le-progress progress{flex:1;height:8px;accent-color:#0a6c58}
 .le-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#4b656b;font-size:13px}
 .le-tag{border-radius:999px;background:#e6f2ed;color:#0a6c58;padding:3px 9px;font-weight:700}
+.le-history{border-radius:999px;background:#eef3f1;color:#536c72;padding:3px 9px;font-size:12px;font-weight:650}
 .le-familiar{margin-left:auto;border:1px solid #d7bb7a;border-radius:999px;background:#fffaf0;color:#825713;padding:5px 10px;font-size:12px;font-weight:700}
 .le-familiar[aria-pressed=true]{border-color:#e39b14;background:#fff0c7;color:#6e4700}
 .le-knowledge{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #c9ddd6;border-radius:10px;background:#edf7f2;color:#164e43;padding:9px 12px;text-align:left;font-size:13px;line-height:1.55}
@@ -77,7 +78,28 @@
 .le-done .le-actions{justify-content:center}
 .le-finish{border:1px solid #d4dddb;border-radius:10px;background:#fff;color:#334f55;padding:10px 16px;font-size:14px}
 .le-finish:hover{background:#f3f7f6;color:#334f55}
+.inline-learning-host{min-width:0}
+.le-overlay.le-inline{position:static;inset:auto;z-index:auto;display:block;padding:0;background:transparent;backdrop-filter:none;place-items:initial}
+.le-overlay.le-inline[hidden]{display:none!important}
+.le-overlay.le-inline .le-dialog{width:100%;max-height:none;overflow:visible;border:1px solid #d6e3df;border-radius:16px;box-shadow:0 8px 26px #123e3c12}
+.le-overlay.le-inline .le-close{display:none}
+.le-overlay.le-inline .le-head{padding:20px 22px 17px}
+.le-overlay.le-inline .le-body{padding:20px 22px 24px}
+body.le-inline-mode .le-launch{display:none}
+.le-overlay.le-inline .le-head{display:block;background:#fff;color:#173d3a;border-bottom:1px solid #dce7e3;padding:14px 22px 13px}
+.le-overlay.le-inline .le-head h2{margin:2px 0 0;font-size:21px}
+.le-overlay.le-inline .le-head p{margin-top:2px;color:#58716d;font-size:12px}
+.le-overlay.le-inline .le-head small{color:#0a6c58}
 @media(max-width:600px){
+  .le-overlay.le-inline .le-dialog{border-radius:13px}
+  .le-overlay.le-inline .le-head{padding:12px 15px 10px}
+  .le-overlay.le-inline .le-head h2{font-size:19px}
+  .le-overlay.le-inline .le-body{padding:14px 14px 18px}
+  .le-overlay.le-inline .le-setup{gap:12px}
+  .le-overlay.le-inline .le-stats span{padding:7px 10px}
+  .le-overlay.le-inline .le-stats b{font-size:18px}
+  .le-overlay.le-inline .le-field label,.le-overlay.le-inline .le-field .le-label{margin-bottom:5px}
+  .le-overlay.le-inline .le-select{padding:8px 10px}
   .le-launch{right:12px;bottom:12px;padding:10px 14px;font-size:14px}
   .le-overlay{padding:8px}
   .le-dialog{max-height:calc(100dvh - 16px);border-radius:14px}
@@ -94,3 +116,5 @@
   .le-option{font-size:14.5px;padding:10px 11px}
 }
 @media print{.le-launch,.le-overlay{display:none!important}}
+
+#course2.comm-hub-ready [data-pane="practice"] .le-overlay.le-inline[hidden]{display:block!important}

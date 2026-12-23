@@ -16,6 +16,10 @@
     "s-14–15": 4, "s-15–16": 4, "s-17–19": 4, "s-29–30": 4,
     "s-33": 4, "s-34": 4, "s-35": 4, "s-36": 4, "s-37–38": 4,
   };
+  const CHAPTER_SHORT_NAMES = new Map([
+    [1, "信号导论"], [2, "信号时域"], [3, "系统时域"], [4, "信号频域"],
+    [5, "系统频域"], [6, "拉普拉斯"], [7, "Z变换"],
+  ]);
   const FAMILIAR_KEY = "signals-question-familiar-v1";
   const ATTEMPT_KEY = "signals-study-attempts-v1";
 
@@ -39,6 +43,11 @@
     const modes = root.querySelector("#modes");
     const reading = root.querySelector("#reading");
     const practice = root.querySelector("#practice");
+    const inlineHost = document.createElement("div");
+    inlineHost.id = "sig-learning-inline";
+    inlineHost.className = "inline-learning-host";
+    inlineHost.dataset.pane = "practice";
+    practice.append(inlineHost);
     const search = document.querySelector("#search");
     const familiar = loadJson(FAMILIAR_KEY, {});
     const legacyAttempts = Array.isArray(loadJson(ATTEMPT_KEY, [])) ? loadJson(ATTEMPT_KEY, []) : [];
@@ -87,7 +96,7 @@
 
     const heroCounts = root.querySelector(".hero .counts");
     if (heroCounts) {
-      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${Object.keys(QUESTION_FOCUS).length} 道作业题 <i></i> ${signalQuestions.length} 道学习通测验`;
+      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通测验`;
     }
 
     const hero = root.querySelector(".hero");
@@ -106,6 +115,7 @@
         button.setAttribute("aria-pressed", String(button.dataset.sigTab === tab));
       }
       insights.hidden = tab !== "analytics";
+      if (tab !== "practice") window.LearningExamDrawer?.leaveInline?.();
       if (tab === "analytics") {
         reading.hidden = true;
         practice.hidden = true;
@@ -116,8 +126,9 @@
         setTimeout(() => reading.querySelector('[data-chapter="all"]')?.click(), 0);
       } else if (tab === "practice") {
         modes.querySelector('[data-mode="quiz"]')?.click();
-        setTimeout(() => practice.querySelector('[data-set="all"]')?.click(), 0);
-        setTimeout(renderInsights, 20);
+        inlineHost.hidden = false;
+        inlineHost.removeAttribute("hidden");
+        setTimeout(() => window.LearningExamDrawer?.mountInline?.(inlineHost, "signals-quiz-4"), 0);
       }
       nav.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
@@ -289,8 +300,9 @@
 
       const host = insights.querySelector("#sig-chart");
       const width = Math.max(320, Math.round(host.clientWidth || 720));
-      const height = width < 560 ? 224 : 254;
-      const margin = { top: 19, right: 18, bottom: 42, left: 42 };
+      const compact = width < 560;
+      const height = compact ? 242 : 254;
+      const margin = { top: 19, right: 18, bottom: compact ? 56 : 42, left: 42 };
       const plotW = width - margin.left - margin.right;
       const plotH = height - margin.top - margin.bottom;
       const chapters = [...chapterNames.entries()].sort((a, b) => a[0] - b[0]);
@@ -313,8 +325,12 @@
       }
       for (let i = 0; i < points.length; i++) {
         const point = points[i];
-        const label = width < 560 ? `${i + 1}` : `${i + 1} ${point.name.slice(0, 5)}`;
-        svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${label}</text>`;
+        const shortName = CHAPTER_SHORT_NAMES.get(point.chapter) || point.name.slice(0, 4);
+        if (compact) {
+          svg += `<text x="${point.x}" y="${height - 36}" text-anchor="middle" class="sig-axis-label sig-axis-x">${point.chapter}</text><text x="${point.x}" y="${height - 18}" text-anchor="middle" class="sig-axis-label sig-axis-name">${shortName}</text>`;
+        } else {
+          svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${point.chapter} ${shortName}</text>`;
+        }
       }
       const plotted = points.filter((point) => point.mastery !== null);
       const smoothPath = (list) => {

@@ -11,6 +11,7 @@
 #course2.comm-hub-ready .focus-links{display:none!important}
 #course2.comm-hub-ready>[data-pane="analytics"][hidden]{display:none!important}
 #course2.comm-hub-ready .comm-insights{margin:8px 0 14px;border-top:0}
+#course2.comm-hub-ready [data-pane="practice"]>:not(.inline-learning-host){display:none!important}
 #course2.comm-hub-ready .focus-tools>.focus-heading{margin-bottom:6px}
 #course2.comm-hub-ready .focus-tools>.focus-heading h3{font-size:25px}
 #course2.comm-hub-ready .focus-tools>p{max-width:850px}

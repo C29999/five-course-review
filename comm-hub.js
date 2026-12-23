@@ -25,6 +25,7 @@
     "s2-26": 27, "s2-27": 29, "s2-28": 42, "s2-29": 46, "s2-30": 48,
   };
   const FAMILIAR_KEY = "comm-question-familiar-v1";
+  const BASE_ATTEMPTS_KEY = "comm-base-attempts-v1";
 
   function loadFamiliar() {
     try {
@@ -39,11 +40,25 @@
       localStorage.setItem(FAMILIAR_KEY, JSON.stringify(value));
     } catch (_) {}
   }
+  function loadBaseAttempts() {
+    try {
+      const value = JSON.parse(localStorage.getItem(BASE_ATTEMPTS_KEY) || "{}");
+      return value && typeof value === "object" ? value : {};
+    } catch (_) {
+      return {};
+    }
+  }
+  function saveBaseAttempts(value) {
+    try {
+      localStorage.setItem(BASE_ATTEMPTS_KEY, JSON.stringify(value));
+    } catch (_) {}
+  }
 
   function init() {
     const root = document.querySelector("#course2");
     if (!root || !root.querySelector(".comm-focus")) return;
     const familiar = loadFamiliar();
+    const baseAttempts = loadBaseAttempts();
     const focusMap = new Map();
     const testCount = window.LEARNING_COMM_QUIZ_1?.questions.length || 0;
     const homeworkCount = (window.LEARNING_COMM_HOMEWORK_BANK?.exams || [])
@@ -68,7 +83,7 @@
       subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="analytics" aria-pressed="false" type="button">题目曲线分析</button>';
     }
     const counts = root.querySelector(".hero .counts");
-    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> 85 道基础题 <i></i> ${learningCount} 道学习通题`;
+    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> ${learningCount} 道学习通题`;
 
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";
@@ -114,6 +129,20 @@
       const scored = (card) => focusMap.get(Number(card.dataset.focusId))?.score || 0;
       const ordered = cards.slice().sort((a, b) => scored(b) - scored(a));
       for (const card of ordered) examlist.append(card);
+      for (const card of cards) {
+        const key = cardKey(card);
+        if (!key || baseAttempts[key] || !card.dataset.saved || !card.dataset.correct) continue;
+        baseAttempts[key] = { total: 1, correct: card.dataset.saved === card.dataset.correct ? 1 : 0 };
+      }
+      saveBaseAttempts(baseAttempts);
+      const historyText = (key) => {
+        const stats = baseAttempts[key];
+        if (!stats || !stats.total) return "刷过 0 次 · 正确率 —";
+        return `刷过 ${stats.total} 次 · 正确率 ${Math.round(stats.correct / stats.total * 100)}%`;
+      };
+      const updateHistory = (key) => {
+        for (const badge of examlist.querySelectorAll(`.q-history[data-history-key="${key}"]`)) badge.textContent = historyText(key);
+      };
 
       const head = document.createElement("div");
       head.className = "hub-practice-head";
@@ -170,7 +199,8 @@
           <button class="q-focus-link" type="button" data-focus-jump="${focusId}" title="${focus.meta}">
             <span>${"★".repeat(focus.stars)} ${focus.title}</span><b>看考点 →</b>
           </button>
-          <button class="q-familiar" type="button" data-familiar-key="${key}" aria-pressed="${!!familiar[key]}">${familiar[key] ? "★ 已熟悉" : "☆ 标记熟悉"}</button>`;
+          <button class="q-familiar" type="button" data-familiar-key="${key}" aria-pressed="${!!familiar[key]}">${familiar[key] ? "★ 已熟悉" : "☆ 标记熟悉"}</button>
+          <span class="q-history" data-history-key="${key}">${historyText(key)}</span>`;
         const anchor = card.querySelector(":scope > h4, :scope > .onecheck");
         if (anchor) card.insertBefore(row, anchor);
         else card.prepend(row);
@@ -184,6 +214,10 @@
         [1, "通信基础知识"], [2, "随机过程与噪声"], [3, "信道与信道容量"],
         [4, "模拟信号的调制与解调"], [5, "模拟信号的数字化"], [6, "数字信号的基带传输"],
         [7, "数字信号的频带传输"], [8, "现代数字调制与解调"], [9, "差错控制编码"],
+      ]);
+      const commChapterShortNames = new Map([
+        [1, "通信基础"], [2, "随机噪声"], [3, "信道容量"], [4, "模拟调制"], [5, "信号数字化"],
+        [6, "基带传输"], [7, "频带传输"], [8, "现代调制"], [9, "差错编码"],
       ]);
       const analysisPane = document.createElement("div");
       analysisPane.dataset.pane = "analytics";
@@ -275,8 +309,9 @@
 
         const host = analysisPane.querySelector("#comm-chart");
         const width = Math.max(320, Math.round(host.clientWidth || 720));
-        const height = width < 560 ? 224 : 254;
-        const margin = { top: 19, right: 18, bottom: 42, left: 42 };
+        const compact = width < 560;
+        const height = compact ? 242 : 254;
+        const margin = { top: 19, right: 18, bottom: compact ? 56 : 42, left: 42 };
         const plotW = width - margin.left - margin.right;
         const plotH = height - margin.top - margin.bottom;
         const chapters = [...commChapterNames.entries()];
@@ -298,8 +333,12 @@
           svg += `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="#ded8eb" stroke-dasharray="${tick === 0 ? "0" : "4 5"}"/><text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" class="sig-axis-label">${Math.round(tick * 100)}%</text>`;
         }
         points.forEach((point, index) => {
-          const label = width < 560 ? `${point.chapter}` : `${point.chapter} ${point.name.slice(0, 4)}`;
-          svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${label}</text>`;
+          const shortName = commChapterShortNames.get(point.chapter) || point.name.slice(0, 4);
+          if (compact) {
+            svg += `<text x="${point.x}" y="${height - 36}" text-anchor="middle" class="sig-axis-label sig-axis-x">${point.chapter}</text><text x="${point.x}" y="${height - 18}" text-anchor="middle" class="sig-axis-label sig-axis-name">${shortName}</text>`;
+          } else {
+            svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${point.chapter} ${shortName}</text>`;
+          }
         });
         const plotted = points.filter((point) => point.mastery !== null);
         const smoothPath = (list) => {
@@ -367,9 +406,27 @@
       practice.addEventListener("click", (event) => {
         if (event.target.closest("button.pick[data-letter]")) setTimeout(renderCommInsights, 0);
       });
+      const inlineHost = document.createElement("div");
+      inlineHost.id = "comm-learning-inline";
+      inlineHost.className = "inline-learning-host";
+      inlineHost.dataset.pane = "practice";
+      practice.append(inlineHost);
+      const openInlineLearning = () => {
+        inlineHost.hidden = false;
+        inlineHost.removeAttribute("hidden");
+        if (window.LearningExamDrawer?.mountInline) window.LearningExamDrawer.mountInline(inlineHost, "comm-all");
+      };
       subnav?.addEventListener("click", (event) => {
-        if (event.target.closest('[data-part="analytics"]')) setTimeout(renderCommInsights, 30);
+        const part = event.target.closest("[data-part]");
+        if (!part) return;
+        if (part.dataset.part === "focus") window.LearningExamDrawer?.leaveInline?.();
+        if (part.dataset.part === "bank") setTimeout(openInlineLearning, 0);
+        if (part.dataset.part === "analytics") {
+          window.LearningExamDrawer?.leaveInline?.();
+          setTimeout(renderCommInsights, 30);
+        }
       });
+      if (!practice.hidden) setTimeout(openInlineLearning, 0);
       const commObserver = new ResizeObserver(() => {
         if (!analysisPane.hidden) renderCommInsights();
       });

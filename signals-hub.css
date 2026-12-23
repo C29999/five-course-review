@@ -38,6 +38,7 @@
 .sig-axis-label,.sig-point-label,.sig-empty-label{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
 .sig-axis-label{fill:#6e8287;font-size:11px}
 .sig-axis-x{font-weight:600}
+.sig-axis-name{font-size:9.2px;font-weight:700;fill:#3d5d63}
 .sig-point-label{fill:#2b4e53;font-size:11px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .sig-empty-label{fill:#768b90;font-size:13px}
 .sig-chart-point{cursor:pointer;outline:none}
@@ -60,6 +61,7 @@
 #course1.sig-hub-ready #practice>.quizbar{margin-top:6px}
 #course1.sig-hub-ready #practice .question{padding-top:18px}
 #course1.sig-hub-ready #practice .question .q-focus-row{margin:9px 0 11px}
+#course1.sig-hub-ready #practice>:not(.inline-learning-host){display:none!important}
 
 @media(max-width:760px){
   .sig-hub-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
