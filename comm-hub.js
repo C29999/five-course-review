@@ -53,6 +53,7 @@
       localStorage.setItem(BASE_ATTEMPTS_KEY, JSON.stringify(value));
     } catch (_) {}
   }
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
   function init() {
     const root = document.querySelector("#course2");
@@ -131,8 +132,15 @@
       for (const card of ordered) examlist.append(card);
       for (const card of cards) {
         const key = cardKey(card);
-        if (!key || baseAttempts[key] || !card.dataset.saved || !card.dataset.correct) continue;
-        baseAttempts[key] = { total: 1, correct: card.dataset.saved === card.dataset.correct ? 1 : 0 };
+        if (!key || baseAttempts[key] || !card.dataset.correct) continue;
+        let saved = card.dataset.saved || "";
+        if (!saved && card.dataset.record) {
+          try {
+            saved = localStorage.getItem(`fourcourses-2026-five-${card.dataset.record}`) || "";
+          } catch (_) {}
+        }
+        if (!/^[A-E]{1,5}$/.test(saved)) continue;
+        baseAttempts[key] = { total: 1, correct: saved === card.dataset.correct ? 1 : 0 };
       }
       saveBaseAttempts(baseAttempts);
       const historyText = (key) => {
@@ -409,7 +417,73 @@
       const inlineHost = document.createElement("div");
       inlineHost.id = "comm-learning-inline";
       inlineHost.className = "inline-learning-host";
-      inlineHost.dataset.pane = "practice";
+      const baseCardByKey = new Map();
+      for (const card of cards) {
+        const key = cardKey(card);
+        if (key && !baseCardByKey.has(key)) baseCardByKey.set(key, card);
+      }
+      const baseRecords = Object.entries(baseAttempts).map(([key, raw]) => {
+        const total = Math.max(0, Number(raw?.total) || 0);
+        const correct = Math.min(total, Math.max(0, Number(raw?.correct) || 0));
+        const card = baseCardByKey.get(key);
+        const focusId = Number(card?.dataset.focusId) || FOCUS_BY_RECORD[key] || 0;
+        let saved = card?.dataset.saved || "";
+        if (!saved && card?.dataset.record) {
+          try {
+            saved = localStorage.getItem(`fourcourses-2026-five-${card.dataset.record}`) || "";
+          } catch (_) {}
+        }
+        return {
+          key,
+          total,
+          correct,
+          title: card?.querySelector("h4")?.textContent.trim() || `基础题 ${key}`,
+          saved,
+          answer: card?.dataset.correct || "",
+          focusId,
+          wrong: total > 0 && correct < total,
+        };
+      }).filter((item) => item.total > 0).sort((a, b) =>
+        Number(b.wrong) - Number(a.wrong) ||
+        (focusMap.get(Number(b.focusId))?.score || 0) - (focusMap.get(Number(a.focusId))?.score || 0));
+      if (baseRecords.length) {
+        const answered = baseRecords.length;
+        const attempts = baseRecords.reduce((sum, item) => sum + item.total, 0);
+        const correct = baseRecords.reduce((sum, item) => sum + item.correct, 0);
+        const wrong = baseRecords.filter((item) => item.wrong).length;
+        const accuracy = attempts ? Math.round(correct / attempts * 100) : 0;
+        const baseTotal = baseCardByKey.size || 85;
+        const panel = document.createElement("section");
+        panel.className = "legacy-history";
+        panel.id = "comm-legacy-history";
+        panel.setAttribute("aria-label", "旧版基础题刷题记录");
+        panel.innerHTML = `
+          <div class="legacy-history-head">
+            <div><small>旧版基础题 · 记录已保留</small><h3>历史刷题记录</h3></div>
+            <div class="legacy-history-stats">
+              <span><b>${answered} / ${baseTotal}</b><small>已答</small></span>
+              <span><b>${correct}</b><small>答对</small></span>
+              <span><b>${wrong}</b><small>错题</small></span>
+              <span><b>${accuracy}%</b><small>正确率</small></span>
+            </div>
+          </div>
+          <details class="legacy-history-details">
+            <summary>查看 ${answered} 条历史记录${wrong ? `与 ${wrong} 道错题` : ""}</summary>
+            <div class="legacy-history-list">${baseRecords.map((item) => `
+              <article class="legacy-record ${item.wrong ? "is-wrong" : "is-good"}">
+                <div class="legacy-record-main">
+                  <span class="legacy-result">${item.wrong ? "错题" : "已答对"}</span>
+                  <b>${esc(item.title)}</b>
+                </div>
+                <div class="legacy-record-meta">
+                  <span>${item.wrong ? `你的答案 ${esc(item.saved || "—")} · 正确答案 ${esc(item.answer || "—")}` : "回答正确"}</span>
+                  <span>刷过 ${item.total} 次 · 正确率 ${Math.round(item.correct / item.total * 100)}%</span>
+                  ${item.focusId ? `<button type="button" class="legacy-jump" data-focus-jump="${item.focusId}">回看考点 →</button>` : ""}
+                </div>
+              </article>`).join("")}</div>
+          </details>`;
+        inlineHost.append(panel);
+      }
       practice.append(inlineHost);
       const openInlineLearning = () => {
         inlineHost.hidden = false;
@@ -516,6 +590,7 @@
   window.openSignalsKnowledge = openSignalsKnowledge;
   window.COMM_QUESTION_FOCUS = FOCUS_BY_RECORD;
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  if (window.ReviewCloudSync?.ready) window.ReviewCloudSync.ready.then(init);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

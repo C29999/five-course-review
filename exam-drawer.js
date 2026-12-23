@@ -1,6 +1,7 @@
 /* 学习通原题刷题：先选答案再交卷，提交前不写入答案与解析。 */
 (function () {
   "use strict";
+  function boot() {
   const legacy = window.LEARNING_EXAM_BANK?.exams?.find((exam) => exam.id === "signals-quiz-4");
   const homework = window.LEARNING_COMM_HOMEWORK_BANK?.exams || [];
   const sourceExams = [window.LEARNING_COMM_QUIZ_1, ...homework, legacy].filter(Boolean);
@@ -111,6 +112,19 @@
   function historyLabel(question) {
     const stats = questionHistory(question);
     return `刷过 ${stats.total} 次 · 正确率 ${stats.accuracy === null ? "—" : `${stats.accuracy}%`}`;
+  }
+  function examAttemptSummary() {
+    let questions = 0;
+    let attempts = 0;
+    let correct = 0;
+    for (const question of state.exam.questions) {
+      const stats = questionHistory(question);
+      if (!stats.total) continue;
+      questions++;
+      attempts += stats.total;
+      correct += stats.correct;
+    }
+    return { questions, attempts, correct, accuracy: attempts ? Math.round(correct / attempts * 100) : null };
   }
   function refreshHistoryBadge(question) {
     const badge = $("#le-history");
@@ -355,9 +369,12 @@
         `<button class="le-chip" type="button" data-le-type="${type}" aria-pressed="${state.type === type}">${typeNames[type]} ${counts[type] || 0}</button>`));
     const wrongCount = wrongQuestions().length;
     const familiar = familiarCount();
+    const attemptSummary = examAttemptSummary();
     setup.innerHTML = `
       <div class="le-field"><label for="le-exam">题库</label><select class="le-select" id="le-exam">${examOptions}</select></div>
       <div class="le-stats" role="status">
+        <span title="累计作答 ${attemptSummary.attempts} 次"><b>${attemptSummary.questions}</b><small>已练题</small></span>
+        <span title="按累计作答次数计算"><b>${attemptSummary.accuracy === null ? "—" : `${attemptSummary.accuracy}%`}</b><small>正确率</small></span>
         <span><b>${familiar}</b><small>已熟悉</small></span>
         <span><b>${wrongCount}</b><small>错题</small></span>
         <span><b>${state.exam.questions.length}</b><small>题库总数</small></span>
@@ -692,4 +709,7 @@
       }
     }
   });
+  }
+  if (window.ReviewCloudSync?.ready) window.ReviewCloudSync.ready.then(boot);
+  else boot();
 })();

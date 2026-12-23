@@ -46,7 +46,6 @@
     const inlineHost = document.createElement("div");
     inlineHost.id = "sig-learning-inline";
     inlineHost.className = "inline-learning-host";
-    inlineHost.dataset.pane = "practice";
     practice.append(inlineHost);
     const search = document.querySelector("#search");
     const familiar = loadJson(FAMILIAR_KEY, {});
@@ -443,6 +442,7 @@
     renderInsights();
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  if (window.ReviewCloudSync?.ready) window.ReviewCloudSync.ready.then(init);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();
