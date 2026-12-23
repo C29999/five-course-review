@@ -302,8 +302,19 @@
           svg += `<text x="${point.x}" y="${height - 15}" text-anchor="middle" class="sig-axis-label sig-axis-x">${label}</text>`;
         });
         const plotted = points.filter((point) => point.mastery !== null);
+        const smoothPath = (list) => {
+          if (!list.length) return "";
+          let path = `M${list[0].x.toFixed(1)} ${list[0].y.toFixed(1)}`;
+          for (let i = 0; i < list.length - 1; i++) {
+            const from = list[i];
+            const to = list[i + 1];
+            const dx = (to.x - from.x) * 0.42;
+            path += ` C${(from.x + dx).toFixed(1)} ${from.y.toFixed(1)}, ${(to.x - dx).toFixed(1)} ${to.y.toFixed(1)}, ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
+          }
+          return path;
+        };
         if (plotted.length) {
-          const d = plotted.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
+          const d = smoothPath(plotted);
           if (plotted.length > 1) {
             const first = plotted[0];
             const last = plotted[plotted.length - 1];
