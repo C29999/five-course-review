@@ -215,9 +215,12 @@
         method, cache: "no-store", signal: controller.signal,
         ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}),
       });
-      if (response.status === 429) {
+      const dailyLimit = response.status === 405 &&
+        /daily request limit/i.test(await response.text());
+      if (response.status === 429 || dailyLimit) {
         pausedUntil = Date.now() + 15 * 60 * 1000;
-        throw new Error("云端请求次数已达上限，请稍后再试");
+        throw new Error(dailyLimit ? "云端已达每 24 小时 50 次请求上限，进度保留在本机" :
+          "云端请求次数已达上限，请稍后再试");
       }
       if (!response.ok) throw new Error("云端" + (method === "GET" ? "读取" : "写入") + "失败（" + response.status + "）");
       return await response.json();
@@ -336,6 +339,7 @@
   async function synchronize(pullOnly) {
     if (!canCompress) throw new Error("浏览器无法压缩记录，请导出备份");
     const { snapshot, target } = await fetchRemote();
+    pausedUntil = 0;
     const local = collectRecords();
     const merged = mergeAll(local, snapshot.records, Number(readMeta().updatedAt) > snapshot.updatedAt);
     applyRecords(merged);
@@ -355,7 +359,7 @@
       lastError = e.message || "云端暂不可用";
     }).finally(() => {
       running = null;
-      if (dirty && !lastError) schedulePush();
+      if (dirty && (!lastError || pausedUntil > Date.now())) schedulePush();
       notify();
     });
     notify();
@@ -383,7 +387,7 @@
     };
   } catch (_) {}
 
-  window.addEventListener("online", () => { if (!disabled && readyDone && (dirty || lastError)) run(); });
+  window.addEventListener("online", () => { if (!disabled && readyDone && Date.now() >= pausedUntil && (dirty || lastError)) run(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   window.ReviewCloudSync = {
     ready, flush, getStatus: status,
@@ -412,7 +416,7 @@
   function finish() {
     readyDone = true;
     resolveReady();
-    if (dirty && !lastError) schedulePush();
+    if (dirty && (!lastError || pausedUntil > Date.now())) schedulePush();
     notify();
   }
   if (disabled) finish();
