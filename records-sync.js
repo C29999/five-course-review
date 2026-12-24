@@ -22,10 +22,14 @@
   const nativeSetItem = Storage.prototype.setItem;
   const nativeGetItem = Storage.prototype.getItem;
   const compressed = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+  const hasPako = !!(window.pako && typeof window.pako.gzip === "function" && typeof window.pako.ungzip === "function");
+  const canCompress = compressed || hasPako;
   let applying = false;
   let disabled = false;
   let readyDone = false;
   let dirty = false;
+  let remoteReady = false;
+  let retryCount = 0;
   let pushTimer = 0;
   let flushPromise = null;
   let resolveReady;
@@ -66,14 +70,26 @@
     return bytes;
   }
   async function pack(records) {
-    if (!compressed) return "";
-    const source = new TextEncoder().encode(JSON.stringify(records));
-    const stream = new Blob([source]).stream().pipeThrough(new CompressionStream("gzip"));
-    return bytesToBase64(new Uint8Array(await new Response(stream).arrayBuffer()));
+    const text = JSON.stringify(records);
+    if (compressed) {
+      const source = new TextEncoder().encode(text);
+      const stream = new Blob([source]).stream().pipeThrough(new CompressionStream("gzip"));
+      return bytesToBase64(new Uint8Array(await new Response(stream).arrayBuffer()));
+    }
+    if (hasPako) return bytesToBase64(window.pako.gzip(text, { level: 9 }));
+    return "";
   }
   async function unpack(packed) {
-    const stream = new Blob([base64ToBytes(packed)]).stream().pipeThrough(new DecompressionStream("gzip"));
-    return JSON.parse(await new Response(stream).text());
+    if (compressed) {
+      const stream = new Blob([base64ToBytes(packed)]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return JSON.parse(await new Response(stream).text());
+    }
+    if (hasPako) {
+      const inflated = window.pako.ungzip(base64ToBytes(packed));
+      const text = typeof inflated === "string" ? inflated : new TextDecoder("utf-8").decode(inflated);
+      return JSON.parse(text);
+    }
+    throw new Error("compression unavailable");
   }
   function parse(text, fallback) {
     try {
@@ -84,7 +100,7 @@
     }
   }
   function latestAttempt(record) {
-    return (Array.isArray(record?.attempts) ? record.attempts : []).reduce((latest, attempt) => Math.max(latest, Number(attempt?.at) || 0), 0);
+    return (Array.isArray(record && record.attempts) ? record.attempts : []).reduce((latest, attempt) => Math.max(latest, Number(attempt && attempt.at) || 0), 0);
   }
   function mergeAttempts(left, right) {
     const map = new Map();
@@ -171,28 +187,33 @@
       const response = await fetch(ENDPOINT + id, { cache: "no-store", signal: controller.signal });
       if (!response.ok) throw new Error(`cloud read ${response.status}`);
       const body = await response.json();
-      const chunk = body?.data?.c;
+      const chunk = body && body.data && body.data.c;
       return typeof chunk === "string" && chunk !== "~" ? chunk : "";
     } finally {
       clearTimeout(timer);
     }
   }
-  async function fetchRemote() {
-    const chunks = await Promise.all(SHARD_IDS.map(fetchShard));
-    const copies = [];
-    for (const offset of [0, 2]) {
-      const packed = `${chunks[offset]}${chunks[offset + 1]}`;
-      if (!packed) continue;
-      try {
-        const value = await unpack(packed);
-        if (value && typeof value === "object" && value.records && typeof value.records === "object") copies.push(value);
-      } catch (_) {}
+  async function fetchCopy(offset) {
+    const chunks = await Promise.all([fetchShard(SHARD_IDS[offset]), fetchShard(SHARD_IDS[offset + 1])]);
+    const packed = `${chunks[0]}${chunks[1]}`;
+    if (!packed) return null;
+    try {
+      const value = await unpack(packed);
+      return value && typeof value === "object" && value.records && typeof value.records === "object" ? value : null;
+    } catch (_) {
+      return null;
     }
-    if (!copies.length) throw new Error("cloud copy unavailable");
-    return copies.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))[0];
+  }
+  async function fetchRemote() {
+    // Read the primary copy first (2 requests instead of 4); the backup is a fallback.
+    const primary = await fetchCopy(0).catch(() => null);
+    if (primary) return primary;
+    const backup = await fetchCopy(2).catch(() => null);
+    if (backup) return backup;
+    throw new Error("cloud copy unavailable");
   }
   async function pushShards(records) {
-    if (!compressed) return false;
+    if (!canCompress) return false;
     const packed = await pack({ updatedAt: Date.now(), records });
     if (!packed || packed.length > CHUNK_SIZE * 2) return false;
     const chunks = [packed.slice(0, CHUNK_SIZE) || "~", packed.slice(CHUNK_SIZE, CHUNK_SIZE * 2) || "~"];
@@ -230,27 +251,41 @@
       return flushPromise;
     }
     if (!dirty && !force) return Promise.resolve(true);
-    dirty = false;
     flushPromise = (async () => {
+      if (!remoteReady) {
+        const pulled = await initialSync();
+        if (!pulled) {
+          dirty = true;
+          return false;
+        }
+      }
+      if (!dirty) return true;
+      dirty = false;
       const records = collectRecords();
-      if (!Object.keys(records).length) return false;
+      if (!Object.keys(records).length) {
+        dirty = true;
+        return false;
+      }
       const ok = await pushShards(records);
       if (!ok) dirty = true;
+      else retryCount = 0;
       return ok;
     })().catch(() => {
       dirty = true;
       return false;
     }).finally(() => {
       flushPromise = null;
-      if (dirty) {
+      if (dirty && retryCount < 3) {
+        const delay = Math.min(60000, 5000 * (2 ** retryCount));
+        retryCount++;
         clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => { flush(); }, 5000);
+        pushTimer = setTimeout(() => { flush(); }, delay);
       }
     });
     return flushPromise;
   }
   async function initialSync() {
-    if (!compressed) return;
+    if (!canCompress) return false;
     const localRecords = collectRecords();
     const localMeta = readMeta();
     const localUpdatedAt = Number(localMeta.updatedAt) || 0;
@@ -259,14 +294,15 @@
       remote = await fetchRemote();
     } catch (_) {
       if (Object.keys(localRecords).length) dirty = true;
-      return;
+      return false;
     }
     if (!remote) {
       if (Object.keys(localRecords).length) dirty = true;
-      return;
+      return Object.keys(localRecords).length > 0;
     }
     const localNewer = localUpdatedAt > (Number(remote.updatedAt) || 0);
     const merged = mergeAll(localRecords, remote.records, localNewer);
+    remoteReady = true;
     applying = true;
     try {
       for (const [key, value] of Object.entries(merged)) {
@@ -278,7 +314,8 @@
     }
     const stamp = Math.max(localUpdatedAt, Number(remote.updatedAt) || 0);
     localSet(META_KEY, JSON.stringify({ updatedAt: stamp }));
-    if (canonical(merged) !== canonical(remote.records)) dirty = true;
+    dirty = canonical(merged) !== canonical(remote.records);
+    return true;
   }
 
   try {
@@ -291,13 +328,24 @@
     };
   } catch (_) {}
 
-  window.addEventListener("online", () => { if (dirty) schedulePush(100); });
+  window.addEventListener("online", () => {
+    if (!dirty && remoteReady) return;
+    retryCount = 0;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { flush(!remoteReady); }, 100);
+  });
   window.addEventListener("pagehide", () => { if (dirty) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && dirty) flush(); });
 
   window.ReviewCloudSync = {
     ready,
     flush,
+    syncNow: async () => {
+      const pulled = await initialSync();
+      if (!pulled) throw new Error("cloud pull failed");
+      if (dirty && !(await flush(true))) throw new Error("cloud push failed");
+      return window.ReviewCloudSync.getStatus();
+    },
     getStatus: () => ({ ready: readyDone, dirty, shared: true }),
   };
 

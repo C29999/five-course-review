@@ -526,6 +526,7 @@
       <div class="le-setup-actions">
         <button class="le-start" id="le-start" type="button"${poolCount ? "" : " disabled"}>${poolCount ? "开始刷题" : "全部题目已熟悉"}</button>
         <button class="le-wrong-start" id="le-wrong-start" type="button"${wrongCount ? "" : " disabled"}>错题二次训练 ${wrongCount}</button>
+        <button class="le-sync-now" id="le-sync-now" type="button">同步云端记录</button>
       </div>`;
     $("#le-title").textContent = state.exam.title;
     $("#le-subtitle").textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
@@ -571,6 +572,19 @@
     }
     $("#le-start").onclick = () => startRound(filteredQuestions(), { round: 1 });
     $("#le-wrong-start").onclick = () => startRound(wrongQuestions(), { all: true, forceImportance: true, round: 1 });
+    $("#le-sync-now").onclick = async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "同步中…";
+      try {
+        await window.ReviewCloudSync?.syncNow?.();
+        button.textContent = "同步完成，正在刷新…";
+        setTimeout(() => location.reload(), 350);
+      } catch (_) {
+        button.disabled = false;
+        button.textContent = "同步失败，请重试";
+      }
+    };
   }
 
   function startRound(pool, options = {}) {

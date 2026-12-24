@@ -35,6 +35,9 @@
 .le-submit:disabled,.le-wrong-start:disabled,.le-next:disabled,.le-again:disabled,.le-known:disabled{opacity:.48;cursor:not-allowed}
 .le-wrong-start,.le-retry{border:1px solid #0a6c58;border-radius:10px;background:#fff;color:#0a6c58;padding:10px 16px;font-size:14px;font-weight:700}
 .le-wrong-start:hover,.le-retry:hover{background:#e8f4ef;color:#0a6c58}
+.le-sync-now{border:1px solid #b9d4cc;border-radius:10px;background:#f3faf7;color:#0a6c58;padding:10px 14px;font-size:14px;font-weight:650}
+.le-sync-now:hover{background:#e6f4ee;color:#0a6c58}
+.le-sync-now:disabled{opacity:.55;cursor:wait}
 .le-source-note{margin:0;padding:11px 13px;border-left:3px solid #d58a20;border-radius:0 8px 8px 0;background:#fff5e2;color:#694516;font-size:13px;line-height:1.7}
 .le-card{display:grid;gap:14px}
 .le-progress{display:flex;align-items:center;gap:10px}
@@ -151,7 +154,7 @@ body.le-inline-mode .le-launch{display:none}
   .le-body{padding:17px 15px 20px}
   .le-setup-grid{grid-template-columns:1fr}
   .le-prompt{font-size:16px;padding:15px}
-  .le-submit,.le-next,.le-known,.le-new,.le-start,.le-wrong-start,.le-finish,.le-retry{width:100%}
+  .le-submit,.le-next,.le-known,.le-new,.le-start,.le-wrong-start,.le-sync-now,.le-finish,.le-retry{width:100%}
   .le-hint{margin:0;text-align:center;width:100%}
   .le-familiar{margin-left:0}
   .le-knowledge{align-items:flex-start;flex-direction:column;gap:4px}
