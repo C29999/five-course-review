@@ -1,0 +1,27 @@
+.le-visual{border-block:1px solid #c7deda;padding:18px 0;margin:16px 0;letter-spacing:0;color:#193936;container-type:inline-size}
+.le-visual h3{display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.5;margin:0 0 14px;color:#1c3636;letter-spacing:0}
+.le-visual h3 span{font-size:13px;color:#08755b;white-space:nowrap;padding-right:11px;border-right:1px solid #a1c3bb;letter-spacing:0}
+.le-vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:24px;align-items:center}
+.le-plot{min-width:0;background:#f5f9f9;padding:10px;border-radius:6px}
+.le-plot canvas{display:block;width:100%;max-width:494px;height:auto;aspect-ratio:360/194;margin:0 auto}
+.le-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 auto 6px}
+.le-modes button{background:white;color:#244647;min-height:35px;padding:5px 10px;border:1px solid #b7d4cc;border-radius:5px;font:600 13px/1.35 system-ui,sans-serif;letter-spacing:0}
+.le-modes button[aria-pressed=true]{color:white;background:#116b59;border-color:#116b59}
+.le-modes button:focus-visible{outline:2px solid #255db3;outline-offset:2px}
+.le-vtext{font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.le-vtext p{margin:7px 0;line-height:1.75}
+.le-vtext b{color:#99501e}
+.le-vtext strong{font-size:16px;color:#065e4e;line-height:1.6}
+.le-vtext a{font-size:13px;color:#2c6287;text-decoration:underline;text-underline-offset:3px}
+.le-plot table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;margin:0;min-width:0}
+.le-plot :is(th,td){padding:11px 6px;border:0;border-bottom:1px solid #d2e0dc;text-align:left;vertical-align:middle;background:none;overflow-wrap:anywhere}
+.le-plot th{color:#06634e;width:26%;font-weight:700}
+.le-plot td:last-child{width:31%;color:#335581;font-weight:600}
+.le-plot tr:last-child>*{border-bottom:0}
+@container (max-width:700px){
+  .le-vgrid{grid-template-columns:100%;gap:12px}
+  .le-plot{padding:8px 2px}
+  .le-visual h3{font-size:16px;gap:9px}
+  .le-modes button{padding:6px 8px}
+  .le-plot :is(th,td){font-size:13px;padding:9px 4px}
+}

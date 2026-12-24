@@ -795,6 +795,7 @@
       <div class="le-answer" tabindex="-1"><h3>正确答案</h3><span class="le-key">${esc(answerDisplay(question))}</span>${correctOptionDetail(question)}</div>
       ${guideHtml}
       <div class="le-analysis"><h3>题目解析 <small>${source}</small></h3>${stepsHtml}</div>`;
+    if (state.exam.course === "comm") window.CommFigures?.mount($("#le-reveal-slot"), question.id);
     if (outcome === "self") {
       $("#le-next-slot").innerHTML = `
         <div class="le-actions le-after">

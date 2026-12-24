@@ -74,6 +74,40 @@
     for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
     return bytes;
   }
+  // Compact only the wire copy. Preserve unknown attempt fields in their original form.
+  function encodeSnapshot(snapshot) {
+    const exams = parse(snapshot.records[PROGRESS_KEY], null);
+    if (!exams) return snapshot;
+    for (const [id, record] of Object.entries(exams)) {
+      if (!Array.isArray(record.attempts)) continue;
+      let previous = 0;
+      record.attempts = record.attempts.map((a) => {
+        if (!a || typeof a.qid !== "string" || !Number.isSafeInteger(a.at) ||
+            typeof a.correct !== "boolean" || !["qid,correct,at", "qid,correct,at,examId"].includes(Object.keys(a).join()) ||
+            ("examId" in a && a.examId !== id)) return a;
+        const delta = a.at - previous;
+        previous = a.at;
+        return [a.qid, delta, Number(a.correct) + ("examId" in a ? 2 : 0)];
+      });
+    }
+    const rest = { ...snapshot.records };
+    delete rest[PROGRESS_KEY];
+    return { format: 3, updatedAt: snapshot.updatedAt, rest, exams };
+  }
+  function decodeSnapshot(snapshot) {
+    if (snapshot?.format !== 3) return snapshot;
+    for (const [id, record] of Object.entries(snapshot.exams)) {
+      if (!Array.isArray(record.attempts)) continue;
+      let at = 0;
+      record.attempts = record.attempts.map((a) => {
+        if (!Array.isArray(a)) return a;
+        const [qid, delta, flags] = a;
+        at += delta;
+        return { qid, correct: !!(flags & 1), at, ...(flags & 2 ? { examId: id } : {}) };
+      });
+    }
+    return { updatedAt: snapshot.updatedAt, records: { ...snapshot.rest, [PROGRESS_KEY]: JSON.stringify(snapshot.exams) } };
+  }
   async function pack(records) {
     const text = JSON.stringify(records);
     if (compressed) {
@@ -274,7 +308,7 @@
       if (!head.t) continue;
       const parts = await batch(head.ids);
       try {
-        const snapshot = await unpack(joinParts(head, parts));
+        const snapshot = decodeSnapshot(await unpack(joinParts(head, parts)));
         if (snapshot.updatedAt !== head.t) continue;
         checkedRecords(snapshot);
         return { snapshot, target: heads.find((h) => h !== head) };
@@ -284,7 +318,9 @@
   }
   async function upload(records, target, previous) {
     const t = Math.max(Date.now(), previous + 1, target.t + 1);
-    const packed = await pack({ updatedAt: t, records });
+    const snapshot = { updatedAt: t, records };
+    const compact = encodeSnapshot(snapshot);
+    const packed = await pack(compact);
     const chunks = [];
     for (let i = 0; i < packed.length; i += CHUNK_SIZE) chunks.push(packed.slice(i, i + CHUNK_SIZE));
     if (!chunks.length || chunks.length > MAX_PARTS) throw new Error("记录超出云端容量，请导出备份");
