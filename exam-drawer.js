@@ -67,7 +67,27 @@
       return {};
     }
   }
-  const savedProgress = loadProgress();
+  let savedProgress = loadProgress();
+  window.addEventListener("review-records-merged", () => {
+    savedProgress = loadProgress();
+    const setup = document.getElementById("le-setup");
+    if (setup && !setup.hidden && setup.querySelector("#le-sync-now")) showSetup();
+  });
+  function syncStatus() {
+    const line = document.getElementById("le-sync-status");
+    if (!line) return;
+    const status = window.ReviewCloudSync?.getStatus();
+    const button = document.getElementById("le-sync-now");
+    button.disabled = !!status?.busy;
+    button.textContent = status?.busy ? "同步中…" : "同步云端记录";
+    line.classList.toggle("le-sync-error", !!status?.lastError);
+    line.textContent = !status ? "同步组件未加载，请刷新页面" :
+      status.busy ? "正在核对云端记录…" :
+      status.lastError ? status.lastError + "。可先导出本机备份。" :
+      status.dirty ? "本机有待同步的记录" :
+      status.lastSynced ? "同步完成 · " + new Date(status.lastSynced).toLocaleTimeString() : "";
+  }
+  window.addEventListener("review-sync-status", syncStatus);
   function questionOwner(question, fallback = state.exam.id) {
     return question.ownerId || fallback;
   }
@@ -527,6 +547,12 @@
         <button class="le-start" id="le-start" type="button"${poolCount ? "" : " disabled"}>${poolCount ? "开始刷题" : "全部题目已熟悉"}</button>
         <button class="le-wrong-start" id="le-wrong-start" type="button"${wrongCount ? "" : " disabled"}>错题二次训练 ${wrongCount}</button>
         <button class="le-sync-now" id="le-sync-now" type="button">同步云端记录</button>
+      </div>
+      <div class="le-backup">
+        <span id="le-sync-status" role="status" aria-live="polite"></span>
+        <button type="button" id="le-backup-save">导出备份</button>
+        <button type="button" id="le-backup-load">导入备份</button>
+        <input type="file" id="le-backup-file" accept=".json,application/json" hidden>
       </div>`;
     $("#le-title").textContent = state.exam.title;
     $("#le-subtitle").textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
@@ -572,18 +598,40 @@
     }
     $("#le-start").onclick = () => startRound(filteredQuestions(), { round: 1 });
     $("#le-wrong-start").onclick = () => startRound(wrongQuestions(), { all: true, forceImportance: true, round: 1 });
-    $("#le-sync-now").onclick = async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      button.textContent = "同步中…";
+    syncStatus();
+    const report = (message) => { $("#le-sync-status").textContent = message; };
+    $("#le-sync-now").onclick = async () => {
       try {
-        await window.ReviewCloudSync?.syncNow?.();
-        button.textContent = "同步完成，正在刷新…";
-        setTimeout(() => location.reload(), 350);
-      } catch (_) {
-        button.disabled = false;
-        button.textContent = "同步失败，请重试";
+        if (!window.ReviewCloudSync) throw new Error("同步组件未加载，请刷新页面");
+        await window.ReviewCloudSync.syncNow();
+      } catch (error) {
+        report(error.message + "。可先导出本机备份。");
       }
+    };
+    $("#le-backup-save").onclick = () => {
+      try {
+        const file = new Blob([window.ReviewCloudSync.exportBackup()], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(file);
+        link.download = "five-course-" + Date.now() + ".json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      } catch (error) { report(error.message); }
+    };
+    $("#le-backup-load").onclick = () => $("#le-backup-file").click();
+    $("#le-backup-file").onchange = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = "";
+      try {
+        if (file.size > 5000000) throw new Error("备份文件过大");
+        const text = await file.text();
+        if (!confirm("将备份中的答题记录与本机记录合并，并参与云端同步？")) return;
+        window.ReviewCloudSync.importBackup(text);
+        report("已合并备份，等待同步");
+      } catch (error) { report(error.message); }
     };
   }
 

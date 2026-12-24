@@ -9,7 +9,12 @@
     "ff808181a2289a8e01a2a2c426bf6dec",
     "ff808181a2289a8e01a2a2c42f0c6dee",
   ];
-  const CHUNK_SIZE = 650;
+  // Alternate between two indexes. The four legacy objects are read-only.
+  const HEADS = ["ff808181a2289a8e01a2a82f6ff630cb","ff808181a2289a8e01a2a82f75c730cc"];
+  const CHUNK_SIZE = 640;
+  const MAX_PARTS = 18;
+  const PROGRESS_KEY = "learning-exam-progress-v2";
+  const SNAPSHOT_KEY = "fcr-local-restore-v2";
   const META_KEY = "fcr-cloud-sync-meta-v1";
   const TRACKED_KEYS = new Set([
     "learning-exam-progress-v2",
@@ -24,14 +29,14 @@
   const compressed = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
   const hasPako = !!(window.pako && typeof window.pako.gzip === "function" && typeof window.pako.ungzip === "function");
   const canCompress = compressed || hasPako;
-  let applying = false;
   let disabled = false;
   let readyDone = false;
   let dirty = false;
-  let remoteReady = false;
-  let retryCount = 0;
+  let lastError = "";
+  let lastSynced = 0;
+  let pausedUntil = 0;
   let pushTimer = 0;
-  let flushPromise = null;
+  let running = null;
   let resolveReady;
   const ready = new Promise((resolve) => { resolveReady = resolve; });
 
@@ -126,11 +131,18 @@
       for (const source of [left.familiar || {}, right.familiar || {}]) {
         for (const [key, value] of Object.entries(source)) if (value) familiar[key] = true;
       }
+      // A newer answer to one question must not replace the whole exam's wrong list.
+      const wrong = { ...(left.wrong || {}), ...(right.wrong || {}) };
+      const attempts = mergeAttempts(left.attempts, right.attempts);
+      const latest = new Map();
+      for (const item of attempts) latest.set(String(item.qid), item);
+      for (const [qid, item] of latest) {
+        const owner = (left.attempts || []).includes(item) ? left : right;
+        if (owner.wrong?.[qid]) wrong[qid] = true;
+        else delete wrong[qid];
+      }
       merged[id] = {
-        ...primary,
-        wrong: { ...(primary.wrong || {}) },
-        familiar,
-        attempts: mergeAttempts(left.attempts, right.attempts),
+        ...primary, wrong, familiar, attempts,
       };
     }
     return JSON.stringify(merged);
@@ -180,185 +192,229 @@
   function readMeta() {
     return parse(localGet(META_KEY) || "{}", {});
   }
-  async function fetchShard(id) {
+  function checkedRecords(snapshot) {
+    const records = snapshot?.records;
+    if (!records || typeof records !== "object" || !Object.keys(records).length ||
+        !Object.entries(records).every(([k, v]) => isTracked(k) && typeof v === "string")) {
+      throw new Error("记录格式不正确，请检查备份文件");
+    }
+    if (records[PROGRESS_KEY]) {
+      const exams = parse(records[PROGRESS_KEY], null);
+      if (!exams || Array.isArray(exams) || Object.values(exams).some((r) =>
+        !r || typeof r !== "object" || (r.attempts && !Array.isArray(r.attempts)))) {
+        throw new Error("答题记录格式不正确");
+      }
+    }
+    return records;
+  }
+  async function request(path, method = "GET", body) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch(ENDPOINT + id, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error(`cloud read ${response.status}`);
-      const body = await response.json();
-      const chunk = body && body.data && body.data.c;
-      return typeof chunk === "string" && chunk !== "~" ? chunk : "";
+      const response = await fetch(ENDPOINT.slice(0, -1) + path, {
+        method, cache: "no-store", signal: controller.signal,
+        ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}),
+      });
+      if (response.status === 429) {
+        pausedUntil = Date.now() + 15 * 60 * 1000;
+        throw new Error("云端请求次数已达上限，请稍后再试");
+      }
+      if (!response.ok) throw new Error("云端" + (method === "GET" ? "读取" : "写入") + "失败（" + response.status + "）");
+      return await response.json();
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("云端连接超时，请检查网络");
+      if (error instanceof TypeError) throw new Error("无法连接云端，请检查网络");
+      throw error;
     } finally {
       clearTimeout(timer);
     }
   }
-  async function fetchCopy(offset) {
-    const chunks = await Promise.all([fetchShard(SHARD_IDS[offset]), fetchShard(SHARD_IDS[offset + 1])]);
-    const packed = `${chunks[0]}${chunks[1]}`;
-    if (!packed) return null;
-    try {
-      const value = await unpack(packed);
-      return value && typeof value === "object" && value.records && typeof value.records === "object" ? value : null;
-    } catch (_) {
-      return null;
-    }
+  const isId = (id) => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
+  async function batch(ids) {
+    if (!ids.length) return new Map();
+    const rows = await request("?id=" + ids.join("&id="));
+    if (!Array.isArray(rows)) throw new Error("云端响应异常");
+    return new Map(rows.map((row) => [row.id, row]));
+  }
+  function indexOfRow(rows, id) {
+    const row = rows.get(id);
+    const data = row?.data;
+    if (row?.name !== "fcr-index-v2" || data?.v !== 2 || !Number.isSafeInteger(data.t) ||
+        !Array.isArray(data.ids) || data.ids.length > MAX_PARTS || !data.ids.every(isId) ||
+        !!data.t !== !!data.ids.length) throw new Error("云端目录读取不完整，已暂停上传");
+    return { id, t: data.t, ids: data.ids };
+  }
+  const partName = (id, i) => "fcr-" + id + "-" + i;
+  function joinParts(head, rows) {
+    return head.ids.map((id, i) => {
+      const part = rows.get(id);
+      if (part?.name !== partName(head.id, i) || part?.data?.t !== head.t ||
+          typeof part.data.c !== "string") throw new Error("云端记录不完整");
+      return part.data.c;
+    }).join("");
   }
   async function fetchRemote() {
-    // Read the primary copy first (2 requests instead of 4); the backup is a fallback.
-    const primary = await fetchCopy(0).catch(() => null);
-    if (primary) return primary;
-    const backup = await fetchCopy(2).catch(() => null);
-    if (backup) return backup;
-    throw new Error("cloud copy unavailable");
-  }
-  async function pushShards(records) {
-    if (!canCompress) return false;
-    const packed = await pack({ updatedAt: Date.now(), records });
-    if (!packed || packed.length > CHUNK_SIZE * 2) return false;
-    const chunks = [packed.slice(0, CHUNK_SIZE) || "~", packed.slice(CHUNK_SIZE, CHUNK_SIZE * 2) || "~"];
-    for (const offset of [0, 2]) {
-      for (let part = 0; part < 2; part++) {
-        const index = offset + part;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
+    const rows = await batch([...HEADS, ...SHARD_IDS]);
+    const heads = HEADS.map((id) => indexOfRow(rows, id)).sort((a, b) => b.t - a.t);
+    if (!heads[0].t) {
+      for (const offset of [0, 2]) {
+        const chunks = SHARD_IDS.slice(offset, offset + 2).map((id) => rows.get(id)?.data?.c);
+        if (!chunks.every((s) => typeof s === "string")) continue;
         try {
-          const response = await fetch(ENDPOINT + SHARD_IDS[index], {
-            method: "PUT",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ name: "fcr-sync", data: { i: index, c: chunks[part] } }),
-            signal: controller.signal,
-          });
-          if (!response.ok) throw new Error(`cloud write ${response.status}`);
-        } finally {
-          clearTimeout(timer);
-        }
+          const snapshot = await unpack(chunks.map((s) => s === "~" ? "" : s).join(""));
+          checkedRecords(snapshot);
+          return { snapshot, target: heads[1] };
+        } catch (_) { /* Try the original backup without changing either legacy copy. */ }
       }
     }
-    localSet(META_KEY, JSON.stringify({ updatedAt: Date.now() }));
-    return true;
+    for (const head of heads) {
+      if (!head.t) continue;
+      const parts = await batch(head.ids);
+      try {
+        const snapshot = await unpack(joinParts(head, parts));
+        if (snapshot.updatedAt !== head.t) continue;
+        checkedRecords(snapshot);
+        return { snapshot, target: heads.find((h) => h !== head) };
+      } catch (_) { /* Keep the last verified generation readable after an interrupted upload. */ }
+    }
+    throw new Error("云端记录校验失败，已暂停上传");
   }
-  function schedulePush(delay = 900) {
-    if (disabled || !readyDone || applying) return;
-    dirty = true;
+  async function upload(records, target, previous) {
+    const t = Math.max(Date.now(), previous + 1, target.t + 1);
+    const packed = await pack({ updatedAt: t, records });
+    const chunks = [];
+    for (let i = 0; i < packed.length; i += CHUNK_SIZE) chunks.push(packed.slice(i, i + CHUNK_SIZE));
+    if (!chunks.length || chunks.length > MAX_PARTS) throw new Error("记录超出云端容量，请导出备份");
+    const old = await batch(target.ids);
+    const ids = [];
+    // Only reuse pages owned by this inactive slot. Publish its index last.
+    for (let i = 0; i < chunks.length; i += 3) {
+      const group = await Promise.all(chunks.slice(i, i + 3).map(async (c, j) => {
+        const name = partName(target.id, i + j);
+        const id = target.ids[i + j];
+        const reuse = old.get(id)?.name === name;
+        const row = await request(reuse ? "/" + id : "", reuse ? "PUT" : "POST", { name, data: { t, c } });
+        if (!isId(row.id) || row.data?.c !== c || (reuse && row.id !== id)) throw new Error("上传未通过校验");
+        return row.id;
+      }));
+      ids.push(...group);
+    }
+    const verify = await batch([...ids, ...HEADS]);
+    const live = HEADS.map((id) => indexOfRow(verify, id));
+    if (live.find((h) => h.id === target.id).t !== target.t ||
+        live.some((h) => h.id !== target.id && h.t > previous) ||
+        joinParts({ id: target.id, t, ids }, verify) !== packed) {
+      throw new Error("其他设备正在同步，请稍后重试");
+    }
+    await request("/" + target.id, "PUT", { name: "fcr-index-v2", data: { v: 2, t, ids } });
+    const check = await batch([target.id, ...ids]);
+    const index = indexOfRow(check, target.id);
+    if (index.t !== t || joinParts(index, check) !== packed) throw new Error("云端写入未通过校验，请重试");
+    return t;
+  }
+  function applyRecords(records) {
+    const before = collectRecords();
+    if (canonical(before) === canonical(records)) return;
+    if (Object.keys(before).length && !localGet(SNAPSHOT_KEY)) {
+      localSet(SNAPSHOT_KEY, JSON.stringify({ updatedAt: Date.now(), records: before }));
+    }
+    try {
+      for (const [key, value] of Object.entries(records)) {
+        if (before[key] !== value) nativeSetItem.call(localStorage, key, value);
+      }
+    } catch (_) {
+      throw new Error("本机存储空间不足，请导出备份");
+    }
+    window.dispatchEvent(new CustomEvent("review-records-merged"));
+  }
+  function status() {
+    return { ready: readyDone, dirty, shared: !disabled, busy: !!running, lastError, lastSynced };
+  }
+  function notify() {
+    window.dispatchEvent(new CustomEvent("review-sync-status", { detail: status() }));
+  }
+  async function synchronize(pullOnly) {
+    if (!canCompress) throw new Error("浏览器无法压缩记录，请导出备份");
+    const { snapshot, target } = await fetchRemote();
+    const local = collectRecords();
+    const merged = mergeAll(local, snapshot.records, Number(readMeta().updatedAt) > snapshot.updatedAt);
+    applyRecords(merged);
+    dirty = canonical(merged) !== canonical(snapshot.records);
+    if (dirty && pullOnly) return;
+    const updatedAt = dirty ? await upload(merged, target, snapshot.updatedAt) : snapshot.updatedAt;
+    localSet(META_KEY, JSON.stringify({ updatedAt }));
+    lastSynced = Date.now();
+    dirty = canonical(collectRecords()) !== canonical(merged);
+  }
+  function run(pullOnly = false) {
+    if (running) return running;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { flush(); }, delay);
-  }
-  function flush(force = false) {
-    if (disabled) return Promise.resolve(false);
-    if (flushPromise) {
-      if (force) dirty = true;
-      return flushPromise;
-    }
-    if (!dirty && !force) return Promise.resolve(true);
-    flushPromise = (async () => {
-      if (!remoteReady) {
-        const pulled = await initialSync();
-        if (!pulled) {
-          dirty = true;
-          return false;
-        }
-      }
-      if (!dirty) return true;
-      dirty = false;
-      const records = collectRecords();
-      if (!Object.keys(records).length) {
-        dirty = true;
-        return false;
-      }
-      const ok = await pushShards(records);
-      if (!ok) dirty = true;
-      else retryCount = 0;
-      return ok;
-    })().catch(() => {
-      dirty = true;
-      return false;
+    lastError = "";
+    running = synchronize(pullOnly).catch((e) => {
+      dirty = !!Object.keys(collectRecords()).length;
+      lastError = e.message || "云端暂不可用";
     }).finally(() => {
-      flushPromise = null;
-      if (dirty && retryCount < 3) {
-        const delay = Math.min(60000, 5000 * (2 ** retryCount));
-        retryCount++;
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => { flush(); }, delay);
-      }
+      running = null;
+      if (dirty && !lastError) schedulePush();
+      notify();
     });
-    return flushPromise;
+    notify();
+    return running;
   }
-  async function initialSync() {
-    if (!canCompress) return false;
-    const localRecords = collectRecords();
-    const localMeta = readMeta();
-    const localUpdatedAt = Number(localMeta.updatedAt) || 0;
-    let remote;
-    try {
-      remote = await fetchRemote();
-    } catch (_) {
-      if (Object.keys(localRecords).length) dirty = true;
-      return false;
-    }
-    if (!remote) {
-      if (Object.keys(localRecords).length) dirty = true;
-      return Object.keys(localRecords).length > 0;
-    }
-    const localNewer = localUpdatedAt > (Number(remote.updatedAt) || 0);
-    const merged = mergeAll(localRecords, remote.records, localNewer);
-    remoteReady = true;
-    applying = true;
-    try {
-      for (const [key, value] of Object.entries(merged)) {
-        if (localGet(key) !== value) nativeSetItem.call(localStorage, key, value);
-      }
-    } catch (_) {
-    } finally {
-      applying = false;
-    }
-    const stamp = Math.max(localUpdatedAt, Number(remote.updatedAt) || 0);
-    localSet(META_KEY, JSON.stringify({ updatedAt: stamp }));
-    dirty = canonical(merged) !== canonical(remote.records);
-    return true;
+  function schedulePush() {
+    dirty = true;
+    notify();
+    if (disabled || !readyDone) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(flush, Math.max(30000, pausedUntil - Date.now()));
   }
-
+  async function flush() {
+    if (disabled || !readyDone || !dirty || pausedUntil > Date.now()) return false;
+    await run();
+    return !dirty && !lastError;
+  }
   try {
     Storage.prototype.setItem = function (key, value) {
       const name = String(key);
       const previous = nativeGetItem.call(this, name);
       const result = nativeSetItem.call(this, name, value);
-      if (this === window.localStorage && previous !== String(value) && isTracked(name) && !applying) schedulePush();
+      if (this === window.localStorage && previous !== String(value) && isTracked(name)) schedulePush();
       return result;
     };
   } catch (_) {}
 
-  window.addEventListener("online", () => {
-    if (!dirty && remoteReady) return;
-    retryCount = 0;
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { flush(!remoteReady); }, 100);
-  });
-  window.addEventListener("pagehide", () => { if (dirty) flush(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && dirty) flush(); });
-
+  window.addEventListener("online", () => { if (!disabled && readyDone && (dirty || lastError)) run(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   window.ReviewCloudSync = {
-    ready,
-    flush,
-    syncNow: async () => {
-      const pulled = await initialSync();
-      if (!pulled) throw new Error("cloud pull failed");
-      if (dirty && !(await flush(true))) throw new Error("cloud push failed");
-      return window.ReviewCloudSync.getStatus();
+    ready, flush, getStatus: status,
+    async syncNow() {
+      if (disabled) throw new Error("此页面已关闭云端同步");
+      await ready;
+      if (running) await running;
+      else await run();
+      if (lastError) throw new Error(lastError);
+      if (dirty) throw new Error("同步期间有新作答，请再同步一次");
+      return status();
     },
-    getStatus: () => ({ ready: readyDone, dirty, shared: true }),
+    exportBackup() {
+      const snapshot = { updatedAt: Date.now(), records: collectRecords() };
+      checkedRecords(snapshot);
+      return JSON.stringify(snapshot, null, 2);
+    },
+    importBackup(text) {
+      if (running) throw new Error("同步进行中，请稍后导入");
+      const records = checkedRecords(parse(text, null));
+      applyRecords(mergeAll(collectRecords(), records, true));
+      schedulePush();
+    },
   };
-
-  if (new URLSearchParams(location.search).get("sync") === "off") {
-    disabled = true;
+  disabled = new URLSearchParams(location.search).get("sync") === "off";
+  function finish() {
     readyDone = true;
     resolveReady();
-    return;
+    if (dirty && !lastError) schedulePush();
+    notify();
   }
-
-  initialSync().finally(() => {
-    readyDone = true;
-    resolveReady();
-    if (dirty) schedulePush(250);
-  });
+  if (disabled) finish();
+  else run(true).finally(finish);
 })();
