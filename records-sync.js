@@ -533,6 +533,9 @@
   });
   window.ReviewCloudSync = {
     ready, flush, getStatus: status,
+    previewMerge(records) {
+      return mergeAll(collectRecords(), checkedRecords({ records }), true);
+    },
     async syncNow() {
       if (disabled) throw new Error(pairIssue || "请用专用二维码配对本机");
       await ready;

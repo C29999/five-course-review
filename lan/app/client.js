@@ -105,10 +105,11 @@ Storage.prototype.setItem=function(key,value){
  return result;
 };
 window.ReviewCloudSync={ready,getStatus:status,flush:run,
+ previewMerge(records){return mergeAll(collectRecords(),checkedRecords({records}),true)},
  async syncNow(){await run(true);if(dirty&&!lastError)await run(true);if(lastError)throw Error(lastError);return status()},
  exportBackup(){const records=collectRecords();checkedRecords({records});return JSON.stringify({updatedAt:Date.now(),records},null,2)},
  importBackup(text){
- const imported=checkedRecords(parse(text,null));applyRecords(mergeAll(imported,collectRecords(),true));schedule();
+ const imported=checkedRecords(parse(text,null));applyRecords(mergeAll(collectRecords(),imported,true));schedule();
  }};
 window.addEventListener("online",()=>run());
 window.addEventListener("storage",e=>{if(e.key===PROGRESS_KEY)window.dispatchEvent(new CustomEvent("review-records-merged"))});

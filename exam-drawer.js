@@ -78,6 +78,14 @@
     if (!line) return;
     const status = window.ReviewCloudSync?.getStatus();
     const button = document.getElementById("le-sync-now");
+    const offline = status?.ready && !status.paired && !window.fcrLanMode &&
+      status.lastError === "本机尚未配对，请打开专用链接";
+    button.hidden = !!offline;
+    if (offline) {
+      line.classList.remove("le-sync-error");
+      line.textContent = "进度保存在本机 · 云端未配对";
+      return;
+    }
     button.disabled = !!status?.busy;
     button.textContent = status?.busy ? "同步中…" : "同步云端记录";
     line.classList.toggle("le-sync-error", !!status?.lastError);
@@ -176,7 +184,8 @@
     for (const question of exam.questions) {
       try {
         const owner = questionOwner(question, exam.id);
-        if (localStorage.getItem(`learning-exam-known-${owner}-${question.id}`) === "1" && !isFamiliar(question, exam.id)) {
+        if (localStorage.getItem(`learning-exam-known-${owner}-${question.id}`) === "1" &&
+            !examRecord(owner).marks?.[question.id] && !isFamiliar(question, exam.id)) {
           examRecord(owner).familiar[String(question.id)] = true;
         }
       } catch (_) {}
@@ -551,6 +560,10 @@
         <button class="le-wrong-start" id="le-wrong-start" type="button"${wrongCount ? "" : " disabled"}>错题二次训练 ${wrongCount}</button>
         <button class="le-sync-now" id="le-sync-now" type="button">同步云端记录</button>
       </div>
+      <div class="qr-tools">
+        <button type="button" id="qr-show">${window.reviewIcons?.["qr-code"] || ""}出示进度码</button>
+        <button type="button" id="qr-scan">${window.reviewIcons?.["scan-line"] || ""}扫码合并</button>
+      </div>
       <div class="le-backup">
         <span id="le-sync-status" role="status" aria-live="polite"></span>
         <button type="button" id="le-backup-save">导出备份</button>
@@ -611,6 +624,15 @@
     $("#le-wrong-start").onclick = () => startRound(wrongQuestions(), { all: true, forceImportance: true, round: 1 });
     syncStatus();
     const report = (message) => { $("#le-sync-status").textContent = message; };
+    const openQR = mode => {
+      if (!window.ReviewQR || !window.jsQR || !window.qrcode || !window.pako || !window.ReviewCloudSync?.previewMerge) {
+        report("扫码组件未加载，请刷新页面后重试");
+        return;
+      }
+      window.ReviewQR.open(mode);
+    };
+    $("#qr-show").onclick = () => openQR("show");
+    $("#qr-scan").onclick = () => openQR("scan");
     $("#le-sync-now").onclick = async () => {
       try {
         if (!window.ReviewCloudSync) throw new Error("同步组件未加载，请刷新页面");
@@ -928,7 +950,7 @@
     if (event.target === overlay) closeDrawer();
   });
   document.addEventListener("keydown", (event) => {
-    if (overlay.hidden) return;
+    if (overlay.hidden || document.querySelector("#qr-dialog[open]")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       closeDrawer();

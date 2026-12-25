@@ -13,7 +13,7 @@ const init='<style>#lan-block{position:fixed;inset:0;background:#f5f9f8;color:#1
 let html=get("index.html").replace(/<head>/i,m=>m+init).replace(/<title>[^<]+<\/title>/,"<title>五科期末复习 · 局域网版</title>")
 .replace(/<link rel="stylesheet" href="([a-z-]+\.css)[^"]*">/g,(_,name)=>'<style>'+get(name)+'</style>')
 .replace(/<script src="([a-z0-9.-]+\.js)[^"]*"><\/script>/g,(_,name)=>{
- if(name==="sync-seed.js"||name==="pako.min.js")return "";
+ if(name==="sync-seed.js")return "";
  let js=name==="records-sync.js"?get(path.join(__dirname,"client.js")).replace("/*INCLUDE_MERGE*/",()=>get(path.join(__dirname,"records.cjs"))):get(name);
  if(name==="exam-drawer.js")js=js.replaceAll("同步云端记录","同步局域网").replaceAll("已同步 · ","局域网已同步 · ").replaceAll("云端","局域网");
  return '<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>';
