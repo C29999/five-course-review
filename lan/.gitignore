@@ -1,0 +1,6 @@
+/data/
+/pair.png
+/app/review.html
+/*.html
+*.tmp
+__pycache__/

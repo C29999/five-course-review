@@ -555,6 +555,14 @@
         <span id="le-sync-status" role="status" aria-live="polite"></span>
         <button type="button" id="le-backup-save">导出备份</button>
         <button type="button" id="le-backup-load">导入备份</button>
+        ${window.fcrLanMode
+          ? (window.lanLocal ? '<a id="lan-pair" target="_blank" href="/pair.png" rel="noopener">设备配对码</a>' : '')
+          : `<details class="le-lan-links">
+              <summary>局域网同步</summary>
+              <a href="http://127.0.0.1:18736/" target="_blank" rel="noreferrer">在电脑上打开</a>
+              <a href="http://127.0.0.1:18736/pair.png" target="_blank" rel="noreferrer">电脑端配对码</a>
+              <a href="https://github.com/C29999/five-course-review/tree/main/lan" target="_blank" rel="noreferrer">安装与使用说明</a>
+            </details>`}
         <input type="file" id="le-backup-file" accept=".json,application/json" hidden>
       </div>`;
     $("#le-title").textContent = state.exam.title;

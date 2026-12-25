@@ -41,6 +41,9 @@
 .le-backup{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:#516962}
 .le-backup button{padding:8px 0;background:none;border:0;color:#0a6c58;font-weight:650;cursor:pointer}
 .le-backup button:hover{text-decoration:underline}
+.le-lan-links summary,.le-lan-links a{display:list-item;color:#0a6c58;font-weight:650;padding:8px 0;cursor:pointer}
+.le-lan-links a{display:inline-block;margin-right:14px;text-decoration:underline;text-underline-offset:3px}
+.le-lan-links[open]{flex-basis:100%}
 .le-backup input[hidden],#le-sync-status:empty{display:none}
 .le-sync-error{color:#9b411f}
 .le-source-note{margin:0;padding:11px 13px;border-left:3px solid #d58a20;border-radius:0 8px 8px 0;background:#fff5e2;color:#694516;font-size:13px;line-height:1.7}
