@@ -58,8 +58,8 @@
   function init() {
     const root = document.querySelector("#course2");
     if (!root || !root.querySelector(".comm-focus")) return;
-    const familiar = loadFamiliar();
-    const baseAttempts = loadBaseAttempts();
+    let familiar = loadFamiliar();
+    let baseAttempts = loadBaseAttempts();
     const focusMap = new Map();
     const isChoiceQuestion = (question) => ["single", "multiple", "judge"].includes(question.type);
     const testCount = (window.LEARNING_COMM_QUIZ_1?.questions || []).filter(isChoiceQuestion).length;
@@ -232,10 +232,12 @@
       analysisPane.dataset.pane = "analytics";
       analysisPane.id = "comm-analysis-pane";
       analysisPane.hidden = true;
+      const sourceLabel = window.fcrLanMode ? "局域网" : location.protocol === "file:" ? "本地文件" :
+        window.ReviewCloudSync?.getStatus().paired ? "已配对网页" : "未配对网页";
       analysisPane.innerHTML = `
         <section class="sig-insights comm-insights" id="comm-insights">
           <div class="sig-insights-head">
-            <div><h3>题目曲线分析</h3><p>按章掌握度 · 已练基础题与学习通题合并统计</p></div>
+            <div><h3>题目曲线分析</h3><p>${sourceLabel} · 已练基础题与学习通题合并统计</p></div>
             <div class="sig-kpis" id="comm-kpis"></div>
           </div>
           <div class="sig-chart" id="comm-chart"><svg></svg></div>
@@ -411,6 +413,11 @@
       });
       window.addEventListener("study-progress-change", (event) => {
         if (String(event.detail?.examId || "").startsWith("comm-")) renderCommInsights();
+      });
+      window.addEventListener("review-records-merged", () => {
+        familiar = loadFamiliar();
+        baseAttempts = loadBaseAttempts();
+        if (!analysisPane.hidden) requestAnimationFrame(renderCommInsights);
       });
       practice.addEventListener("click", (event) => {
         if (event.target.closest("button.pick[data-letter]")) setTimeout(renderCommInsights, 0);
