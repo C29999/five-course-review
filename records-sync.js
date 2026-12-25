@@ -3,15 +3,12 @@
   "use strict";
 
   const ENDPOINT = "https://api.restful-api.dev/objects/";
-  const SHARD_IDS = [
-    "ff808181a2289a8e01a2a2c41ddc6dea",
-    "ff808181a2289a8e01a2a2c421046deb",
-    "ff808181a2289a8e01a2a2c426bf6dec",
-    "ff808181a2289a8e01a2a2c42f0c6dee",
-  ];
-  // Alternate between two indexes. The four legacy objects are read-only.
+  // Read the previous deployment during migration, but never overwrite its snapshots.
   const HEADS = ["ff808181a2289a8e01a2a82f6ff630cb","ff808181a2289a8e01a2a82f75c730cc"];
-  const CHUNK_SIZE = 640;
+  const BASE_TIME = 1798157575447;
+  const CHUNK_SIZE = 595;
+  const lane = Math.min(screen.width, screen.height) < 600 ? 1 :
+    (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 1100 ? 2 : 0);
   const MAX_PARTS = 18;
   const PROGRESS_KEY = "learning-exam-progress-v2";
   const SNAPSHOT_KEY = "fcr-local-restore-v2";
@@ -40,6 +37,40 @@
   let resolveReady;
   const ready = new Promise((resolve) => { resolveReady = resolve; });
 
+  const PAIR_KEY = "fcr-device-pair-v4";
+  const pairToken = new URLSearchParams(location.hash.slice(1)).get("pair") || window.fcrLocalPair || localGet(PAIR_KEY);
+  let seed = null;
+  let pairKey = null;
+  let JOURNALS = [];
+  let pairIssue = "";
+  async function openSealed(text, context) {
+    const bytes = base64ToBytes(text);
+    const params = {name:"AES-GCM", iv:bytes.slice(0,12), additionalData:new TextEncoder().encode(context)};
+    const clear = await crypto.subtle.decrypt(params, pairKey, bytes.slice(12));
+    return unpack(bytesToBase64(new Uint8Array(clear)));
+  }
+  async function sealChange(change) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const params = {name:"AES-GCM", iv, additionalData:new TextEncoder().encode("fcr-changes-v4")};
+    const sealed = await crypto.subtle.encrypt(params, pairKey, base64ToBytes(await pack(change)));
+    const result = new Uint8Array(12 + sealed.byteLength);
+    result.set(iv); result.set(new Uint8Array(sealed), 12);
+    return bytesToBase64(result);
+  }
+  async function pairDevice() {
+    if (!pairToken) return;
+    if (!/^[A-Za-z0-9_-]{43}$/.test(pairToken)) throw new Error("配对链接无效");
+    const raw = base64ToBytes(pairToken.replace(/-/g, "+").replace(/_/g, "/")+"=");
+    pairKey = await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+    const data = await openSealed(window.fcrSealedSeed, "fcr-pair-v4");
+    checkedRecords(data.snapshot);
+    if (data.lanes.length !== 3 || !data.lanes.every(isId)) throw new Error("配对信息不完整");
+    applyRecords(mergeAll(collectRecords(), data.snapshot.records, true));
+    JOURNALS = data.lanes;
+    seed = data.snapshot;
+    localSet(PAIR_KEY, pairToken);
+    if (location.hash.startsWith("#pair=")) history.replaceState(null,"",location.pathname+location.search);
+  }
   function isTracked(key) {
     return TRACKED_KEYS.has(key) || LEGACY_KEY.test(key);
   }
@@ -165,6 +196,16 @@
       for (const source of [left.familiar || {}, right.familiar || {}]) {
         for (const [key, value] of Object.entries(source)) if (value) familiar[key] = true;
       }
+      const marks = {};
+      for (const source of [right.marks || {}, left.marks || {}]) {
+        for (const [qid, stamp] of Object.entries(source)) {
+          if (Math.abs(stamp) > Math.abs(marks[qid] || 0)) marks[qid] = stamp;
+        }
+      }
+      for (const [qid, stamp] of Object.entries(marks)) {
+        if (stamp > 0) familiar[qid] = true;
+        else delete familiar[qid];
+      }
       // A newer answer to one question must not replace the whole exam's wrong list.
       const wrong = { ...(left.wrong || {}), ...(right.wrong || {}) };
       const attempts = mergeAttempts(left.attempts, right.attempts);
@@ -176,7 +217,7 @@
         else delete wrong[qid];
       }
       merged[id] = {
-        ...primary, wrong, familiar, attempts,
+        ...primary, wrong, familiar, attempts, ...(Object.keys(marks).length ? { marks } : {}),
       };
     }
     return JSON.stringify(merged);
@@ -252,7 +293,7 @@
       const dailyLimit = response.status === 405 &&
         /daily request limit/i.test(await response.text());
       if (response.status === 429 || dailyLimit) {
-        pausedUntil = Date.now() + 15 * 60 * 1000;
+        pausedUntil = Date.now() + 60 * 60 * 1000;
         throw new Error(dailyLimit ? "云端已达每 24 小时 50 次请求上限，进度保留在本机" :
           "云端请求次数已达上限，请稍后再试");
       }
@@ -290,65 +331,125 @@
       return part.data.c;
     }).join("");
   }
-  async function fetchRemote() {
-    const rows = await batch([...HEADS, ...SHARD_IDS]);
-    const heads = HEADS.map((id) => indexOfRow(rows, id)).sort((a, b) => b.t - a.t);
-    if (!heads[0].t) {
-      for (const offset of [0, 2]) {
-        const chunks = SHARD_IDS.slice(offset, offset + 2).map((id) => rows.get(id)?.data?.c);
-        if (!chunks.every((s) => typeof s === "string")) continue;
-        try {
-          const snapshot = await unpack(chunks.map((s) => s === "~" ? "" : s).join(""));
-          checkedRecords(snapshot);
-          return { snapshot, target: heads[1] };
-        } catch (_) { /* Try the original backup without changing either legacy copy. */ }
+  const identity = a => JSON.stringify([a.qid, a.at, !!a.correct]);
+  function changes(records, remote) {
+    const result = {};
+    for (const [key, value] of Object.entries(records)) {
+      if (value === remote[key]) continue;
+      if (key !== PROGRESS_KEY) { result[key] = value; continue; }
+      const previous = parse(remote[key], {});
+      const exams = {};
+      for (const [id, exam] of Object.entries(parse(value, {}))) {
+        const prev = previous[id] || {};
+        const seen = new Set((prev.attempts || []).map(identity));
+        const attempts = (exam.attempts || []).filter(a => !seen.has(identity(a)));
+        const marks = Object.fromEntries(Object.entries(exam.marks || {}).filter(([k,t]) =>
+          Math.abs(t) > Math.abs(prev.marks?.[k] || 0)));
+        const familiar = Object.fromEntries(Object.entries(exam.familiar || {}).filter(([k,v]) => v && !prev.familiar?.[k]));
+        if (!attempts.length && !Object.keys(marks).length && !Object.keys(familiar).length) continue;
+        const wrong = {};
+        for (const a of attempts) if (exam.wrong?.[a.qid]) wrong[a.qid] = true;
+        exams[id] = { wrong, familiar, attempts, marks };
       }
+      if (Object.keys(exams).length) result[key] = JSON.stringify(exams);
     }
-    for (const head of heads) {
-      if (!head.t) continue;
-      const parts = await batch(head.ids);
-      try {
-        const snapshot = decodeSnapshot(await unpack(joinParts(head, parts)));
-        if (snapshot.updatedAt !== head.t) continue;
-        checkedRecords(snapshot);
-        return { snapshot, target: heads.find((h) => h !== head) };
-      } catch (_) { /* Keep the last verified generation readable after an interrupted upload. */ }
-    }
-    throw new Error("云端记录校验失败，已暂停上传");
+    return result;
   }
-  async function upload(records, target, previous) {
-    const t = Math.max(Date.now(), previous + 1, target.t + 1);
-    const snapshot = { updatedAt: t, records };
-    const compact = encodeSnapshot(snapshot);
-    const packed = await pack(compact);
-    const chunks = [];
-    for (let i = 0; i < packed.length; i += CHUNK_SIZE) chunks.push(packed.slice(i, i + CHUNK_SIZE));
-    if (!chunks.length || chunks.length > MAX_PARTS) throw new Error("记录超出云端容量，请导出备份");
-    const old = await batch(target.ids);
-    const ids = [];
-    // Only reuse pages owned by this inactive slot. Publish its index last.
-    for (let i = 0; i < chunks.length; i += 3) {
-      const group = await Promise.all(chunks.slice(i, i + 3).map(async (c, j) => {
-        const name = partName(target.id, i + j);
-        const id = target.ids[i + j];
-        const reuse = old.get(id)?.name === name;
-        const row = await request(reuse ? "/" + id : "", reuse ? "PUT" : "POST", { name, data: { t, c } });
-        if (!isId(row.id) || row.data?.c !== c || (reuse && row.id !== id)) throw new Error("上传未通过校验");
-        return row.id;
-      }));
-      ids.push(...group);
+
+  const cacheKey = id => "fcr-archive-" + id;
+  function validate(row, name) {
+    const d = row?.data;
+    if (row?.name !== name || d?.v !== 4 || typeof d.c !== "string" || (d.p !== "" && !isId(d.p))) {
+      throw new Error("云端进度不完整，请稍后重试");
     }
-    const verify = await batch([...ids, ...HEADS]);
-    const live = HEADS.map((id) => indexOfRow(verify, id));
-    if (live.find((h) => h.id === target.id).t !== target.t ||
-        live.some((h) => h.id !== target.id && h.t > previous) ||
-        joinParts({ id: target.id, t, ids }, verify) !== packed) {
-      throw new Error("其他设备正在同步，请稍后重试");
+    return d;
+  }
+  async function oldPage(id) {
+    const cached = parse(localGet(cacheKey(id)), null);
+    if (cached) return cached;
+    const data = validate((await batch([id])).get(id), "fcr-history");
+    localSet(cacheKey(id), JSON.stringify(data));
+    return data;
+  }
+  async function readLog(head) {
+    const blocks = [];
+    const visited = new Set();
+    let cursor = head, text = "";
+    while (cursor) {
+      text += cursor.c;
+      if (!cursor.more && text) {
+        const change = decodeSnapshot(await openSealed(text, "fcr-changes-v4"));
+        checkedRecords(change);
+        blocks.push(change);
+        text = "";
+      }
+      if (!cursor.p) break;
+      if (!isId(cursor.p) || visited.has(cursor.p) || visited.size >= 512) throw new Error("云端历史记录异常");
+      visited.add(cursor.p);
+      cursor = await oldPage(cursor.p);
     }
-    await request("/" + target.id, "PUT", { name: "fcr-index-v2", data: { v: 2, t, ids } });
-    const check = await batch([target.id, ...ids]);
-    const index = indexOfRow(check, target.id);
-    if (index.t !== t || joinParts(index, check) !== packed) throw new Error("云端写入未通过校验，请重试");
+    if (text) throw new Error("云端记录未写完");
+    return blocks;
+  }
+  async function fetchRemote() {
+    const rows = await batch([...JOURNALS, ...HEADS]);
+    const snapshot = {updatedAt:seed.updatedAt, records:seed.records};
+    const heads = JOURNALS.map((id, i) => validate(rows.get(id), "fcr-device-" + i));
+    const logs = await Promise.all(heads.map(readLog));
+    for (const change of logs.flat().sort((a,b) => a.updatedAt - b.updatedAt)) {
+      snapshot.records = mergeAll(change.records, snapshot.records, true);
+      snapshot.updatedAt = Math.max(change.updatedAt, snapshot.updatedAt);
+    }
+    // Migrate late writes from devices that had the old page open.
+    const legacyHead = HEADS.filter(id => rows.has(id)).map(id => indexOfRow(rows,id)).sort((a,b)=>b.t-a.t)[0];
+    let legacy = {};
+    if (legacyHead && legacyHead.t > BASE_TIME) {
+      const key = "fcr-imported-" + legacyHead.id;
+      let old = parse(localGet(key), null);
+      if (old?.updatedAt !== legacyHead.t) {
+        old = decodeSnapshot(await unpack(joinParts(legacyHead, await batch(legacyHead.ids))));
+        if (old.updatedAt !== legacyHead.t) throw new Error("其他设备正在更新进度");
+        checkedRecords(old);
+        localSet(key, JSON.stringify(old));
+      }
+      legacy = old.records;
+    }
+    return { snapshot, legacy, head: heads[lane], tail: logs[lane][0] };
+  }
+  async function freeze(data) {
+    const row = await request("", "POST", { name: "fcr-history", data });
+    if (!isId(row.id) || validate(row, "fcr-history").c !== data.c || row.data.p !== data.p) {
+      throw new Error("历史记录写入失败");
+    }
+    localSet(cacheKey(row.id), JSON.stringify(data));
+    return row.id;
+  }
+  async function upload(delta, head, tail) {
+    const t = Date.now();
+    const encode = records => sealChange(encodeSnapshot({updatedAt: t, records}));
+    let c = await encode(delta);
+    let p = head.p;
+    if (tail) {
+      const expanded = head.more ? "" : await encode(mergeAll(delta, tail.records, true));
+      if (expanded && expanded.length <= CHUNK_SIZE) c = expanded;
+      else p = await freeze(head);
+    }
+    // Only the final pointer is mutable. An interrupted upload leaves the old log intact.
+    let more = false;
+    while (c.length > CHUNK_SIZE) {
+      p = await freeze({ v:4, c:c.slice(-CHUNK_SIZE), p, more });
+      more = true;
+      c = c.slice(0,-CHUNK_SIZE);
+    }
+    const id = JOURNALS[lane], name = "fcr-device-" + lane;
+    if (p !== head.p) {
+      const live = validate((await batch([id])).get(id), name);
+      if (live.c !== head.c || live.p !== head.p) throw new Error("其他设备刚更新了记录，稍后重试");
+    }
+    const data = { v:4, c, p, more };
+    await request("/" + id, "PUT", {name, data});
+    const check = validate((await batch([id])).get(id), name);
+    if (check.c !== c || check.p !== p || !!check.more !== more) throw new Error("云端写入未通过校验");
     return t;
   }
   function applyRecords(records) {
@@ -367,21 +468,23 @@
     window.dispatchEvent(new CustomEvent("review-records-merged"));
   }
   function status() {
-    return { ready: readyDone, dirty, shared: !disabled, busy: !!running, lastError, lastSynced };
+    return { ready: readyDone, dirty, shared: !disabled, paired: !!seed, busy: !!running, lastError, lastSynced };
   }
   function notify() {
     window.dispatchEvent(new CustomEvent("review-sync-status", { detail: status() }));
   }
   async function synchronize(pullOnly) {
     if (!canCompress) throw new Error("浏览器无法压缩记录，请导出备份");
-    const { snapshot, target } = await fetchRemote();
+    const { snapshot, legacy, head, tail } = await fetchRemote();
     pausedUntil = 0;
     const local = collectRecords();
-    const merged = mergeAll(local, snapshot.records, Number(readMeta().updatedAt) > snapshot.updatedAt);
+    const remote = mergeAll(legacy, snapshot.records, false);
+    const merged = mergeAll(local, remote, Number(readMeta().updatedAt) > snapshot.updatedAt);
     applyRecords(merged);
-    dirty = canonical(merged) !== canonical(snapshot.records);
+    const delta = changes(merged, snapshot.records);
+    dirty = !!Object.keys(delta).length;
     if (dirty && pullOnly) return;
-    const updatedAt = dirty ? await upload(merged, target, snapshot.updatedAt) : snapshot.updatedAt;
+    const updatedAt = dirty ? await upload(delta, head, tail) : snapshot.updatedAt;
     localSet(META_KEY, JSON.stringify({ updatedAt }));
     lastSynced = Date.now();
     dirty = canonical(collectRecords()) !== canonical(merged);
@@ -395,7 +498,7 @@
       lastError = e.message || "云端暂不可用";
     }).finally(() => {
       running = null;
-      if (dirty && (!lastError || pausedUntil > Date.now())) schedulePush();
+      if (dirty) schedulePush();
       notify();
     });
     notify();
@@ -406,10 +509,10 @@
     notify();
     if (disabled || !readyDone) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(flush, Math.max(30000, pausedUntil - Date.now()));
+    pushTimer = setTimeout(flush, Math.max(lastError ? 120000 : 25000, pausedUntil - Date.now()));
   }
   async function flush() {
-    if (disabled || !readyDone || !dirty || pausedUntil > Date.now()) return false;
+    if (disabled || !navigator.onLine || !readyDone || !dirty || pausedUntil > Date.now()) return false;
     await run();
     return !dirty && !lastError;
   }
@@ -423,15 +526,20 @@
     };
   } catch (_) {}
 
-  window.addEventListener("online", () => { if (!disabled && readyDone && Date.now() >= pausedUntil && (dirty || lastError)) run(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("online", () => { if (!disabled && readyDone && Date.now() >= pausedUntil) run(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+    else if (!disabled && readyDone && Date.now() >= pausedUntil && (dirty || Date.now() - lastSynced >= 30000)) run();
+  });
   window.ReviewCloudSync = {
     ready, flush, getStatus: status,
     async syncNow() {
-      if (disabled) throw new Error("此页面已关闭云端同步");
+      if (disabled) throw new Error(pairIssue || "请用专用二维码配对本机");
       await ready;
-      if (running) await running;
-      else await run();
+      if (running) {
+        await running;
+        if (!lastError && dirty) await run();
+      } else await run();
       if (lastError) throw new Error(lastError);
       if (dirty) throw new Error("同步期间有新作答，请再同步一次");
       return status();
@@ -452,9 +560,17 @@
   function finish() {
     readyDone = true;
     resolveReady();
-    if (dirty && (!lastError || pausedUntil > Date.now())) schedulePush();
+    if (dirty) schedulePush();
     notify();
   }
-  if (disabled) finish();
-  else run(true).finally(finish);
+  pairDevice().catch(() => {
+    pairIssue = "配对失败，请用系统浏览器打开专用链接";
+  }).finally(() => {
+    if (!seed) {
+      disabled = true;
+      lastError = pairIssue || "本机尚未配对，请打开专用链接";
+    }
+    finish();
+    if (!disabled && navigator.onLine) run(true);
+  });
 })();

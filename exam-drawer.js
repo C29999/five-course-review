@@ -85,7 +85,8 @@
       status.busy ? "正在核对云端记录…" :
       status.lastError ? status.lastError + "。可先导出本机备份。" :
       status.dirty ? "本机有待同步的记录" :
-      status.lastSynced ? "同步完成 · " + new Date(status.lastSynced).toLocaleTimeString() : "";
+      status.lastSynced ? "已同步 · " + Object.values(savedProgress).reduce((n,r) => n + (r.attempts?.length || 0), 0) +
+        " 次作答 · " + new Date(status.lastSynced).toLocaleTimeString() : "本机记录";
   }
   window.addEventListener("review-sync-status", syncStatus);
   function questionOwner(question, fallback = state.exam.id) {
@@ -102,7 +103,6 @@
     const record = examRecord(owner);
     if (!Array.isArray(record.attempts)) record.attempts = [];
     record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now(), examId: owner });
-    if (record.attempts.length > 300) record.attempts.splice(0, record.attempts.length - 300);
     persist();
     window.dispatchEvent(new CustomEvent("study-progress-change", {
       detail: { examId: owner, qid: String(question.id), correct: !!correct },
@@ -129,7 +129,10 @@
     return !!examRecord(questionOwner(question, examId)).familiar[String(question.id)];
   }
   function setFamiliar(question, value) {
-    const familiar = examRecord(questionOwner(question)).familiar;
+    const record = examRecord(questionOwner(question));
+    const familiar = record.familiar;
+    if (!record.marks) record.marks = {};
+    record.marks[String(question.id)] = value ? Date.now() : -Date.now();
     if (value) familiar[String(question.id)] = true;
     else delete familiar[String(question.id)];
     persist();
