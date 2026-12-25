@@ -1,4 +1,4 @@
-#course2 .subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 20px}
+#course2 .subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 20px}
 #course2 .subnav button{justify-content:center;padding:13px 10px 11px;border-radius:11px 11px 0 0;text-align:center;font-size:16px}
 #course2 .subnav button[aria-pressed=true]{background:#f1edf8;color:#543580}
 #course2.comm-hub-ready [data-pane="chapters"],
@@ -65,7 +65,9 @@
 .q-familiar[aria-pressed=true]{border-color:#e19a12;background:#ffefc2;color:#6a4300}
 
 @media(max-width:760px){
-  #course2 .subnav{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  #course2 .subnav{grid-template-columns:1fr 1fr 1.55fr 1.35fr!important;gap:3px!important}
+  #course2 .subnav button span{display:none}
+  #course2 .hero .counts{flex-wrap:wrap;font-size:11px;gap:5px}
   #course2 .subnav button{font-size:13px!important;padding:11px 3px 9px!important}
   .legacy-history{padding:13px 14px}
   .legacy-history-head{align-items:flex-start;gap:10px}

@@ -82,10 +82,10 @@
 
     const subnav = root.querySelector(".subnav");
     if (subnav) {
-      subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点 / 知识点</button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="analytics" aria-pressed="false" type="button">题目曲线分析</button>';
+      subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点<span> / 知识点</span></button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="calc" aria-pressed="false" type="button">计算与画图</button><button class="part" data-part="analytics" aria-pressed="false" type="button"><span>题目</span>曲线分析</button>';
     }
     const counts = root.querySelector(".hero .counts");
-    if (counts) counts.innerHTML = `39 个考点/知识点 <i></i> ${learningCount} 道学习通选择题`;
+    if (counts) counts.innerHTML = `39 个考点 <i></i> ${learningCount} 道选择题 <i></i> 48 道计算与画图题`;
 
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";
@@ -501,7 +501,7 @@
       subnav?.addEventListener("click", (event) => {
         const part = event.target.closest("[data-part]");
         if (!part) return;
-        if (part.dataset.part === "focus") window.LearningExamDrawer?.leaveInline?.();
+        if (["focus", "calc"].includes(part.dataset.part)) window.LearningExamDrawer?.leaveInline?.();
         if (part.dataset.part === "bank") setTimeout(openInlineLearning, 0);
         if (part.dataset.part === "analytics") {
           window.LearningExamDrawer?.leaveInline?.();
@@ -533,7 +533,7 @@
     }
 
     function updateAfterSearch() {
-      if (!root.hidden && !root.querySelector('[data-pane="focus"]:not([hidden])') && !root.querySelector('[data-pane="practice"]:not([hidden])') && !root.querySelector('[data-pane="analytics"]:not([hidden])')) {
+      if (!root.hidden && !root.querySelector('[data-pane="calc"]:not([hidden])') && !root.querySelector('[data-pane="focus"]:not([hidden])') && !root.querySelector('[data-pane="practice"]:not([hidden])') && !root.querySelector('[data-pane="analytics"]:not([hidden])')) {
         root.querySelector('.subnav [data-part="focus"]')?.click();
       }
     }

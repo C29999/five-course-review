@@ -445,7 +445,9 @@
 
     const navSignal = document.querySelector('nav [data-n="1"]');
     navSignal?.addEventListener("click", () => setTimeout(() => setTab("knowledge"), 0));
-    if (navSignal?.getAttribute("aria-pressed") === "true") setTimeout(() => setTab("knowledge"), 30);
+    if (navSignal?.getAttribute("aria-pressed") === "true") setTimeout(() => {
+      if (navSignal.getAttribute("aria-pressed") === "true") setTab("knowledge");
+    }, 30);
 
     updateFamiliarSummary();
     renderInsights();

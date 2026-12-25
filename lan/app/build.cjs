@@ -14,12 +14,18 @@ let html=get("index.html").replace(/<head>/i,m=>m+init).replace(/<title>[^<]+<\/
 .replace(/<link rel="stylesheet" href="([a-z-]+\.css)[^"]*">/g,(_,name)=>'<style>'+get(name)+'</style>')
 .replace(/<script src="([a-z0-9.-]+\.js)[^"]*"><\/script>/g,(_,name)=>{
  if(name==="sync-seed.js")return "";
+ if(name==="comm-calc-data.js"){
+   const folder=path.resolve(root,"..","calc-img");
+   const images=Object.fromEntries(fs.readdirSync(folder).filter(n=>/^\d+-\d+\.webp$/.test(n))
+     .map(n=>[n,"data:image/webp;base64,"+fs.readFileSync(path.join(folder,n)).toString("base64")]));
+   return "<script>window.COMM_CALC_IMAGES="+JSON.stringify(images)+";"+get(name)+"</script>";
+ }
  let js=name==="records-sync.js"?get(path.join(__dirname,"client.js")).replace("/*INCLUDE_MERGE*/",()=>get(path.join(__dirname,"records.cjs"))):get(name);
  if(name==="exam-drawer.js")js=js.replaceAll("同步云端记录","同步局域网").replaceAll("已同步 · ","局域网已同步 · ").replaceAll("云端","局域网");
  return '<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>';
 })
 .replace("复习记录保存在本机。已配对的设备共用一份加密进度。","局域网版 · 记录保存在电脑和当前设备。")
-.replace('</body>',()=>`<script>window.addEventListener('load',async()=>{await window.ReviewCloudSync.ready;await new Promise(resolve=>setTimeout(resolve,0));document.querySelector('nav button[data-n="2"]').click();await new Promise(resolve=>requestAnimationFrame(resolve));document.querySelector('#course2 .subnav [data-part="bank"]').click();requestAnimationFrame(()=>window.scrollTo(0,0))})</script></body>`);
+.replace('</body>',()=>`<script>window.addEventListener('load',async()=>{await window.ReviewCloudSync.ready;await new Promise(resolve=>setTimeout(resolve,0));if(location.hash==='#comm-calc')return;document.querySelector('nav button[data-n="2"]').click();await new Promise(resolve=>requestAnimationFrame(resolve));document.querySelector('#course2 .subnav [data-part="bank"]').click();requestAnimationFrame(()=>window.scrollTo(0,0))})</script></body>`);
 
 
 if(html.includes("fcrSealedSeed")||html.includes("restful-api.dev")||html.includes("sync-seed.js")||!html.includes("设备配对码"))throw Error('bundle mismatch');
