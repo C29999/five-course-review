@@ -1,26 +1,116 @@
+/* Chapter → topic → existing focus and formula references. */
 window.studyMindMap=function(root,formulas){
-  const names=["通信基础","信号与白噪声","信道与容量","模拟调制","抽样与量化","数字基带","数字频带","现代调制","差错控制"];
-  const nodes=[...document.querySelectorAll("#course2 .focus-item[data-focus]")].map(el=>{
-    const id=Number(el.dataset.focus);
-    const ch=[11,13,18,24,31,39,43,46,49].findIndex(end=>id<=end)+1;
-    return {id,ch,title:el.querySelector(".focus-name strong")?.textContent||"知识点 "+id};
+  const syllabus=[
+    ["绪论",[[3,"消息、信息与信号"],[4,"系统组成与噪声入口"],[5,"模拟与数字通信"],[6,"数字通信优缺点"],[7,"单工、半双工、全双工"],[8,"自信息量",[16]],[9,"信源熵",[16]],[10,"码元速率与信息速率",[4]],[11,"有效性与可靠性",[15,17]]]],
+    ["信号与噪声",[[13,"高斯白噪声与功率谱",[2]],[0,"单边谱与双边谱",[2]]]],
+    ["信道与容量",[[15,"有线与无线信道"],[16,"乘性与加性干扰"],[17,"噪声分类"],[18,"香农公式与容量上限",[3]]]],
+    ["模拟调制",[[20,"AM、DSB、SSB、VSB",[9,10]],[21,"包络检波与相干解调",[22]],[22,"功率与调制效率",[22]],[23,"频率调制与相位调制",[21]],[24,"最大频偏与卡森带宽",[21]]]],
+    ["模拟信号数字化",[[26,"抽样、量化与 PCM",[14]],[27,"低通抽样与混叠",[13]],[28,"带通抽样",[28]],[29,"量化间隔与信噪比",[23]],[30,"小信号与均匀量化",[23]],[31,"A 律 13 折线编码",[24]]]],
+    ["数字基带传输",[[33,"基带系统框图"],[34,"单／双极性、NRZ 与 RZ",[18]],[35,"连续谱与离散谱",[18]],[36,"码间串扰 ISI",[6]],[37,"奈奎斯特第一准则",[5,6]],[38,"升余弦与滚降系数",[7,8]],[39,"眼图与抽样判决",[25]]]],
+    ["数字频带传输",[[41,"频带系统与基带系统"],[42,"2ASK 振幅键控",[1,11]],[42,"2FSK 频移键控",[11]],[42,"2PSK 绝对相移",[1,12]],[42,"2DPSK 差分相移",[12]],[43,"带宽与抗噪性比较",[1,11,17]]]],
+    ["现代调制",[[45,"QAM 正交幅度调制",[26]],[46,"OFDM 正交频分复用",[27]]]],
+    ["差错控制编码",[[48,"汉明距离与检纠错",[19]],[49,"奇偶校验与重复码",[20]]]]
+  ];
+  const icons=window.studyIcons;
+  const tools=(id,title,icon)=>'<button type="button" data-tool="'+id+'" title="'+title+'" aria-label="'+title+'">'+icons[icon]+'</button>';
+  root.innerHTML='<div class="mm-bar"><strong>通信原理</strong><span>9 章 · 39 个知识点 · 28 组公式</span>'+
+    tools('out','缩小','minus')+tools('fit','适合窗口','scan')+tools('in','放大','plus')+tools('full','全屏查看','maximize-2')+'</div>'+
+    '<div class="mm-board"><div class="mm-paper"></div></div><div class="mm-detail" hidden><div class="mm-title"><strong></strong>'+tools('close','收起详情','x')+'</div><div class="mm-body"></div></div>';
+  const board=root.querySelector(".mm-board"),paper=root.querySelector(".mm-paper"),panel=root.querySelector(".mm-detail");
+  const W=1180,H=834,CX=W/2,CY=H/2;
+  let lines="";
+  const link=(x,y,x2,y2,mid,color)=>{
+    const dir=Math.sign(x2-x),v=Math.sign(y2-y);
+    const r=Math.min(10,Math.abs(y2-y)/2,Math.abs(mid-x)*0.65);
+    lines+='<path d="M'+x+' '+y+' H'+(mid-dir*r)+' Q'+mid+' '+y+' '+mid+' '+(y+v*r)+' V'+(y2-v*r)+' Q'+mid+' '+y2+' '+(mid+dir*r)+' '+y2+' H'+x2+'" fill="none" stroke="'+color+'" stroke-width="1.5"/>';
+  };
+  function box(x,y,w,h,cls,text,idx,j,color){
+    const b=document.createElement(idx===undefined?"strong":"button");
+    if(idx!==undefined){b.type="button";b.dataset.mmChapter=idx;if(j!==undefined)b.dataset.leaf=j;}
+    b.className="mm-"+cls;b.style.cssText="left:"+(x-w/2)+"px;top:"+(y-h/2)+"px;width:"+w+"px;height:"+h+"px;--branch:"+color;
+    b.textContent=text;paper.append(b);
+  }
+  box(CX,CY,146,68,"center","通信原理");
+  function side(order,d){
+    const count=order.reduce((s,k)=>s+syllabus[k-1][1].length,0),gap=24;
+    const step=(H-42-gap*(order.length-1))/count;
+    let y=21;
+    for(const n of order){
+      const [title,points]=syllabus[n-1],height=points.length*step,mid=y+height/2;
+      const color=["#2d6692","#34796c","#327188","#795478","#34776d","#28628a","#854c5a","#376778","#685c9c"][n-1];
+      link(CX+73*d,CY,CX+130*d,mid,CX+(94+n%3*6)*d,color);
+      box(CX+d*222,mid,184,43,"chapter",n+"  "+title,n,undefined,color);
+      points.forEach(([id,label],i)=>{
+        const cy=y+step*(i+.5);
+        link(CX+314*d,mid,CX+355*d,cy,CX+333*d,color);
+        box(CX+d*463,cy,216,Math.min(32,step-2),"leaf",label,n,i,color);
+      });
+      y+=height+gap;
+    }
+  }
+  side([9,8,7,6,5],-1);side([1,2,3,4],1);
+  paper.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+lines+'</svg>');
+  let zoom=1,selected=null;
+  function size(){
+    if(!board.clientWidth)return;
+    const ratio=Math.min(board.clientWidth/W,1.25)*zoom;
+    paper.style.transform="scale("+ratio+")";
+    board.style.setProperty("--map-w",W*ratio+"px");
+    board.style.setProperty("--map-h",H*ratio+"px");
+  }
+  new ResizeObserver(size).observe(board);
+  function hide(){
+    panel.hidden=true;
+    if(selected)selected.removeAttribute("aria-pressed");
+    selected=null;
+  }
+  function detail(b){
+    if(selected===b){hide();return}
+    hide();selected=b;b.setAttribute("aria-pressed","true");
+    const idx=Number(b.dataset.mmChapter),[title,points]=syllabus[idx-1];
+    const only=b.dataset.leaf!==undefined;
+    const picked=only?[points[Number(b.dataset.leaf)]]:points;
+    panel.querySelector("strong").textContent="第 "+idx+" 章 · "+(only?picked[0][1]:title);
+    const body=panel.querySelector(".mm-body");body.replaceChildren();
+    const refs=new Set(),seen=new Set();
+    for(const [id,name,keys=[]] of picked){
+      keys.forEach(k=>refs.add(k));
+      if(seen.has(id))continue;
+      seen.add(id);
+      const el=document.querySelector('#course2 .focus-item[data-focus="'+id+'"]');
+      const item=document.createElement("div");
+      if(!only){const t=document.createElement("b");t.textContent=name;item.append(t)}
+      const p=document.createElement("p");
+      p.textContent=el?.querySelector("p")?.textContent?.trim()||"双边谱把噪声功率分给正负频率，单边谱把它们合在正半轴。算出的总功率相同。";
+      item.append(p);body.append(item);
+    }
+    for(const k of refs){
+      const f=formulas[k-1],block=document.createElement("div");
+      block.className="mm-formula";block.innerHTML="<b>"+f[2]+"</b><div class='cc-eq'>"+StudyMath.formula(k-1)+"</div><p>"+f[4]+"</p>";
+      body.append(block);
+    }
+    body.scrollTop=0;panel.hidden=false;
+  }
+  root.addEventListener("click",e=>{
+    const b=e.target.closest("button");
+    if(!b)return;
+    if(b.dataset.mmChapter){detail(b);return}
+    switch(b.dataset.tool){
+      case "close":hide();break;
+      case "fit":zoom=1;break;
+      case "in":zoom=Math.min(4,zoom*1.3);break;
+      case "out":zoom=Math.max(1,zoom/1.3);break;
+      case "full":{
+        const on=root.classList.toggle("mm-full");
+        b.innerHTML=icons[on?"minimize-2":"maximize-2"];
+        b.title=on?"退出全屏":"全屏查看";b.setAttribute("aria-label",b.title);
+        break;
+      }
+    }
+    size();
   });
-  const colors=["#096658","#23568b","#8e491b","#795299","#9c452c","#136675","#534289","#225d7e","#27633d"];
-  root.innerHTML='<div class="st-root">'+studyIcons.network+' 通信原理</div><div class="st-tree"></div>';
-  const tree=root.lastElementChild;
-  names.forEach((name,i)=>{
-    const chapter=i+1;
-    const branch=document.createElement("details");
-    branch.className="st-branch";branch.style.setProperty("--ink",colors[i]);
-    const points=nodes.filter(p=>p.ch===chapter);
-    const connected=formulas.map((f,index)=>({f,index})).filter(({f})=>f[1]===chapter || (chapter===2&&f[2]==="白噪声与分贝"));
-    branch.innerHTML='<summary><strong>'+chapter+'　'+name+'</strong><small>'+points.length+' 个知识点 · '+connected.length+' 组关联公式</small>'+studyIcons["chevron-down"]+'</summary>'+
-      '<div class="st-leaves"><div class="st-points"></div>'+connected.map(({f,index})=>'<div class="st-leaf"><strong>'+f[2]+'</strong> <small>'+"★".repeat(f[0])+'</small><div class="cc-eq">'+StudyMath.formula(index)+'</div><p>'+f[4]+'</p>'+
-        f[5].split(" ").map(k=>'<button type="button" data-to="'+k+'">练习 '+String(CommPractice.items.findIndex(q=>q.id===k)+1).padStart(2,"0")+studyIcons["arrow-right"]+'</button>').join("")+'</div>').join("")+'</div>';
-    points.forEach(point=>{
-      const b=document.createElement("button");b.type="button";b.dataset.focusJump=point.id;
-      b.innerHTML=studyIcons["book-open"];b.append(point.title);branch.querySelector(".st-points").append(b);
-    });
-    tree.append(branch);
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape"||root.hidden)return;
+    if(!panel.hidden)hide();else if(root.classList.contains("mm-full"))root.querySelector('[data-tool="full"]').click();
   });
 };

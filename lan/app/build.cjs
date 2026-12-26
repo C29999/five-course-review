@@ -13,7 +13,7 @@ const init='<style>#lan-block{position:fixed;inset:0;background:#f5f9f8;color:#1
 let html=get("index.html").replace(/<head>/i,m=>m+init).replace(/<title>[^<]+<\/title>/,"<title>五科期末复习 · 局域网版</title>")
 .replace(/<link rel="stylesheet" href="([a-z-]+\.css)[^"]*">/g,(_,name)=>'<style>'+get(name)+'</style>')
 .replace(/<script src="([a-z0-9.-]+\.js)[^"]*"><\/script>/g,(_,name)=>{
- if(name==="sync-seed.js")return "";
+ if(["sync-seed.js","tutor-data.js","tutor-access.js"].includes(name))return "";
  if(name==="comm-calc-data.js"){
    const folder=path.resolve(root,"..","calc-img");
    const images=Object.fromEntries(fs.readdirSync(folder).filter(n=>/^\d+-\d+\.webp$/.test(n))

@@ -35,6 +35,7 @@
       <div class="cc-ref">${q.review?"总复习 PPT 第 "+q.review+" 页":""}${/^\d+$/.test(q.id)?"　原讲义 "+q.id:""}</div>
       ${choice}
       <details><summary>解题过程与答案</summary>
+        ${["18","Xh7b-01"].includes(q.id)?'<div class="wd-lesson" data-demo="'+q.id+'"></div>':""}
         ${window.studyGraph(q)}
         ${q.formula?'<div class="cc-eq">'+StudyMath.forQuestion(q)+'</div>':""}
         <div class="st-steps">${StudyMath.steps(q)}</div>

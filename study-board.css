@@ -1,0 +1,58 @@
+#st-map{position:relative;padding:0;margin:16px 0;background:#f5fbe7;overflow:hidden;border:1px solid #d0ddce;border-radius:8px}
+#st-map.mm-full{position:fixed;inset:0;z-index:2147483300;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
+.mm-bar,.mm-title,.wd-head,.wd-controls,.wd-chapters{display:flex;align-items:center;gap:7px}
+.mm-bar,.mm-title{padding:7px 12px;color:#14404a;background:#fff;border-bottom:1px solid #d7e3e0}
+.mm-bar span{font-size:13px;color:#4d6960}
+.mm-bar strong,.mm-title strong{margin-right:auto}
+#comm-calc .mm-bar button,#comm-calc .mm-title button{width:36px;height:36px;min-height:36px;padding:0}
+.mm-board{overflow:auto;max-height:84vh;min-height:120px;position:relative;overscroll-behavior:contain}
+.mm-full .mm-board{flex:1;max-height:none}
+.mm-board:before{content:"";display:block;width:var(--map-w);height:var(--map-h)}
+.mm-paper{position:absolute;left:max(0px,calc((100% - var(--map-w))/2));top:0;width:1180px;height:834px;transform-origin:0 0}
+#comm-calc .mm-paper>svg{position:absolute;left:0;top:0;width:1180px;height:834px}
+#comm-calc .mm-paper button,#comm-calc .mm-center{position:absolute;box-sizing:border-box;min-height:0;margin:0;line-height:1.15;padding:2px 3px;color:#204255;background:transparent;justify-content:center;letter-spacing:0}
+#comm-calc button.mm-leaf{font-size:16px;border-radius:0;border-bottom:1.5px solid var(--branch);font-weight:500}
+#comm-calc .mm-center,#comm-calc button.mm-chapter{display:flex;align-items:center;font-size:19px;font-weight:650;background:white;border:1.6px solid var(--branch);border-radius:6px;color:var(--branch)}
+#comm-calc .mm-center{font-size:25px;color:#144776;background:#fff;border:2px solid #306b92}
+#comm-calc .mm-paper button:hover,#comm-calc .mm-paper button[aria-pressed=true]{color:#fff;background:var(--branch)}
+.mm-detail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(465px,94%);max-height:90%;box-shadow:0 8px 40px #203c4344;border:1px solid #c8d7d0;background:white;border-radius:8px;overflow:auto}
+.mm-title{position:sticky;top:0;z-index:2}
+.mm-body{padding:14px 18px;line-height:1.7}
+.mm-body>div+div{margin-top:12px}
+#comm-calc .mm-body p{font-size:15px;margin:5px 0}
+.wd-lesson{border:1px solid #c8dcd8;border-radius:8px;padding:14px 16px;scroll-margin-top:100px;margin:12px 0;background:#fff}
+.wd-head{justify-content:space-between}
+.wd-head strong{font-size:18px}
+.wd-head span{font-size:14px;color:#516869;font-variant-numeric:tabular-nums}
+.wd-chapters{gap:3px;background:#edf3f2;margin:10px 0;padding:3px;border-radius:6px}
+#comm-calc .wd-chapters button{flex:1;min-width:0;padding:6px 2px;color:#496469;min-height:36px}
+#comm-calc .wd-chapters button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #29433d20;color:#06594b}
+.wd-caption{padding:8px 0;min-height:98px}
+#comm-calc .wd-caption p{font-size:15px;color:#325659;line-height:1.65}
+.wd-example{display:flex;justify-content:center;gap:18px;text-align:center;font-size:14px}
+.wd-example>div{width:min(46%,235px)}
+.wd-example svg{display:block;width:100%;height:auto}
+.wd-sample{stroke-dasharray:1;animation:wd-pen 3.3s linear both}
+@keyframes wd-pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.wd-board{overflow-x:auto;background:#fff;scrollbar-width:thin;max-height:55vh}
+.wd-board svg{width:100%;height:auto;max-height:54vh;display:block}
+.wd-lesson input[type=range]{display:block;width:100%;height:26px;accent-color:#146c58;cursor:pointer;margin:6px 0}
+.wd-controls{justify-content:center;flex-wrap:wrap}
+#comm-calc .wd-controls button{height:42px;border:1px solid #c6dcd4;padding:7px 12px}
+#comm-calc .wd-controls [data-step=play]{background:#0b6a59;color:#fff;min-width:110px}
+.wd-controls select{border:1px solid #c6dcd4;border-radius:6px;height:42px;background:white;color:#1e514b;padding:5px;font-size:14px}
+.wd-lesson+.st-graph{display:none}
+@media(max-width:700px){
+ .mm-bar{gap:3px;padding-inline:6px}.mm-bar span{display:none}
+ .mm-board{max-height:65dvh}
+ .wd-lesson{padding:9px 7px;margin-inline:-6px}
+ .wd-board svg{width:575px;max-width:none;max-height:none}
+ .wd-overview .wd-board svg{width:100%}
+ #comm-calc .wd-chapters button{font-size:12px}
+ .wd-controls{gap:4px}
+ #comm-calc .wd-controls button{padding:5px 8px}
+ .wd-caption{min-height:126px}
+ #comm-calc .wd-controls [data-step=end]{height:35px;min-height:35px}
+}
+@media print{.wd-lesson,.mm-bar,.mm-detail{display:none}.wd-lesson+.st-graph{display:block}}
+@media(prefers-reduced-motion:reduce){.wd-sample{animation:none}}
