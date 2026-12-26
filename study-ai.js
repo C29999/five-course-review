@@ -53,6 +53,33 @@
   }
   launcher.onclick=()=>open(true);
   $("#ai-close").onclick=()=>open(false);
+  if(!local){
+    const go=document.createElement("a");
+    go.style.cssText="color:#146652;font-size:14px;text-decoration:underline";
+    go.textContent="在电脑本机打开 AI 问答";
+    go.href="http://127.0.0.1:18736/?tutor=1";
+    go.target="_blank";go.rel="noreferrer noopener";
+    go.onclick=()=>{
+      const dest=new URL("http://127.0.0.1:18736/?tutor=1");
+      const q=document.querySelector('#comm-calc:not([hidden]) article:not([hidden])');
+      if(q&&q.getClientRects().length&&q.querySelector("details")&&
+         document.querySelector('#comm-calc [data-kind="long"][aria-pressed="true"]')){
+        dest.searchParams.set("calc","long");dest.searchParams.set("question",q.dataset.qid);
+        dest.hash="comm-calc";
+      }
+      go.href=dest.href;
+    };
+    hint.after(go);
+  }else if(new URLSearchParams(location.search).get("tutor")==="1"){
+    window.addEventListener("load",async()=>{
+      await window.ReviewCloudSync.ready;
+      setTimeout(()=>{
+        const q=document.querySelector('#comm-calc:not([hidden]) article:not([hidden])');
+        if(q)q.scrollIntoView({block:"center"});
+        open(true);
+      },180);
+    });
+  }
   $("#ai-drop").onclick=()=>attach("");
   $("#ai-clear").onclick=()=>{pending?.abort();history=[];log.replaceChildren();hint.textContent="";attach("")};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!side.hidden)open(false)});
