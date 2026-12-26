@@ -85,7 +85,7 @@
       subnav.innerHTML = '<button class="part" data-part="focus" aria-pressed="true" type="button">考点<span> / 知识点</span></button><button class="part" data-part="bank" aria-pressed="false" type="button">刷题</button><button class="part" data-part="calc" aria-pressed="false" type="button">计算与画图</button><button class="part" data-part="analytics" aria-pressed="false" type="button"><span>题目</span>曲线分析</button>';
     }
     const counts = root.querySelector(".hero .counts");
-    if (counts) counts.innerHTML = `39 个考点 <i></i> ${learningCount} 道选择题 <i></i> 48 道计算与画图题`;
+    if (counts) counts.innerHTML = `39 个考点 <i></i> ${learningCount} 道选择题 <i></i> ${window.CommPractice?.items.length || 48} 道专项练习`;
 
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";
