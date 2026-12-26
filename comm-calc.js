@@ -14,41 +14,13 @@
   const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[\s_]/g,"");
   const chapters=["通信基础","信号分析","信道与噪声","模拟调制","模拟信号数字化","数字基带传输","数字频带传输","现代数字调制","差错控制编码"];
   const opts=list=>list.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
-  const labels={all:"全部",choice:"选择与判断",long:"大题与画图",fill:"填空",formula:"核心公式"};
+  const labels={all:"全部",choice:"选择与判断",long:"大题与画图",fill:"填空",formula:"核心公式",map:"思维导图"};
   const stars=n=>n?"★".repeat(n):"补充";
   const tier=n=>({5:"优先掌握",4:"重点练习",3:"巩固提高",2:"拓展练习",0:"基础补充"})[n];
   const pic=(file,label)=>file?`<button type="button" class="cc-original" data-pic="${file}">${icon.image||""}${label}</button>`:"";
-  const modes=Object.entries(labels).map(([k,v])=>`<button type="button" data-kind="${k}" aria-pressed="false">${v}<small>${k==="formula"?formulas.length:k==="all"?items.length:items.filter(q=>q.kind===k).length}</small></button>`).join("");
+  const modes=Object.entries(labels).map(([k,v])=>`<button type="button" data-kind="${k}" aria-pressed="false">${v}<small>${k==="map"?"9 章":k==="formula"?formulas.length:k==="all"?items.length:items.filter(q=>q.kind===k).length}</small></button>`).join("");
   const types={choice:"选择",long:"大题",fill:"填空"};
   const byId=new Map(items.map(q=>[q.id,q]));
-  function wave(type){
-    const nrz=type==="nrz";
-    const bits=nrz?[1,0,1,1,0]:[1,0,1,1,0,1];
-    const names=nrz?["NRZ"]:["2ASK","2FSK","2PSK","2DPSK"];
-    const x=i=>76+80*i, height=38+names.length*74;
-    let s=`<svg class="cc-wave" role="img" aria-label="${bits.join("")} 的${names.join("、")}波形" viewBox="0 0 ${x(bits.length)+15} ${height}">`;
-    for(let i=0;i<=bits.length;i++){
-      s+=`<path d="M${x(i)},26 V${height-6}" stroke="#99b3ae" stroke-dasharray="4 4"/>`;
-      if(i<bits.length)s+=`<text x="${x(i)+40}" y="21" text-anchor="middle">${bits[i]}</text>`;
-    }
-    names.forEach((name,row)=>{
-      const y=67+74*row;
-      s+=`<text x="4" y="${y+5}">${name}</text><path d="M76 ${nrz?y+20:y} H${x(bits.length)}" stroke="#b5c7cc"/>`;
-      let phase=0;
-      const points=[];
-      bits.forEach((bit,i)=>{
-        phase^=bit;
-        const sign=[bit,1,bit?1:-1,phase?-1:1][row];
-        const periods=row===1&&!bit?2:1;
-        for(let j=0;j<=80;j++){
-          const value=nrz?y+20-bit*44:y-25*sign*Math.sin(2*Math.PI*periods*j/80);
-          points.push((x(i)+j)+","+value.toFixed(1));
-        }
-      });
-      s+=`<polyline points="${points.join(" ")}" stroke="#0a6956" stroke-width="2.3" fill="none"/>`;
-    });
-    return s+"</svg>";
-  }
   function question(q,i){
     const multi=q.key?.length>1;
     const choice=q.options?`<fieldset><legend>${q.name}</legend>
@@ -63,8 +35,9 @@
       <div class="cc-ref">${q.review?"总复习 PPT 第 "+q.review+" 页":""}${/^\d+$/.test(q.id)?"　原讲义 "+q.id:""}</div>
       ${choice}
       <details><summary>解题过程与答案</summary>
-        ${q.formula?'<div class="cc-eq">'+q.formula+'</div>':""}
-        <p>${q.steps}</p>${q.plot?wave(q.plot):""}
+        ${window.studyGraph(q)}
+        ${q.formula?'<div class="cc-eq">'+StudyMath.forQuestion(q)+'</div>':""}
+        <div class="st-steps">${StudyMath.steps(q)}</div>
         ${q.answer?'<p class="cc-answer">'+q.answer+'</p>':""}
         ${q.tip?'<p class="cc-tip"><b>易错点</b>'+q.tip+'</p>':""}
         ${q.diagram && q.diagram!==q.image?'<aside>'+pic(q.diagram,"题组图解")+'<span>'+q.caption+'</span></aside>':""}
@@ -73,9 +46,9 @@
   const units=[5,4,3,2,0].map(rank=>`<section class="cc-unit">
     <h3>${tier(rank)}<small>${stars(rank)}</small></h3>
     ${items.map((q,i)=>q.stars===rank?question(q,i):"").join("")}</section>`).join("");
-  const table=formulas.map(([rank,ch,name,expr,condition,links])=>`
+  const table=formulas.map(([rank,ch,name,expr,condition,links],index)=>`
     <tr><td><b>${stars(rank)}</b><small>第 ${ch} 章</small></td>
-    <th scope="row">${name}</th><td class="cc-expression">${expr}</td><td>${condition}</td>
+    <th scope="row">${name}</th><td class="cc-expression">${StudyMath.formula(index)}</td><td>${condition}</td>
     <td>${links.split(" ").map(key=>`<button type="button" data-to="${key}" title="${byId.get(key).name}">${types[byId.get(key).kind]} ${String(items.indexOf(byId.get(key))+1).padStart(2,"0")}</button>`).join("")}</td></tr>`).join("");
   pane.innerHTML=`
     <div class="cc-heading"><h3>计算与画图</h3><p>复习优先级综合课程重难点、总复习 PPT 与往年卷分值。专项练习单独核对，不计入刷题统计。</p></div>
@@ -88,6 +61,8 @@
       <button type="button" id="cc-reset" title="重置筛选" aria-label="重置筛选">${icon["rotate-ccw"]||"重置"}</button>
     </div>
     <div class="cc-line"><output aria-live="polite"></output><button type="button" id="cc-reveal">展开全部解析</button></div>
+    <div id="st-pager" hidden><button type="button" id="st-prev" title="上一题">${icon["chevron-left"]}上一题</button><select id="st-pick" aria-label="跳至大题"></select><button type="button" id="st-next" title="下一题">下一题${icon["chevron-right"]}</button></div>
+    <div id="st-map" hidden></div>
     <p class="cc-empty" hidden>没有符合条件的内容</p>
     <div id="cc-sheet" hidden><table aria-label="核心公式重要程度表"><thead><tr>
       <th>重要程度</th><th>考点</th><th>核心公式</th><th>适用条件与易错点</th><th>对应题目</th></tr></thead>
@@ -107,30 +82,80 @@
   const modeParam=new URLSearchParams(location.search).get("calc");
   let mode=Object.hasOwn(labels,modeParam)?modeParam:"all";
   let visible=[],globalQuery="",lastFormula=null;
+  const pager=$("#st-pager"),pick=$("#st-pick");
+  let currentId="";
+  const initialId=new URLSearchParams(location.search).get('question');
+  try{currentId=localStorage.getItem("comm-current-long")||""}catch{}
+  if(initialId && items.some(q=>q.id===initialId&&q.kind==="long"))currentId=initialId;
+  const isSingle=()=>mode==="long"&&!globalQuery;
+  function selectOne(id,move){
+    const row=matching.find(r=>r.q.id===id)||matching[0];
+    if(!row)return;
+    const i=matching.indexOf(row);
+    currentId=row.q.id;
+    for(const unit of list){
+      let contains=false;
+      for(const r of unit.rows){r.el.hidden=r.q.id!==row.q.id;if(!r.el.hidden)contains=true}
+      unit.node.hidden=!contains;
+    }
+    visible=[row.detail];
+    pick.value=currentId;
+    $("#st-prev").disabled=i===0;
+    $("#st-next").disabled=i===matching.length-1;
+    $("output").textContent="第 "+(i+1)+" / "+matching.length+" 题";
+    if(move){
+      try{localStorage.setItem("comm-current-long",currentId)}catch{}
+      row.detail.open=false;
+      const u=new URL(location.href);u.searchParams.set("question",currentId);
+      try{history.replaceState(history.state,"",u)}catch{}
+      $(".cc-line").scrollIntoView({block:"start"});
+    }
+    refreshLabel();
+  }
+  let matching=[];
+  pick.onchange=()=>selectOne(pick.value,true);
+  const advance=delta=>{
+    const next=matching[matching.findIndex(r=>r.q.id===currentId)+delta];
+    if(next)selectOne(next.q.id,true);
+  };
+  $("#st-prev").onclick=()=>advance(-1);
+  $("#st-next").onclick=()=>advance(1);
+  window.studyMindMap?.($("#st-map"),formulas);
+  function supplyImages(node){
+    for(const el of node.querySelectorAll("img[data-asset]:not([src])")){
+      el.src=window.COMM_CALC_IMAGES?.[el.dataset.asset]||"calc-img/"+el.dataset.asset;
+    }
+  }
+  pane.addEventListener("toggle",e=>{if(e.target.open)supplyImages(e.target)},true);
   function refreshLabel(){
     reveal.textContent=visible.length && visible.every(d=>d.open)?"收起全部解析":"展开全部解析";
+    if(isSingle())reveal.textContent=visible[0]?.open?"收起解析":"展开解析";
     reveal.disabled=!visible.length;
   }
   function apply(){
     const [chapter,rank,group,word]=filterFields.map(f=>f.value);
     const query=normalize(globalQuery||word);
+    matching=[];
+    const map=mode==="map"&&!globalQuery;
+    $("#st-map").hidden=!map;
+    $(".cc-line").hidden=map;
     const sheet=mode==="formula"&&!globalQuery;
     const matches=(c,r)=>!!globalQuery||((!chapter||+chapter===c)&&(!rank||+rank===r));
     for(const b of pane.querySelectorAll("[data-kind]"))b.setAttribute("aria-pressed",String(b.dataset.kind===mode));
-    $(".cc-tools").hidden=$(".cc-modes").hidden=!!globalQuery;
+    $(".cc-tools").hidden=map||!!globalQuery;$(".cc-modes").hidden=!!globalQuery;
     $("#cc-group").hidden=sheet;
     $("#cc-rank").querySelector('option[value="0"]').disabled=sheet;
     $(".cc-tools").classList.toggle("cc-formula-filter",sheet);
     $("#cc-sheet").hidden=!sheet;
-    $("#cc-questions").hidden=reveal.hidden=sheet;
+    $("#cc-questions").hidden=reveal.hidden=sheet||map;
     visible=[];
     let count=0;
     for(const {node,rows} of list){
       const prior=visible.length;
       for(const {el,q,detail,index} of rows){
-        el.hidden=sheet||!matches(q.chapter,q.stars)||!index.includes(query)||
+        el.hidden=map||sheet||!matches(q.chapter,q.stars)||!index.includes(query)||
           (!globalQuery && ((mode!=="all"&&mode!==q.kind)||!!group&&+group!==q.group));
-        if(!el.hidden)visible.push(detail);
+        if(!el.hidden){visible.push(detail);matching.push({el,q,detail})}
       }
       node.hidden=visible.length===prior;
     }
@@ -140,16 +165,23 @@
         if(!row.el.hidden)count++;
       }
     }else count=visible.length;
-    $(".cc-empty").hidden=!!count;
+    $(".cc-empty").hidden=map||!!count;
     $("output").textContent=sheet?"共 "+count+" 组公式":"共 "+count+" 道题";
+    pager.hidden=!isSingle()||!count;
+    if(!pager.hidden){
+      pick.replaceChildren(...matching.map((r,i)=>new Option((i+1)+" · "+r.q.name,r.q.id)));
+      selectOne(currentId,false);
+    }
     refreshLabel();
     return count;
   }
   function switchMode(next){
+    if(next==="long"&&mode!=="long")for(const d of pane.querySelectorAll("article details"))d.open=false;
     mode=next;
     filterFields.forEach(f=>f.value="");
     apply();
     const url=new URL(location.href);
+    url.searchParams.delete("question");
     if(mode==="all")url.searchParams.delete("calc");else url.searchParams.set("calc",mode);
     try{history.replaceState(history.state,"",url)}catch{}
   }
@@ -167,9 +199,9 @@
   back.innerHTML=(icon["chevron-left"]||"")+"返回公式表";
   back.onclick=()=>{
     if(!lastFormula)return;
-    const {button,filters}=lastFormula;
+    const {button,filters,returnMode}=lastFormula;
     back.remove();
-    switchMode("formula");
+    switchMode(returnMode);
     filterFields.forEach((f,i)=>f.value=filters[i]);
     apply();
     button.focus({preventScroll:true});
@@ -199,13 +231,26 @@
       back.remove();
       switchMode(b.dataset.kind);
     }else if(b.dataset.to){
-      lastFormula={button:b,filters:filterFields.map(f=>f.value)};
-      switchMode("all");
+      lastFormula={button:b,returnMode:mode,filters:filterFields.map(f=>f.value)};
+      back.innerHTML=(icon["chevron-left"]||"")+(mode==="map"?"返回思维导图":"返回公式表");
+      const kind=byId.get(b.dataset.to).kind;
+      currentId=b.dataset.to;
+      switchMode(kind);
       const target=$('[data-qid="'+b.dataset.to+'"]');
       target.prepend(back);
       target.scrollIntoView({block:"start"});
       back.focus({preventScroll:true});
     }else if(b.hasAttribute("data-cc-grade"))assess(b.closest("article"),true);
+  });
+  pane.addEventListener("click",e=>{
+    const graph=e.target.closest(".st-graph svg");
+    if(!graph)return;
+    const popup=document.createElement("dialog");
+    popup.className="st-zoom";
+    popup.innerHTML='<button title="关闭" aria-label="关闭">'+icon.x+'</button>';
+    popup.append(graph.cloneNode(true));
+    popup.querySelector("button").onclick=()=>popup.close();
+    popup.onclose=()=>popup.remove();document.body.append(popup);popup.showModal();
   });
   const dialog=document.createElement("dialog");
   dialog.id="cc-photo";
@@ -218,7 +263,7 @@
   dialog.querySelector("button").onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   pane.addEventListener("click",e=>{
-    const pic=e.target.closest("[data-pic]")?.dataset.pic;
+    const pic=e.target.closest("[data-pic]")?.dataset.pic||e.target.dataset.asset;
     if(!pic)return;
     const [ch,p]=pic.split(".")[0].split("-");
     dialog.querySelector("strong").textContent=(ch==="0"?"总复习 PPT · 第 "+p+" 页":"课件第 "+ch+" 章 · 第 "+p+" 页");

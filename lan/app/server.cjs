@@ -36,7 +36,7 @@ const template=fs.readFileSync(path.join(__dirname,"review.html"),"utf8");
 const desktop=template.replace("/*LOCAL_AUTH*/","window.lanLocal="+JSON.stringify(token)+";");
 const pages=[template,desktop].map(t=>z.gzipSync(t,{level:6}));
 const headers={"Cache-Control":"no-store","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer",
-  "X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src blob: data: 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
+  "X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src data:; img-src blob: data: 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 function send(res,code,data,type="application/json; charset=utf-8",more={}){
   res.writeHead(code,{...headers,"Content-Type":type,...more});res.end(data);
 }
@@ -57,14 +57,30 @@ async function handle(req,res) {
   const pc=req.socket.localAddress===host;
   const expected=pc?local:baseUrl;
   const ip=req.socket.remoteAddress;
+  const tutorPath=req.url.split("?")[0];
+  // Only this device's loopback bridge accepts the site origin. Never expose config or records cross-origin.
+  if(pc&&ip===host&&"http://"+req.headers.host===local&&tutorPath==="/tutor"&&
+     req.headers.origin==="https://c29999.github.io"){
+    res.setHeader("Access-Control-Allow-Origin",req.headers.origin);
+    res.setHeader("Vary","Origin");
+    if(req.method==="OPTIONS"){
+      res.setHeader("Access-Control-Allow-Methods","POST");
+      res.setHeader("Access-Control-Allow-Headers","Content-Type,X-Review-Client");
+      res.setHeader("Access-Control-Allow-Private-Network","true");
+      return send(res,204);
+    }
+    if(req.headers["x-review-client"]!=="five-course")return send(res,403);
+    return require("./tutor.cjs").handle(req,res,send,false,tutorPath);
+  }
   if((pc?ip!==host:!sameLAN(ip))||"http://"+req.headers.host!==expected ||
      (req.headers.origin&&req.headers.origin!==expected))return send(res,403);
   const route=req.url.split("?")[0];
   if(req.method==="GET"&&route==="/")return send(res,200,pages[pc?1:0],"text/html; charset=utf-8",{"Content-Encoding":"gzip"});
   if(req.method==="GET"&&pc&&route==="/pair.png")return send(res,200,fs.readFileSync(path.join(root,"pair.png")),"image/png");
   if(req.method==="GET"&&pc&&route==="/health")return send(res,200,JSON.stringify({service:"review-lan",address:addr}));
-  if(!["/progress","/stop"].includes(route))return send(res,404);
+  if(!["/progress","/stop","/tutor","/tutor/config"].includes(route))return send(res,404);
   if(req.headers.authorization!=="Bearer "+token)return send(res,401);
+  if(route.startsWith("/tutor"))return require("./tutor.cjs").handle(req,res,send,pc,route);
   if(pc&&route==="/stop"&&req.method==="POST"){
     send(res,200,"{}");setTimeout(()=>process.exit(0),150);return;
   }

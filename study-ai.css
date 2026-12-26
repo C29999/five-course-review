@@ -1,0 +1,28 @@
+#st-ask,#st-ai{position:fixed;z-index:2147483000;bottom:20px;right:18px;letter-spacing:0}
+#st-ask,#st-ai button{display:flex;align-items:center;justify-content:center;gap:7px;background:#125d55;color:#fff;min-height:42px;padding:8px 13px;border:0;border-radius:7px;font-weight:600;cursor:pointer}
+#st-ask{box-shadow:0 3px 14px #1b434824}
+#st-ai svg,#st-ask svg{height:20px;width:20px;flex:none}
+#st-ai{display:flex;flex-direction:column;width:min(405px,95vw);height:min(670px,90dvh);max-height:90vh;color:#203b40;background:white;border:1px solid #b3cdc6;box-shadow:0 6px 26px #17302728;border-radius:8px;padding:12px;gap:8px;font-size:15px;line-height:1.6}
+.ai-top,#ai-form>div,#ai-quote,#ai-config{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ai-top{border-bottom:1px solid #d0e3de}
+.ai-top strong{margin-right:auto}
+#st-ai .ai-top button,#st-ai #ai-drop{padding:8px;background:transparent;color:#325950}
+#st-ai #ai-hint{color:#934321;font-size:14px}
+#ai-chat{flex:auto;overflow:auto;overscroll-behavior:contain;min-height:55px}
+#ai-chat:empty:before{content:"今天想弄懂哪一步？";color:#45655e;display:block;margin-top:24px;text-align:center}
+#ai-quote{background:#eef4f2;padding:6px 9px;font-size:13px}
+#ai-quote span{max-height:90px;overflow:auto;overflow-wrap:anywhere}
+#ai-form textarea,#ai-config input{font:inherit;font-size:16px;width:100%;border:1px solid #accac0;color:#173a38;background:white;border-radius:6px;padding:9px;resize:vertical;min-width:0;max-height:18vh}
+#ai-form small{color:#546567}
+#st-ai form{margin:0}
+#st-ai .ai-item{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:9px;overflow:auto}
+#st-ai .ai-me{background:#eff5f3;color:#1a4c42;border-radius:7px}
+#st-ai .katex-display{overflow:auto;padding-block:4px}
+#st-ai #ai-config button{white-space:nowrap}
+@media(max-width:700px){
+ #st-ask{position:static;padding:6px;border-radius:7px;height:34px;min-height:34px;width:34px;flex:none}
+ .bar .lookup{min-width:0}
+ #st-ask span{display:none}
+ #st-ai{width:100%;bottom:0;right:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media print{#st-ask,#st-ai{display:none!important}}
