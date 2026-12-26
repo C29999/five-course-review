@@ -31,12 +31,12 @@
         const key=await crypto.subtle.importKey("raw",bytes(fromLink.replace(/_/g,"/").replace(/-/g,"+")+"="),"AES-GCM",false,["decrypt"]);
         await open(key);
         access=key;
-        try{await store("put",key)}catch{notice="浏览器未保留配对，仅本次可用"}
+        try{await store("put",key)}catch{notice="浏览器仅在本次保留授权"}
       }else{
         const saved=await store("get");
         if(saved){await open(saved);access=saved}
       }
-    }catch{if(fromLink)notice="问答配对失败，请重新打开专用入口"}
+    }catch{if(fromLink)notice="无法启用问答，请重新打开个人链接"}
   })();
   async function ask(input,signal){
     const token=new TextDecoder().decode(await open(access));
