@@ -20,7 +20,7 @@
       ${button("wide","maximize-2","展开阅读")}${button("close","x","关闭问答")}
     </div>
     <div id="ai-settings-panel" hidden>
-      <p>服务提供方　wetoken.shop</p><p>模型　deepseek-v4.1-flash</p>
+      <small id="ai-offline-info" hidden>题库讲解 · 五科资料</small><p>服务提供方　wetoken.shop</p><p>模型　deepseek-v4.1-flash</p>
       ${pc?'<form id="ai-config"><input aria-label="新密钥" type="password" autocomplete="off" placeholder="更新本机密钥"><button>保存</button></form>':""}
       <button type="button" id="ai-disconnect" hidden>退出本机问答授权</button>
       <a id="ai-local" href="http://127.0.0.1:18736/?tutor=1" target="_blank" rel="noopener noreferrer" hidden>在电脑本机打开 AI 问答</a>
@@ -53,11 +53,17 @@
   const toggleScope=on=>{$(".ai-scopes").hidden=!on;$("#ai-scope").setAttribute("aria-expanded",String(on))};
   $("#ai-scope").onclick=()=>toggleScope($(".ai-scopes").hidden);
   document.addEventListener("pointerdown",e=>{if(!e.target.closest(".ai-scopes,#ai-scope"))toggleScope(false)});
+  const handheld=()=>mobile.matches||navigator.maxTouchPoints>1||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  let unavailable=false;
+  const useBank=()=>!access?.paired()&&!local&&(handheld()||unavailable);
   function status(){
     const paired=access?.paired();
-    $("#ai-state").textContent=paired?"在线 · 个人问答":local?"在线 · 局域网":"本机问答";
+    $("#ai-state").textContent=paired?"在线 · 个人问答":local?"在线 · 局域网":useBank()?"题库讲解":"电脑问答";
+    $(".ai-bottom small").textContent=useBank()?"本机题库":"wetoken.shop";
     $("#ai-disconnect").hidden=!paired;
-    $("#ai-local").hidden=local||paired;
+    $("#ai-local").hidden=local||paired||handheld();
+    $("#ai-settings-panel").querySelectorAll("p").forEach(n=>n.hidden=useBank());
+    $("#ai-offline-info").hidden=!useBank();
   }
   function welcome(){
     log.innerHTML='<div class="ai-intro">'+I["sparkles"]+'<strong>想弄懂哪一步？</strong></div>';
@@ -145,14 +151,14 @@
       hint.textContent=r.ok?"已更新本机密钥":"保存失败，请检查密钥";
     }catch{hint.textContent="本机服务暂不可用"}
   };
-  function message(role,text,sources=[],question="",qid=""){
+  function message(role,text,sources=[],question="",qid="",guide=null){
     log.querySelector(".ai-intro")?.remove();
     const row=document.createElement("div");row.className="ai-item ai-"+role;
     if(role==="me")row.textContent=text;
     else{
       const body=document.createElement("div");body.className="ai-body";
-      const mark=document.createElement("div");mark.className="ai-author";mark.innerHTML=I.sparkles+"复习助教";row.append(mark);
-      V.format(body,text);row.append(body);V.graphic(row,qid,text,question);
+      const mark=document.createElement("div");mark.className="ai-author";mark.innerHTML=guide?I["book-open"]+"题库讲解":I.sparkles+"复习助教";row.append(mark);
+      V.format(body,text);row.append(body);V.graphic(row,guide?guide.qid:qid,text,question,guide?.seq);
       const foot=document.createElement("div");foot.className="ai-foot";
       const details=document.createElement("details");
       if(sources.length){
@@ -214,33 +220,65 @@
     const qid=scope!=="plain"?focus?.el?.dataset.qid:"";
     const pack=StudyContext.compose(question,scope,focus,history);
     if(pack.input.length>11000){hint.textContent="问题或引用过长，请缩短后再试";return}
+    const originalFocus=focus,originalScope=scope;
     const id=++cycle;
     const ctl=new AbortController();pending=ctl;
     let timeout=false;
     const stop=setTimeout(()=>{timeout=true;ctl.abort()},70000);
     message("me",question);input.value="";running(true);
     try{
-      await access?.ready;
-      let answer;
-      if(access?.paired())answer=await access.ask(pack.input,ctl.signal);
+      if(access)await Promise.race([access.ready,new Promise(resolve=>setTimeout(resolve,1800))]);
+      if(cycle!==id||ctl.signal.aborted)return;
+      let answer,guide=null;
+      const explain=()=>{
+        guide=StudyHelp.answer(question,originalFocus,originalScope,pack);
+        return guide.answer;
+      };
+      status();
+      try{
+      if(useBank())answer=explain();
+      else if(access?.paired())answer=await access.ask(pack.input,ctl.signal);
       else{
         const r=await fetch((local?"":"http://127.0.0.1:18736")+"/tutor",{method:"POST",headers:headers(),redirect:"error",referrerPolicy:"no-referrer",body:JSON.stringify({input:pack.input}),signal:ctl.signal});
         const data=await r.json().catch(()=>({}));
         if(!r.ok||!data.answer)throw Error(data.error||(r.status===429?"请求较多，请稍后再试":"请检查电脑端服务"));
         answer=data.answer;
       }
+      }catch(error){
+        if(ctl.signal.aborted||cycle!==id||guide)throw error;
+        if(!local&&!access?.paired())unavailable=true;
+        status();
+        answer=explain();
+      }
       if(cycle!==id)return;
-      log.querySelector(".ai-pending")?.remove();message("reply",answer,pack.sources,question,qid);hint.textContent="";
+      log.querySelector(".ai-pending")?.remove();
+      message("reply",answer,guide?guide.sources:pack.sources,question,qid,guide);
+      hint.textContent=guide&&!useBank()?"在线服务暂不可用，已显示题库讲解。":"";
       history.push("问 "+question,"答 "+answer);history=history.slice(-6);
     }catch(err){
       if(cycle!==id)return;
       hint.textContent=err.name==="AbortError"?(timeout?"等待超时，请重试":"已停止"):err instanceof TypeError?
-        (local?"连接失败，请检查电脑和 Wi-Fi":access?.paired()?"未连到问答接口，请检查网络":"请打开个人问答链接，或启动电脑本机服务。"):err.message;
-      if(!local&&!access?.paired())panel.hidden=false;
+        "暂时无法处理这次提问，请重试":err.message;
+
       if(!input.value)input.value=question;
     }finally{clearTimeout(stop);if(cycle===id){pending=null;running(false)}}
   };
+  mobile.addEventListener("change",status);
   welcome();status();
+  // A shared exercise link can show a local explanation. Never send a prompt on navigation.
+  if(new URLSearchParams(location.search).get("explain")==="1" && location.hash==="#comm-calc"){
+    window.addEventListener("load",()=>{
+      const current=StudyContext.capture();
+      const qid=current?.el?.dataset.qid;
+      if(!qid||qid!==new URLSearchParams(location.search).get("question")||log.querySelector(".ai-item"))return;
+      open(true);
+      const question="分步讲解";
+      const pack=StudyContext.compose(question,"page",current,[]);
+      const guide=StudyHelp.answer(question,current,"page",pack);
+      message("reply",guide.answer,guide.sources,question,qid,guide);
+      $("#ai-quick").hidden=true;
+    },{once:true});
+  }
   access?.ready.then(()=>{
     status();
     if(access.fromLink){

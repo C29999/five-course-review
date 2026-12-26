@@ -45,13 +45,14 @@
   const ask=(s,n)=>["2ASK","sine",bits(s).map(b=>b*n)];
   const four=(s,n,invert)=>wave(s,[ask(s,n),fsk(s),
     ["2PSK","sine",n,bits(s).map(b=>b^invert)],["2DPSK","sine",n,diff(s)]],1);
+  window.studyNrz=seq=>/^[01]{2,18}$/.test(seq)?wave(seq,[["NRZ","level"]],0):"";
   window.studyGraph=q=>{
     switch(q.id){
       case "18":return four("011001",2,0);
       case "Xh7b-01":return four("101101",1,1);
       case "16":return wave("011001",[ask("011001",2)],1)+wave("011010",[fsk("011010")],1);
       case "17":return wave("100110",[["2PSK","sine",2,[0,1,1,0,0,1]]],10)+wave("01101",[["2DPSK","sine",1,diff("01101")]],0);
-      case "W3":return wave("10110",[["NRZ","level"]],0);
+      case "W3":return window.studyNrz("10110");
       case "42":return wave("11011",[["差分码","level"]],0)+wave("0110100110",[["双相码","level"]],0).replace(/(\d+)T</g,(_,k)=>(Number(k)/2)+"T<");
     }
     const images={"W2":"0-98","06":"6-76","07":"6-64","08":"6-70","09":"6-77","13":"4-20","14":"4-22","19":"5-26","37":"8-6","41":"6-23","W6":"4-22"};

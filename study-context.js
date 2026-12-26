@@ -141,5 +141,5 @@
       当前网页:focus?.title||"未附带",依据:sourceList,前文:historyText,本次问题:question});
     return {input,sources:sourceList};
   }
-  window.StudyContext={capture,compose,stats:()=>{build();return records.reduce((a,r)=>{const k=r.title.split(" · ")[0];a[k]=(a[k]||0)+1;return a},{})}};
+  window.StudyContext={capture,compose,retrieve,stats:()=>{build();return records.reduce((a,r)=>{const k=r.title.split(" · ")[0];a[k]=(a[k]||0)+1;return a},{})}};
 })();

@@ -77,10 +77,10 @@
     const clone=art.cloneNode(true);
     dialog.append(close,clone);document.body.append(dialog);dialog.showModal();
   }
-  function graphic(container,id,answer,question){
+  function graphic(container,id,answer,question,seq){
     const item=window.CommPractice?.items.find(x=>x.id===id);
-    if(!item||!/(画|波形|相位|频谱|示意图|框图|星座图|码型|ASK|DPSK|NRZ)/i.test(question+" "+answer))return;
-    const content=window.studyGraph?.(item);
+    if(!seq&&(!item||!/(画|波形|相位|频谱|示意图|框图|星座图|码型|ASK|DPSK|NRZ)/i.test(question+" "+answer)))return;
+    const content=seq?window.studyNrz(seq):window.studyGraph?.(item);
     if(!content)return;
     const block=document.createElement("div");block.className="ai-figure";
     const title=document.createElement("div");title.className="ai-figure-bar";title.textContent="当前题图解";

@@ -149,6 +149,7 @@
     $(".cc-tools").classList.toggle("cc-formula-filter",sheet);
     $("#cc-sheet").hidden=!sheet;
     $("#cc-questions").hidden=reveal.hidden=sheet||map;
+    const finals=document.querySelector("#comm-finals");if(finals)finals.hidden=sheet||map||!!globalQuery;
     visible=[];
     let count=0;
     for(const {node,rows} of list){
