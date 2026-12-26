@@ -99,21 +99,31 @@
 
     const heroCounts = root.querySelector(".hero .counts");
     if (heroCounts) {
-      heroCounts.innerHTML = `26 个考点/知识点 <i></i> ${signalQuestions.length} 道学习通选择题`;
+      heroCounts.innerHTML = `26 个考点 <i></i> ${signalQuestions.length} 道学习通选择题 <i></i> ${window.signalLessons.length} 组专项练习`;
     }
 
     const hero = root.querySelector(".hero");
     const nav = document.createElement("div");
     nav.className = "sig-hub-nav";
     nav.innerHTML = `
-      <button type="button" data-sig-tab="knowledge" aria-pressed="true">考点 / 知识点</button>
+      <button type="button" data-sig-tab="knowledge" aria-pressed="true">考点<span> / 知识点</span></button>
       <button type="button" data-sig-tab="practice" aria-pressed="false">刷题</button>
-      <button type="button" data-sig-tab="analytics" aria-pressed="false">题目曲线分析</button>`;
+      <button type="button" data-sig-tab="calc" aria-pressed="false">计算与画图</button>
+      <button type="button" data-sig-tab="analytics" aria-pressed="false"><span>题目</span>曲线分析</button>`;
     hero.insertAdjacentElement("afterend", nav);
+    const calc = window.createSignalCalc(nav);
 
     function setTab(tab) {
       if (search && search.value) search.value = "";
       root.dataset.sigTab = tab;
+      calc.section.hidden = tab !== "calc";
+      if (tab !== "calc") calc.pause();
+      if (tab === "calc") {
+        reading.hidden = practice.hidden = true;
+        history.replaceState(history.state, "", "#signal-calc");
+      } else if (location.hash === "#signal-calc") {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
       for (const button of nav.querySelectorAll("[data-sig-tab]")) {
         button.setAttribute("aria-pressed", String(button.dataset.sigTab === tab));
       }
@@ -446,7 +456,7 @@
     const navSignal = document.querySelector('nav [data-n="1"]');
     navSignal?.addEventListener("click", () => setTimeout(() => setTab("knowledge"), 0));
     if (navSignal?.getAttribute("aria-pressed") === "true") setTimeout(() => {
-      if (navSignal.getAttribute("aria-pressed") === "true") setTab("knowledge");
+      if (navSignal.getAttribute("aria-pressed") === "true") setTab(location.hash === "#signal-calc" ? "calc" : "knowledge");
     }, 30);
 
     updateFamiliarSummary();

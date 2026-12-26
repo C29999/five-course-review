@@ -64,6 +64,14 @@
 #course1.sig-hub-ready #practice>:not(.inline-learning-host){display:none!important}
 
 @media(max-width:760px){
+ #signal-calc .sg-sheet table,#signal-calc .sg-sheet tbody,#signal-calc .sg-sheet tr,#signal-calc .sg-sheet td{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ #signal-calc .sg-sheet thead{display:none}
+ #signal-calc .sg-sheet tr{padding:10px 0;border-top:1px solid #cbded9}
+ #signal-calc .sg-sheet td{border:0;padding:3px 5px;overflow-wrap:anywhere}
+ #signal-calc .sg-sheet td br{display:none}
+ #signal-calc .sg-sheet td:nth-child(3){position:relative;background:#eaf5f2;overflow:auto}
+ #signal-calc .sg-sheet td:nth-child(3) .katex{white-space:nowrap}
+ #course1 .sig-hub-nav button span{display:none}
   .sig-hub-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .sig-hub-nav button{font-size:14px;padding:11px 4px 9px}
   .sig-insights{padding-top:15px}
@@ -75,3 +83,60 @@
   .sig-weak-item{width:100%}
 }
 @media print{.sig-hub-nav,.sig-insights{display:none!important}}
+
+#course1 .sig-hub-nav{grid-template-columns:repeat(4,minmax(0,1fr));scroll-margin-top:90px}
+#signal-calc[hidden],#signal-calc [hidden]{display:none!important}
+#signal-calc{min-width:0;color:#193f41;scroll-margin-top:98px}
+#signal-calc .cc-heading p{font-size:14px;color:#526d69}
+#signal-calc .sg-work{scroll-margin-top:106px}
+#signal-calc .cc-modes,#signal-calc .cc-tools,#signal-calc .cc-line,#sg-pager,.sg-opts,.sg-slider{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
+#signal-calc .cc-modes button{flex:auto;justify-content:center;gap:7px;padding:9px 12px}
+#signal-calc .cc-modes small{color:inherit}
+#signal-calc .sg-work button[aria-pressed=true]{background:#096553;color:white;border-color:#096553}
+#signal-calc .cc-tools :is(input,select),#sg-pager select{border:1px solid #bad5cb;border-radius:6px;background:white;min-width:0;max-width:100%;padding:9px;color:#234f49;font:inherit}
+#signal-calc .cc-tools input,#sg-pager select,.sg-slider input{flex:1;min-width:0}
+#signal-calc .cc-line{justify-content:space-between;color:#54716c;font-size:14px}
+#signal-calc button svg{width:17px;height:17px;flex:none}
+#signal-calc .sg-slider{padding:0 12px;font-size:14px}
+.sg-slider input{accent-color:#0d735e}
+.sg-slider output{width:46px}
+#sg-body article{margin:0;padding:22px 0;border-top:1px solid #cbded9;line-height:1.75;overflow-wrap:anywhere}
+#sg-body h4{font-size:18px;margin:5px 0}
+#sg-body h5{font-size:16px;margin:14px 0 4px}
+#sg-body .sg-meta{font-size:13px;color:#53716b}
+.sg-meta b,.sg-sheet td:first-child{color:#a3510d}
+#sg-body summary{cursor:pointer;font-weight:650;color:#096553}
+#sg-body .sg-opts button{max-width:100%;white-space:normal;text-align:left}
+#sg-body .sg-tip{border-left:3px solid #d19641;padding:9px 13px;background:#fff6e7;color:#784413}
+#signal-calc .sg-work,#sg-body,.sg-sheet,.sg-graph,.sg-eq{min-width:0;max-width:100%;box-sizing:border-box}
+.sg-sheet,.sg-graph,.sg-eq{overflow:auto;display:block;width:100%;contain:inline-size}
+.sg-graph svg{width:100%;max-width:790px;margin:10px auto}
+.sg-eq{padding:12px;background:#edf7f4}
+.sg-sheet table{border-collapse:collapse;min-width:805px;width:100%}
+.sg-sheet td,.sg-sheet th{padding:10px;text-align:left;border-bottom:1px solid #cbded9}
+.sg-sheet th{background:#e9f3ef}
+.sg-sheet td:first-child{white-space:nowrap}
+#signal-calc .sg-sheet button,#signal-calc .sg-tree button{padding:4px 0;white-space:normal;text-align:left;border:none;background:transparent;color:#0b6657;font-weight:650}
+#signal-calc .katex{max-width:100%;display:inline-block;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding-block:4px}
+#signal-calc .fr-eq .katex{min-width:max-content}
+.sg-tree{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:center;gap:22px}
+.sg-tree strong{color:#fff;background:#096553;text-align:center;padding:12px;border-radius:6px}
+.sg-tree>div{border-left:2px solid #85b8ac;padding-left:18px}
+.sg-tree details{position:relative;padding:10px 0;border:0}
+.sg-tree details:before{content:"";position:absolute;left:-19px;top:24px;border-top:2px solid #85b8ac;width:16px}
+.sg-tree details>div{margin:8px 0 8px 12px;padding-left:15px;border-left:3px solid #b5c3e3}
+.sg-tree span{display:block;overflow:auto}
+.sg-tree p{margin:0;color:#506764;font-size:14px}
+@media(max-width:760px){
+ #course1 .sig-hub-nav{gap:2px;scroll-margin-top:105px}
+ #course1 .sig-hub-nav button{font-size:13px;padding:9px 2px;line-height:1.35;white-space:normal}
+ #signal-calc .cc-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #signal-calc .cc-modes button{padding:8px 2px;font-size:13px}
+ #signal-calc .cc-tools select{width:calc(50% - 5px);font-size:14px}
+ #signal-calc .cc-tools input{flex-basis:70%}
+ #sg-pager button{font-size:13px;padding:6px}
+ #sg-pager select{font-size:13px;padding:8px 2px}
+ .sg-tree{grid-template-columns:minmax(0,1fr);gap:0}
+ #signal-calc .sg-work{scroll-margin-top:124px}
+ #signal-calc .fr-caption span{min-width:0}
+}

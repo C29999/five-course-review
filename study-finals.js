@@ -204,15 +204,17 @@
       wrong:"1500 Hz 的副本间距是 1500 Hz，不是 1000 Hz。重叠区每个频率点把两份三角谱的高度相加，得到 0.5 的平台，不能直接照抄原三角形。抽样公式含 f_s 倍率，考试若采用归一化纵轴必须写清。",
     }
   ];
+  function mountFinals(pane,cards,exercise,options={}){
+  const prose=options.format||esc;
   const byId=Object.fromEntries(cards.map(c=>[c.id,c]));
 
   function cardHtml(c){
-    const source=c.fig.map(f=>{const [ch,p]=f.split(".")[0].split("-");return `<button type="button" data-fr-pic="${f}" data-pic="${f}">课件第 ${ch} 章 · 第 ${p} 页</button>`}).join("");
+    const source=options.source?options.source(c):c.fig.map(f=>{const [ch,p]=f.split(".")[0].split("-");return `<button type="button" data-fr-pic="${f}" data-pic="${f}">课件第 ${ch} 章 · 第 ${p} 页</button>`}).join("");
 
     return `<section class="fr-card" id="fr-${c.id}" data-fr-card="${c.id}" data-revealed="false">
       <header class="fr-card-head"><span class="fr-index">${c.number}</span><div class="fr-card-title"><h4>${esc(c.title)}</h4><p>${esc(c.sub)}</p></div><span class="fr-five">★★★★★</span></header>
       <div class="fr-question"><b>${c===exercise?"练习":"原题"}　</b>${c.prompt}</div>
-      ${c.bits?`<div class="fr-switch">${[cards[0],exercise].map((item,i)=>`<button type="button" data-fr-example="${i}" aria-pressed="${item===c}">${i?"练习":"例题"} · ${item.bits.join("")}</button>`).join("")}</div>`:""}
+      ${c===cards[0]||c===exercise?`<div class="fr-switch">${[cards[0],exercise].map((item,i)=>`<button type="button" data-fr-example="${i}" aria-pressed="${item===c}">${i?"练习":"例题"} · ${item.label||item.bits.join("")}</button>`).join("")}</div>`:""}
       <div class="fr-workbench">
         <div class="fr-toolbar" role="toolbar" aria-label="${esc(c.title)} 绘图工具">
           <button type="button" class="fr-primary" data-fr-act="play">${icon.play||"▶"}<span>播放</span></button>
@@ -230,24 +232,25 @@
           ${c.id==="sampling"?`<label>抽样<select data-fr-sample><option value="axis">空白</option><option value="base">原谱</option><option value="1500">1500 Hz</option><option value="3000">3000 Hz</option><option value="alias">混叠叠加</option><option value="all">对照</option></select></label>`:""}
         </div>
         <div class="fr-viewport" tabindex="0"><div class="fr-paper"><div class="fr-drawing"></div></div></div>
+        ${c.slider?`<label class="sg-slider">平移 t <input type="range" value="-3" min="-3" max="4" step=".05"><output>−3</output></label>`:""}
         <div class="fr-caption" aria-live="polite"><b></b><span></span></div>
       </div>
       <details class="fr-more"><summary>考点 · 核心公式 · 分步解析 · 标准答案 · 易错点</summary><div class="fr-teach">
-        <section class="fr-section"><h5>考点与核心公式</h5><p>${esc(c.topic)}</p><div class="fr-equations">${c.eqn.map(eq).join("")}</div></section>
-        <section class="fr-section"><h5>分步解析</h5><ol>${c.steps.map(([a,b],i)=>`<li><b>第 ${i+1} 步 · ${esc(a)}</b><br>${esc(b)}</li>`).join("")}</ol></section>
+        <section class="fr-section"><h5>考点与核心公式</h5><p>${prose(c.topic)}</p><div class="fr-equations">${c.eqn.map(eq).join("")}</div></section>
+        <section class="fr-section"><h5>分步解析</h5><ol>${c.steps.map(([a,b],i)=>`<li><b>第 ${i+1} 步 · ${esc(a)}</b><br>${prose(b)}</li>`).join("")}</ol></section>
         <section class="fr-section"><h5>画图口诀</h5><div class="fr-mnemonic">${c.mnemonic.map(([a,b])=>`<p><b>${esc(a)}</b>　${esc(b)}</p>`).join("")}</div>
 
         </section>
-        <section class="fr-section"><h5>标准答案</h5><p>${esc(c.answer)}</p></section>
-        <section class="fr-section"><h5>易错点</h5><p class="fr-warning">${esc(c.wrong)}</p></section>
+        <section class="fr-section"><h5>标准答案</h5><p>${prose(c.answer)}</p></section>
+        <section class="fr-section"><h5>易错点</h5><p class="fr-warning">${prose(c.wrong)}</p></section>
         <section class="fr-section"><h5>对应课件原图</h5><div class="fr-source">${source}</div></section>
       </div></details>
     </section>`;
   }
 
   const section=document.createElement("section");
-  section.id="comm-finals";
-  section.innerHTML=`<header class="fr-head"><small>依据课程重难点表 · 画图题 20 分</small><h3>期末必练 · 三大五星画图题</h3><div class="fr-toc">${cards.map(c=>`<button type="button" data-fr-go="${c.id}">${c.number} · ${esc(c.title)}</button>`).join("")}</div></header><div class="fr-stack">${cards.map(cardHtml).join("")}</div>`;
+  section.id=options.id||"comm-finals";
+  section.innerHTML=`<header class="fr-head"><small>${options.subtitle||"依据课程重难点表 · 画图题 20 分"}</small><h3>期末必练 · 三大五星画图题</h3><div class="fr-toc">${cards.map(c=>`<button type="button" data-fr-go="${c.id}">${c.number} · ${esc(c.title)}</button>`).join("")}</div></header><div class="fr-stack">${cards.map(cardHtml).join("")}</div>`;
   pane.querySelector(".cc-heading").insertAdjacentElement("afterend",section);
 
   const states=new Map();
@@ -269,14 +272,15 @@
     const st=states.get(card),{data,step}=st;
     card.dataset.revealed=String(step>0);
     const graph=$(".fr-drawing",card);
-    graph.innerHTML=data.bits?digitalSvg(data.bits,{step}):data.id==="analog"?spectrumSvg(step):sampleSvg(step);
-    const [name,detail]=data.steps[step-1]||["独立作图",data.bits?"先按码元划分时间，再逐行画出波形。":"先标原点与单位，再定位正负频率。"];
+    if(data.slider) slide(card,st.sliderValue??data.slider[step]);
+    else graph.innerHTML=data.draw?data.draw(step):data.bits?digitalSvg(data.bits,{step}):data.id==="analog"?spectrumSvg(step):sampleSvg(step);
+    const [name,detail]=data.steps[step-1]||["独立作图",data.blank||(data.bits?"先按码元划分时间，再逐行画出波形。":"先标原点与单位，再定位正负频率。")];
     $(".fr-caption b",card).textContent=step?`第 ${step} 步`:"练习";
-    $(".fr-caption span",card).textContent=name+"。"+detail;
+    $(".fr-caption span",card).innerHTML=prose(name+"。"+detail);
     if(!step)$(".fr-more",card).open=false;
     buttons(card);
     if(st.playing&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      const paths=$$(".fr-current [pathLength]",graph);
+      const paths=$$(".fr-current [pathLength],.trace[pathLength]",graph);
       paths.forEach((path,i)=>{
         const time=1800/paths.length;
         const pen=path.animate([{strokeDasharray:"1",strokeDashoffset:1},{strokeDasharray:"1",strokeDashoffset:0}],
@@ -286,6 +290,22 @@
     }
   }
 
+  function slide(card,t){
+    const st=states.get(card);
+    $(".sg-slider input",card).value=t;
+    $(".sg-slider output",card).textContent=String(+t.toFixed(2));
+    $(".fr-drawing",card).innerHTML=st.data.draw(st.step,t);
+  }
+  section.addEventListener("input",e=>{
+    if(!e.target.matches(".sg-slider input"))return;
+    const card=e.target.closest(".fr-card"),st=states.get(card),t=Number(e.target.value);
+    pause(card);
+    st.step=t< -1?1:t<2?2:3;
+    st.sliderValue=t;
+    st.elapsed=0;
+    render(card);
+    delete st.sliderValue;
+  });
   function pause(card){
     const st=states.get(card);
     st.playing=false;
@@ -316,6 +336,11 @@
       if(!st.playing)return;
       st.elapsed+=Math.max(0,now-last)*st.speed;
       last=now;
+      const stops=st.data.slider;
+      if(stops&&st.step<=3){
+        const from=stops[st.step-1],to=stops[st.step];
+        slide(card,from+(to-from)*Math.min(1,st.elapsed/3400));
+      }
       if(st.elapsed>=4200){
         st.elapsed=0;
         if(st.step===total){pause(card);return}
@@ -402,7 +427,10 @@
     render(card);
   }
   for(const card of $$(".fr-card",section))init(card,byId[card.dataset.frCard]);
-  window.CommFinals={cards,dpskStates,fskCycles,digitalSvg,spectrumSvg,sampleSvg,openAll(){
+  return {section,pause(){for(const [card,st] of states)if(st.playing)pause(card)},openAll(){
     for(const [card,st] of states)seek(card,st.data.steps.length);
   }};
+  }
+  window.mountFinals=mountFinals;
+  window.CommFinals={cards,dpskStates,fskCycles,digitalSvg,spectrumSvg,sampleSvg,...mountFinals(pane,cards,exercise)};
 })();

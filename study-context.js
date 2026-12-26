@@ -39,6 +39,8 @@
         row(subject+" · "+clean(heading).replace(/\s+/g," ").slice(0,48),text,el,"知识点");
       }
     }
+    window.signalLessons?.forEach((q,i)=>row("信号与系统 · 专项 "+no(i+1)+" "+q.title,
+      [q.prompt,q.formula,...q.steps,q.answer,q.tip].join("\n"),null,"计算与画图"));
     const exercises=window.CommPractice?.items||[];
     const nodes=new Map([...document.querySelectorAll("#comm-calc article[data-qid]")].map(el=>[el.dataset.qid,el]));
     exercises.forEach((q,i)=>{
@@ -59,6 +61,18 @@
     }
   }
   function active(){
+    const signals=document.querySelector("#signal-calc");
+    if(visible(signals)){
+      const center=innerHeight*.43;
+      const current=[...signals.querySelectorAll(".fr-card,article[data-sg-unit],.sg-sheet tr,.sg-tree details")]
+        .map(el=>({el,box:el.getBoundingClientRect()}))
+        .filter(({box})=>box.height&&box.bottom>90&&box.top<innerHeight)
+        .sort((a,b)=>Math.max(0,a.box.top-center,center-a.box.bottom)-Math.max(0,b.box.top-center,center-b.box.bottom))[0]?.el;
+      if(current){
+        const heading=current.querySelector("h4,summary,[data-sg-link]")?.textContent||"核心公式";
+        return {title:"信号与系统 · "+heading,text:read(current),tag:"计算与画图",el:current};
+      }
+    }
     const live=document.querySelector("#le-card:not([hidden])");
     if(visible(live)&&live.querySelector(".le-prompt")){
       const title=clean(document.getElementById("le-title")?.textContent||"学习通");
