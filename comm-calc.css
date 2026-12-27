@@ -24,6 +24,22 @@
 .cc-eq{background:#eff7f4;color:#095749;border-left:3px solid #117565;padding:8px 12px;font-weight:600}
 .cc-tip{font-size:14px;color:#894510}
 .cc-tip b{margin-right:10px}
+#comm-calc .cc-derivation{margin:10px 0 14px;padding:0;list-style:none;counter-reset:calcstep;letter-spacing:0}
+#comm-calc .cc-derivation li{counter-increment:calcstep;display:block;padding:11px 0;line-height:1.7;overflow-wrap:anywhere}
+#comm-calc .cc-derivation li+li{border-top:1px solid #dce8e3}
+#comm-calc .cc-derivation li>strong{font-size:16px;color:#143e3a}
+#comm-calc .cc-derivation li>strong:before{content:counter(calcstep,decimal-leading-zero);font-size:14px;font-variant-numeric:tabular-nums;margin-right:10px;color:#087564}
+#comm-calc .cc-derivation p{margin:5px 0;color:#274750;font-weight:400}
+#comm-calc .cc-derivation p .katex{font-size:1.06em}
+#comm-calc .cc-work{color:#09594c;font-size:15px;overflow:auto;scrollbar-width:thin;padding:2px 0}
+#comm-calc .cc-work .katex-display{margin:3px 0;width:max-content}
+#comm-calc .cc-work .katex-display>.katex{text-align:left}
+#comm-calc .cc-derivation li:last-child{padding-bottom:2px}
+@media(max-width:600px){
+ #comm-calc .cc-work{font-size:13px}
+ #comm-calc .cc-derivation li>strong{font-size:15px}
+}
+@media print{#comm-calc .cc-derivation li{break-inside:avoid}}
 #comm-calc aside{display:flex;align-items:center;gap:12px;margin:6px 0 10px;color:#52686d;font-size:14px}
 #comm-calc aside button{flex:none}
 #comm-calc sub,#comm-calc sup{line-height:0}

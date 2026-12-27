@@ -21,6 +21,34 @@
   const modes=Object.entries(labels).map(([k,v])=>`<button type="button" data-kind="${k}" aria-pressed="false">${v}<small>${k==="map"?"9 章":k==="formula"?formulas.length:k==="all"?items.length:items.filter(q=>q.kind===k).length}</small></button>`).join("");
   const types={choice:"选择",long:"大题",fill:"填空"};
   const byId=new Map(items.map(q=>[q.id,q]));
+  const derivations=window.commDerivations||{};
+  function renderSteps(detail){
+    const slot=detail.querySelector("[data-derivation]");
+    if(!slot||slot.childElementCount)return;
+    const steps=derivations[slot.dataset.derivation];
+    if(!steps)return;
+    const list=document.createElement("ol");
+    list.className="cc-derivation";
+    for(const [title,explanation,...math] of steps){
+      const li=document.createElement("li");
+      const heading=document.createElement("strong");
+      const p=document.createElement("p");
+      heading.textContent=title;
+      explanation.split("$").forEach((s,i)=>{
+        if(i%2)p.insertAdjacentHTML("beforeend",StudyMath.render(s));
+        else p.append(s);
+      });
+      li.append(heading,p);
+      for(const expression of math){
+        const eq=document.createElement("div");
+        eq.className="cc-work";
+        eq.innerHTML=StudyMath.render(expression,true);
+        li.append(eq);
+      }
+      list.append(li);
+    }
+    slot.append(list);
+  }
   function question(q,i){
     const multi=q.key?.length>1;
     const choice=q.options?`<fieldset><legend>${q.name}</legend>
@@ -38,7 +66,7 @@
         ${["18","Xh7b-01"].includes(q.id)?'<div class="wd-lesson" data-demo="'+q.id+'"></div>':""}
         ${window.studyGraph(q)}
         ${q.formula?'<div class="cc-eq">'+StudyMath.forQuestion(q)+'</div>':""}
-        <div class="st-steps">${StudyMath.steps(q)}</div>
+        ${derivations[q.id]&&window.katex?'<div class="st-steps" data-derivation="'+q.id+'"></div>':'<div class="st-steps">'+StudyMath.steps(q)+'</div>'}
         ${q.answer?'<p class="cc-answer">'+q.answer+'</p>':""}
         ${q.tip?'<p class="cc-tip"><b>易错点</b>'+q.tip+'</p>':""}
         ${q.diagram && q.diagram!==q.image?'<aside>'+pic(q.diagram,"题组图解")+'<span>'+q.caption+'</span></aside>':""}
@@ -290,7 +318,8 @@
   const list=Array.from(pane.querySelectorAll(".cc-unit"),node=>({
     node,rows:Array.from(node.querySelectorAll("article"),el=>{
       const q=byId.get(el.dataset.qid);
-      return {el,q,detail:el.querySelector("details"),index:normalize(groupNames[q.group-1]+el.textContent+chapters[q.chapter-1])};
+      const words=derivations[q.id]?.flat().join(" ")||"";
+      return {el,q,detail:el.querySelector("details"),index:normalize(groupNames[q.group-1]+el.textContent+chapters[q.chapter-1]+q.steps+words)};
     })
   }));
   const formulaRows=Array.from(pane.querySelectorAll("tbody tr"),(el,i)=>({
@@ -343,7 +372,12 @@
       el.src=window.COMM_CALC_IMAGES?.[el.dataset.asset]||"calc-img/"+el.dataset.asset;
     }
   }
-  pane.addEventListener("toggle",e=>{if(e.target.open)supplyImages(e.target)},true);
+  pane.addEventListener("toggle",e=>{
+    if(e.target.open){
+      renderSteps(e.target);
+      supplyImages(e.target);
+    }
+  },true);
   function refreshLabel(){
     reveal.textContent=visible.length && visible.every(d=>d.open)?"收起全部解析":"展开全部解析";
     if(isSingle())reveal.textContent=visible[0]?.open?"收起解析":"展开解析";
@@ -491,6 +525,20 @@
     dialog.showModal();
   });
   apply();
+  if(isSingle()&&initialId&&new URLSearchParams(location.search).get("steps")==="1"){
+    const target=matching.find(r=>r.q.id===initialId);
+    if(target){
+      target.detail.open=true;
+      renderSteps(target.detail);
+      window.addEventListener("load",()=>{
+        // Let the browser finish its initial #comm-calc fragment jump.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(!target.el.hidden&&target.detail.open&&location.hash==="#comm-calc")
+            target.el.scrollIntoView({block:"start",behavior:"instant"});
+        }));
+      },{once:true});
+    }
+  }
   window.CommCalc = {
     search(q) {
       if (globalQuery!==q) {
