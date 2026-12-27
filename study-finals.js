@@ -204,6 +204,71 @@
       wrong:"1500 Hz 的副本间距是 1500 Hz，不是 1000 Hz。重叠区每个频率点把两份三角谱的高度相加，得到 0.5 的平台，不能直接照抄原三角形。抽样公式含 f_s 倍率，考试若采用归一化纵轴必须写清。",
     }
   ];
+  function analogDerivation(){
+    const math=(...expressions)=>`<div class="am-math">${expressions.map(e=>`<div>${tex(e,true)}</div>`).join("")}</div>`;
+    const part=(n,title,content)=>`<section class="am-part"><h5>${n}　${title}</h5>${content}
+      <button type="button" data-am-step="${n}">${icon["pencil"]}对照第 ${n} 步频谱</button></section>`;
+    return `<details class="am-derive"><summary>完整推导与数值代入</summary><div class="am-notes">
+      ${part(1,"把角频率换成 Hz",`
+        <p>题目给的是角频率。把两个余弦与 ${tex(T`\cos(2\pi ft)`)} 对照，令 t 前面的系数等于 ${tex(T`2\pi f`)}。</p>
+        ${math(T`f_m=\frac{\omega_m}{2\pi}=\frac{400\pi}{2\pi}=200\,\mathrm{Hz}`,T`f_c=\frac{\omega_c}{2\pi}=\frac{1200\pi}{2\pi}=600\,\mathrm{Hz}`)}
+        <p>单音的最高基带频率 W 为 200 Hz。载波振幅取 1，偏置 4 加在基带信号上，再与载波相乘。</p>`)}
+      ${part(2,"从一个余弦得到正负两条谱线",`
+        <p>以 Hz 为频率变量。由欧拉公式，余弦可以拆成两个方向相反的复指数。</p>
+        ${math(T`A\cos(2\pi f_0t)=\frac A2 e^{j2\pi f_0t}+\frac A2 e^{-j2\pi f_0t}`,
+          T`e^{\pm j2\pi f_0t}\ \longleftrightarrow\ \delta(f\mp f_0)`)}
+        <p>下文用 ${tex(T`D_a`)} 简记一对冲激。图上箭头标的是冲激权重，也就是对应余弦振幅的一半。</p>
+        ${math(T`D_a=\delta(f-a)+\delta(f+a)`,T`A\cos(2\pi f_0t)\ \longleftrightarrow\ \frac A2 D_{f_0}`,
+          T`M(f)=\frac12D_{200},\qquad C(f)=\frac12D_{600}`)}
+        <p>原始基带信号在 ±200 Hz 各画一条 0.5 的谱线。未乘偏置的单位载波在 ±600 Hz 各为 0.5。</p>`)}
+      ${part(3,"代入 AM 公式，求出全部六条谱线",`
+        <p><b>① 展开括号。</b> 偏置只与载波相乘，另一项是两个余弦的乘积。</p>
+        ${math(T`s_{\rm AM}(t)=[A_0+m(t)]c(t)`,T`=[4+\cos(400\pi t)]\cos(1200\pi t)`,
+          T`=4\cos(1200\pi t)+\cos(400\pi t)\cos(1200\pi t)`)}
+        <p><b>② 推出积化和差公式。</b> 将和角、差角公式相加，正弦乘积相互抵消，再把两边除以 2。</p>
+        ${math(T`\cos(x+y)=\cos x\cos y-\sin x\sin y`,
+          T`\cos(x-y)=\cos x\cos y+\sin x\sin y`,
+          T`\cos x\cos y=\frac{\cos(x+y)+\cos(x-y)}{2}`)}
+        <p><b>③ 代入角度。</b> 取 ${tex(T`x=1200\pi t`)}，${tex(T`y=400\pi t`)}，分别计算和与差。</p>
+        ${math(T`\cos(1200\pi t)\cos(400\pi t)`,
+          T`=\tfrac12\cos[(1200+400)\pi t]`,T`\quad+\tfrac12\cos[(1200-400)\pi t]`,
+          T`=\tfrac12\cos(1600\pi t)+\tfrac12\cos(800\pi t)`)}
+        <p>两个新余弦的时域振幅均为 1/2。角频率再除以 ${tex(T`2\pi`)}，得到上、下边频。</p>
+        ${math(T`f_U=\frac{1600\pi}{2\pi}=600+200=800\,\mathrm{Hz}`,T`f_L=\frac{800\pi}{2\pi}=600-200=400\,\mathrm{Hz}`)}
+        <p><b>④ 写出完整时域式，再逐项变换。</b></p>
+        ${math(T`\begin{aligned}s_{\rm AM}(t)={}&4\cos(1200\pi t)\\&+\tfrac12\cos(800\pi t)\\&+\tfrac12\cos(1600\pi t)\end{aligned}`,
+          T`S_{\rm AM}(f)=\frac42D_{600}+\frac{1/2}{2}D_{400}+\frac{1/2}{2}D_{800}`,
+          T`=2D_{600}+\tfrac14D_{400}+\tfrac14D_{800}`)}
+        <p class="am-key">载波只折半一次，4 ÷ 2 = 2。每个边频先由积化和差得到 1/2，再由双边谱分到正负频率，各为 1/4。偏置 4 不参与边频计算。</p>`)}
+      ${part(4,"由 AM 减去载波，得到 DSB-SC",`
+        <p>本题的 DSB 指抑制载波双边带。时域减去 ${tex(T`4c(t)`)}，对应频域擦去 ±600 Hz 两支箭头。</p>
+        ${math(T`s_{\rm DSB}(t)=s_{\rm AM}(t)-4c(t)=m(t)c(t)`,
+          T`=\tfrac12\cos(800\pi t)+\tfrac12\cos(1600\pi t)`,
+          T`S_{\rm DSB}(f)=S_{\rm AM}(f)-2D_{600}`,T`=\tfrac14 D_{400}+\tfrac14 D_{800}`)}
+        <p>±400 和 ±800 Hz 共四条边频谱线，权重保持 0.25。</p>`)}
+      ${part(5,"从 DSB 分别取 USB 和 LSB",`
+        <p>按课件的单位增益滤波约定，保留的余弦振幅不变。上、下边带由正频率一侧相对载频的位置决定，实信号的负频率镜像同步保留。</p>
+        ${math(T`s_{\rm USB}(t)=\tfrac12\cos(1600\pi t)`,T`S_{\rm USB}(f)=\tfrac14[\delta(f-800)+\delta(f+800)]`,
+          T`s_{\rm LSB}(t)=\tfrac12\cos(800\pi t)`,T`S_{\rm LSB}(f)=\tfrac14[\delta(f-400)+\delta(f+400)]`)}
+        <p>验算时将两式相加，应还原第 4 步的 DSB。</p>`)}
+      ${part(6,"VSB 的残留部分怎样确定",`
+        ${math(T`S_{\rm VSB}(f)=H_{\rm VSB}(f)S_{\rm DSB}(f)`)}
+        <p>以上边带为主时，正频率一侧保留上边带，并在 600 Hz 左侧保留一小段下边带，负频率侧作镜像。图中以连续基带示意。题目没有给滤波器响应，无法唯一确定残留宽度和实际谱线权重。</p>`)}
+      ${part(7,"按课件口径比较带宽",`
+        <p>按传输从 0 到 W 的整个低通基带所需的系统带宽计算，只量正频率一侧。这里 W = 200 Hz。</p>
+        ${math(T`B_{\rm AM}=B_{\rm DSB}=800-400=400\,\mathrm{Hz}`,T`B_{\rm USB}=800-600=200\,\mathrm{Hz}`,T`B_{\rm LSB}=600-400=200\,\mathrm{Hz}`,
+          T`B_{\rm VSB}=200\,\mathrm{Hz}+\Delta,\quad 0<\Delta<200\,\mathrm{Hz}`)}
+        <p>理想单音的每条冲激谱线自身宽度为零。表中按课件第 79 页列出系统带宽。</p>
+        <table class="fr-table"><thead><tr><th>制式</th><th>每条谱线的位置与权重</th><th>带宽</th></tr></thead><tbody>
+         <tr><th>AM</th><td>±600 Hz 各 2<br>±400、±800 Hz 各 0.25</td><td>400 Hz</td></tr>
+         <tr><th>DSB</th><td>±400、±800 Hz 各 0.25</td><td>400 Hz</td></tr>
+         <tr><th>USB</th><td>±800 Hz 各 0.25</td><td>200 Hz</td></tr>
+         <tr><th>LSB</th><td>±400 Hz 各 0.25</td><td>200 Hz</td></tr>
+         <tr><th>VSB</th><td>取决于残留边带滤波器</td><td>200 Hz + Δ</td></tr>
+        </tbody></table>`)}
+      </div></details>`;
+  }
+
   function mountFinals(pane,cards,exercise,options={}){
   const prose=options.format||esc;
   const byId=Object.fromEntries(cards.map(c=>[c.id,c]));
@@ -214,6 +279,7 @@
     return `<section class="fr-card" id="fr-${c.id}" data-fr-card="${c.id}" data-revealed="false">
       <header class="fr-card-head"><span class="fr-index">${c.number}</span><div class="fr-card-title"><h4>${esc(c.title)}</h4><p>${esc(c.sub)}</p></div><span class="fr-five">★★★★★</span></header>
       <div class="fr-question"><b>${c===exercise?"练习":"原题"}　</b>${c.prompt}</div>
+      ${c.id==="analog"?analogDerivation():""}
       ${c===cards[0]||c===exercise?`<div class="fr-switch">${[cards[0],exercise].map((item,i)=>`<button type="button" data-fr-example="${i}" aria-pressed="${item===c}">${i?"练习":"例题"} · ${item.label||item.bits.join("")}</button>`).join("")}</div>`:""}
       <div class="fr-workbench">
         <div class="fr-toolbar" role="toolbar" aria-label="${esc(c.title)} 绘图工具">
@@ -233,6 +299,7 @@
         </div>
         <div class="fr-viewport" tabindex="0"><div class="fr-paper"><div class="fr-drawing"></div></div></div>
         ${c.slider?`<label class="sg-slider">平移 t <input type="range" value="-3" min="-3" max="4" step=".05"><output>−3</output></label>`:""}
+        ${c.id==="analog"?`<button type="button" data-am-return hidden>${icon["arrow-up"]}返回推导</button>`:""}
         <div class="fr-caption" aria-live="polite"><b></b><span></span></div>
       </div>
       <details class="fr-more"><summary>考点 · 核心公式 · 分步解析 · 标准答案 · 易错点</summary><div class="fr-teach">
@@ -391,6 +458,19 @@
     if(b.dataset.frGo){$("#fr-"+b.dataset.frGo,section).scrollIntoView({block:"start"});return}
     const card=b.closest(".fr-card"),st=states.get(card);
     if(!st)return;
+    if(b.dataset.amStep){
+      st.returnTo=b;
+      seek(card,Number(b.dataset.amStep));
+      $("[data-am-return]",card).hidden=false;
+      $(".fr-workbench",card).scrollIntoView({block:"start"});
+      return;
+    }
+    if(b.hasAttribute("data-am-return")){
+      $(".am-derive",card).open=true;
+      st.returnTo.closest(".am-part").scrollIntoView({block:"start"});
+      st.returnTo.focus({preventScroll:true});
+      return;
+    }
     if(b.hasAttribute("data-fr-example")){
       if(b.getAttribute("aria-pressed")==="true")return;
       pause(card);
@@ -433,4 +513,11 @@
   }
   window.mountFinals=mountFinals;
   window.CommFinals={cards,dpskStates,fskCycles,digitalSvg,spectrumSvg,sampleSvg,...mountFinals(pane,cards,exercise)};
+  if(new URLSearchParams(location.search).get("derive")==="analog"&&location.hash==="#comm-calc"){
+    const note=$("#fr-analog .am-derive");
+    note.open=true;
+    window.addEventListener("load",()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      $("#fr-analog").scrollIntoView({block:"start"});
+    })),{once:true});
+  }
 })();
