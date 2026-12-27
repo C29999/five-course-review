@@ -108,7 +108,7 @@
     nav.innerHTML = `
       <button type="button" data-sig-tab="knowledge" aria-pressed="true">考点<span> / 知识点</span></button>
       <button type="button" data-sig-tab="practice" aria-pressed="false">刷题</button>
-      <button type="button" data-sig-tab="calc" aria-pressed="false">计算与画图</button>
+      <button type="button" data-sig-tab="calc" aria-pressed="false">抽卡与公式</button>
       <button type="button" data-sig-tab="analytics" aria-pressed="false"><span>题目</span>曲线分析</button>`;
     hero.insertAdjacentElement("afterend", nav);
     const calc = window.createSignalCalc(nav);
