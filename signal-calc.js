@@ -59,7 +59,7 @@ window.createSignalCalc=function(nav){
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
  const again=new Set(Array.isArray(saved.again)?saved.again:[])
- let current=saved.current,mode="deck",queue=[],picked=-1,shown=false
+ let current=saved.current,mode=new URLSearchParams(location.search).get("signals")==="map"?"map":"deck",queue=[],picked=-1,shown=false
  function save(){
   try{localStorage.setItem(storage,JSON.stringify({current,again:[...again]}))}catch{}
  }
@@ -99,7 +99,6 @@ window.createSignalCalc=function(nav){
  const clean=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"")
  const equations=q=>q.eq.map(s=>`<div class="sc-equation">${tex(s)}</div>`).join("")
  const names=["信号导论","时域变换","系统时域","傅里叶变换","系统频域","拉普拉斯变换","Z 变换"]
- const prompts=["周期能否重复，能量是否有限？","什么时候发生变化，跳了多少？","已知输入和响应，怎么求输出？","频率成分和带宽如何变化？","经过系统后会失真吗？","积分在哪个半平面收敛？","极点在单位圆内还是圆外？"]
  function match(q){
   return (!$("#sg-ch").value||Number(q.ch)===+$("#sg-ch").value)&&(!$("#sg-rank").value||q.rank===+$("#sg-rank").value)&&
    clean([q.name,q.title,q.prompt,q.answer,q.use,q.tip,q.eq,...(q.options||[])].join(" ")).includes(clean($("#sg-find").value))
@@ -108,17 +107,22 @@ window.createSignalCalc=function(nav){
  function sheet(list){
   return `<div class="sg-sheet"><table><thead><tr><th>重要程度</th><th>考点</th><th>核心公式</th><th>什么时候用 / 易错点</th></tr></thead><tbody>${list.map(q=>`<tr><td>${badge(q)}</td><td>${q.name}</td><td>${equations(q)}</td><td>${q.use}<p>${q.tip}</p></td></tr>`).join("")}</tbody></table></div>`
  }
+ let releaseMap
  function mind(list){
-  const groups=[["时域分析",[1,2,3]],["频域分析",[4,5]],["变换域与系统",[6,7]]]
-  const branch=ch=>{
-   const topics=list.filter(q=>q.ch===ch)
-   return !topics.length?"":`<div class="sc-limb"><h5>第 ${ch} 章　${names[ch-1]}</h5><p>${prompts[ch-1]}</p>
-    ${topics.map(q=>`<details><summary>${q.name}</summary>${equations(q)}<p>${q.use}</p><p class="sc-error">${q.tip}</p></details>`).join("")}</div>`
-  }
-  return `<div class="sc-root"><strong>信号与系统</strong><button data-sg="expand">${I.expand}展开公式</button></div><div class="sc-tree">${groups.map(([name,chs])=>{
-   const children=chs.map(branch).join("")
-   return children?`<div class="sc-branch"><h4>${name}</h4>${children}</div>`:""
-  }).join("")}</div>`
+  const syllabus=names.map((name,k)=>[name,list.flatMap((q,i)=>q.ch===k+1?[[i,q.name]]:[])])
+  const root=document.createElement("div")
+  root.id="sg-map"
+  body.replaceChildren(root)
+  releaseMap=window.studyMindMap(root,list,{
+   syllabus,title:"信号与系统",
+   caption:new Set(list.map(q=>q.ch)).size+" 章 · "+list.length+" 组核心公式",
+   describe(q){
+    const el=document.createElement("div")
+    el.className="mm-formula"
+    el.innerHTML='<b>'+q.name+'</b>'+equations(q)+'<p>'+q.use+'</p><p class="sc-error">'+q.tip+'</p>'
+    return el
+   }
+  })
  }
  function answer(r){
   if(r.kind==="long")return longAnswer(all[r.i],r.i)
@@ -139,6 +143,7 @@ window.createSignalCalc=function(nav){
    <button data-sg="next">${at+1===queue.length?"回到首题":"下一题"}${I["chevron-right"]}</button></div></article>`
  }
  function present(){
+  releaseMap?.();releaseMap=null
   const drawMode=mode==="draw",isDeck=mode==="deck"
   $(".cc-tools").hidden=drawMode
   $("#sg-type").hidden=!isDeck
@@ -153,7 +158,8 @@ window.createSignalCalc=function(nav){
    body.innerHTML=`<p class="sc-empty">${type==="again"&&isDeck?"暂无符合条件的再练题。":"没有匹配的内容。"}<button data-sg="reset">清除筛选</button></p>`
    return
   }
-  if(!isDeck){body.innerHTML=mode==="map"?mind(list):sheet(list);return}
+  if(mode==="map"){mind(list);return}
+  if(!isDeck){body.innerHTML=sheet(list);return}
   queue=list
   if(!queue.some(r=>r.id===current)){current=queue[0].id;shown=false;picked=-1}
   cardView()
@@ -189,11 +195,6 @@ window.createSignalCalc=function(nav){
    save();present()
   }else if(d.sg==="next"||d.sg==="prev")move(d.sg==="prev"?-1:1)
   else if(d.sg==="reset")reset()
-  else if(d.sg==="expand"){
-   const expanded=$$(".sc-tree details").some(el=>!el.open)
-   $$(".sc-tree details").forEach(el=>el.open=expanded)
-   b.innerHTML=I.expand+(expanded?"收起公式":"展开公式")
-  }
  })
  function filter(){
   picked=-1;shown=false

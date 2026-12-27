@@ -1,6 +1,6 @@
 /* Chapter → topic → existing focus and formula references. */
-window.studyMindMap=function(root,formulas){
-  const syllabus=[
+window.studyMindMap=function(root,formulas,config){
+  const syllabus=config?.syllabus||[
     ["绪论",[[3,"消息、信息与信号"],[4,"系统组成与噪声入口"],[5,"模拟与数字通信"],[6,"数字通信优缺点"],[7,"单工、半双工、全双工"],[8,"自信息量",[16]],[9,"信源熵",[16]],[10,"码元速率与信息速率",[4]],[11,"有效性与可靠性",[15,17]]]],
     ["信号与噪声",[[13,"高斯白噪声与功率谱",[2]],[0,"单边谱与双边谱",[2]]]],
     ["信道与容量",[[15,"有线与无线信道"],[16,"乘性与加性干扰"],[17,"噪声分类"],[18,"香农公式与容量上限",[3]]]],
@@ -11,13 +11,17 @@ window.studyMindMap=function(root,formulas){
     ["现代调制",[[45,"QAM 正交幅度调制",[26]],[46,"OFDM 正交频分复用",[27]]]],
     ["差错控制编码",[[48,"汉明距离与检纠错",[19]],[49,"奇偶校验与重复码",[20]]]]
   ];
+  const course=config?.title||"通信原理";
   const icons=window.studyIcons;
+  const abort=new AbortController();
+  const count=syllabus.reduce((n,ch)=>n+ch[1].length,0);
   const tools=(id,title,icon)=>'<button type="button" data-tool="'+id+'" title="'+title+'" aria-label="'+title+'">'+icons[icon]+'</button>';
-  root.innerHTML='<div class="mm-bar"><strong>通信原理</strong><span>9 章 · 43 个知识点 · 28 组公式</span>'+
+  root.innerHTML='<div class="mm-bar"><strong>'+course+'</strong><span>'+(config?.caption||"9 章 · 43 个知识点 · 28 组公式")+'</span>'+
     tools('out','缩小','minus')+tools('fit','适合窗口','scan')+tools('in','放大','plus')+tools('full','全屏查看','maximize-2')+'</div>'+
     '<div class="mm-board"><div class="mm-paper"></div></div><div class="mm-detail" hidden><div class="mm-title"><strong></strong>'+tools('close','收起详情','x')+'</div><div class="mm-body"></div></div>';
   const board=root.querySelector(".mm-board"),paper=root.querySelector(".mm-paper"),panel=root.querySelector(".mm-detail");
-  const W=1180,H=834,CX=W/2,CY=H/2;
+  const W=1180,H=config?Math.max(425,Math.min(710,160+count*23)):834,CX=W/2,CY=H/2;
+  paper.style.height=H+"px";
   let lines="";
   const link=(x,y,x2,y2,mid,color)=>{
     const dir=Math.sign(x2-x),v=Math.sign(y2-y);
@@ -30,8 +34,10 @@ window.studyMindMap=function(root,formulas){
     b.className="mm-"+cls;b.style.cssText="left:"+(x-w/2)+"px;top:"+(y-h/2)+"px;width:"+w+"px;height:"+h+"px;--branch:"+color;
     b.textContent=text;paper.append(b);
   }
-  box(CX,CY,146,68,"center","通信原理");
+  box(CX,CY,146,68,"center",course);
   function side(order,d){
+    order=order.filter(n=>syllabus[n-1]?.[1].length);
+    if(!order.length)return;
     const count=order.reduce((s,k)=>s+syllabus[k-1][1].length,0),gap=24;
     const step=(H-42-gap*(order.length-1))/count;
     let y=21;
@@ -48,17 +54,50 @@ window.studyMindMap=function(root,formulas){
       y+=height+gap;
     }
   }
-  side([9,8,7,6,5],-1);side([1,2,3,4],1);
+  side(config?[7,6,5]:[9,8,7,6,5],-1);side([1,2,3,4],1);
   paper.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+lines+'</svg>');
   let zoom=1,selected=null;
+  let compact=null;
+  const wideMap=paper.innerHTML;
   function size(){
     if(!board.clientWidth)return;
-    const ratio=Math.min(board.clientWidth/W,1.25)*zoom;
+    const narrow=!!config&&board.clientWidth<650;
+    if(compact!==narrow){
+      if(compact!==null)hide();
+      compact=narrow;
+      root.classList.toggle("mm-compact",compact);
+      if(compact){
+        paper.replaceChildren();
+        lines="";
+        box(195,29,150,42,"center",course);
+        let top=68;
+        syllabus.forEach(([title,points],k)=>{
+          if(!points.length)return;
+          const mid=top+points.length*20,color=["#2d6692","#34796c","#327188","#795478","#34776d","#28628a","#854c5a"][k];
+          lines+=`<path d="M195 50V57H10V${mid}H22" fill="none" stroke="#a0b8ad"/>`;
+          box(88,mid,132,40,"chapter",(k+1)+" "+title,k+1,undefined,color);
+          points.forEach(([,label],j)=>{
+            const y=top+j*40+20;
+            link(154,mid,180,y,168,color);
+            box(281,y,202,36,"leaf",label,k+1,j,color);
+          });
+          top+=points.length*40+9;
+        });
+        paper.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="0 0 390 '+top+'">'+lines+'</svg>');
+        paper.style.width="390px";paper.style.height=top+"px";
+      }else{
+        paper.innerHTML=wideMap;
+        paper.style.width=W+"px";paper.style.height=H+"px";
+      }
+    }
+    const width=compact?390:W,height=compact?parseInt(paper.style.height):H;
+    const ratio=Math.min(board.clientWidth/width,1.25)*zoom;
     paper.style.transform="scale("+ratio+")";
-    board.style.setProperty("--map-w",W*ratio+"px");
-    board.style.setProperty("--map-h",H*ratio+"px");
+    board.style.setProperty("--map-w",width*ratio+"px");
+    board.style.setProperty("--map-h",height*ratio+"px");
   }
-  new ResizeObserver(size).observe(board);
+  const observer=new ResizeObserver(size);
+  observer.observe(board);size();
   function hide(){
     panel.hidden=true;
     if(selected)selected.removeAttribute("aria-pressed");
@@ -72,6 +111,10 @@ window.studyMindMap=function(root,formulas){
     const picked=only?[points[Number(b.dataset.leaf)]]:points;
     panel.querySelector("strong").textContent="第 "+idx+" 章 · "+(only?picked[0][1]:title);
     const body=panel.querySelector(".mm-body");body.replaceChildren();
+    if(config){
+      for(const [index] of picked)body.append(config.describe(formulas[index]));
+      panel.scrollTop=0;panel.hidden=false;return;
+    }
     const refs=new Set();
     for(const [id,name,keys=[]] of picked){
       keys.forEach(k=>refs.add(k));
@@ -112,9 +155,10 @@ window.studyMindMap=function(root,formulas){
       }
     }
     size();
-  });
+  },{signal:abort.signal});
   document.addEventListener("keydown",e=>{
-    if(e.key!=="Escape"||root.hidden)return;
+    if(e.key!=="Escape"||!root.getClientRects().length)return;
     if(!panel.hidden)hide();else if(root.classList.contains("mm-full"))root.querySelector('[data-tool="full"]').click();
-  });
+  },{signal:abort.signal});
+  return ()=>{observer.disconnect();abort.abort()};
 };
