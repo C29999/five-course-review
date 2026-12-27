@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通信原理 · 期末模拟卷</title>
+<link rel="stylesheet" href="study-math.css">
+<link rel="stylesheet" href="mock.css?v=1">
+</head>
+<body>
+<header>
+  <div class="frame top">
+    <a id="back" href="index.html?calc=formula#comm-calc" title="回到通信原理"></a>
+    <h1>通信原理<span>期末模拟</span></h1>
+    <nav id="tabs" aria-label="选择试卷"></nav>
+    <button id="print" title="打印空白试卷" aria-label="打印空白试卷"></button>
+    <button id="showNav" title="答题卡" aria-label="答题卡"></button>
+  </div>
+</header>
+<div class="frame grid">
+  <main>
+    <div id="title"></div>
+    <section id="result" hidden></section>
+    <div id="questions"></div>
+    <div class="bottom"><button id="up">回到卷首</button><button class="primary" id="finish">交卷</button></div>
+  </main>
+  <aside id="panel">
+    <div class="tools"><b>答题卡</b><span id="count"></span><button id="closeNav" title="收起答题卡" aria-label="收起答题卡"></button></div>
+    <progress id="progress" max="26" value="0"></progress>
+    <nav id="numbers" aria-label="按题号跳转"></nav>
+    <div class="tools timing"><span id="time"></span><button id="timer" title="开始计时"></button></div>
+    <button class="primary" id="action">交卷</button>
+    <div id="saved" role="status"></div>
+  </aside>
+</div>
+<dialog id="confirm">
+  <h2 id="prompt"></h2><p id="note"></p>
+  <form method="dialog"><button value="cancel">取消</button><button class="primary" value="yes" id="yes"></button></form>
+</dialog>
+<script src="katex.min.js"></script>
+<script src="study-icons.js"></script>
+<script src="mock-bank.js?v=1"></script>
+<script src="mock-diagrams.js?v=1"></script>
+<script src="mock.js?v=1"></script>
+</body></html>
