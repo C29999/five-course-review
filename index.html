@@ -740,7 +740,7 @@ summary{display:none!important}
  .focus-item>summary{break-after:avoid}
  .focus-detail{padding:6px 12px}
 }
-</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a6c58'/%3E%3Cpath d='M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27' fill='none' stroke='%23d8ffab' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="stylesheet" href="exam-drawer.css?v=lan1"><link rel="stylesheet" href="comm-hub.css?v=calc1"><link rel="stylesheet" href="signals-hub.css?v=cards4"><link rel="stylesheet" href="comm-figures.css?v=20261224c"><link rel="stylesheet" href="qr-transfer.css?v=qr1"><link rel="stylesheet" href="comm-calc.css?v=order2"><link rel="stylesheet" href="study-math.css?v=learn1"><link rel="stylesheet" href="study-view.css?v=learn1"><link rel="stylesheet" href="study-ai.css?v=agent7"><link rel="stylesheet" href="study-board.css?v=board2"><link rel="stylesheet" href="study-finals.css?v=sg3"></head>
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a6c58'/%3E%3Cpath d='M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27' fill='none' stroke='%23d8ffab' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="stylesheet" href="exam-drawer.css?v=lan1"><link rel="stylesheet" href="comm-hub.css?v=calc1"><link rel="stylesheet" href="signals-hub.css?v=cards4"><link rel="stylesheet" href="comm-figures.css?v=20261224c"><link rel="stylesheet" href="qr-transfer.css?v=qr1"><link rel="stylesheet" href="comm-calc.css?v=order2"><link rel="stylesheet" href="study-math.css?v=learn1"><link rel="stylesheet" href="study-view.css?v=learn1"><link rel="stylesheet" href="study-ai.css?v=pic5"><link rel="stylesheet" href="study-board.css?v=board2"><link rel="stylesheet" href="study-finals.css?v=sg3"></head>
 <body>
 <header><div class="bar">
 <h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0a6c58"/><g stroke="#d8ffab" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27"/></g></svg>五科期末复习</h1>
@@ -1849,7 +1849,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把一个码元想成一辆车，1 bit 想成一箱货。码元速率看每秒发几辆车，信息速率看每秒运几箱货。四电平能分别表示 00、01、10、11，独立等概时每辆车装 2 箱。每秒发 100 辆，就能运 200 箱。</p>
+          <p class="plain"><b>核心知识点</b>　码元速率是每秒传送的码元数，单位 Bd。等概独立的 M 进制码元每个携带 log₂M bit，信息速率等于码元速率乘以 log₂M。</p>
           <p class="cue"><b>考场提示</b>　先用码元数除以秒数，再乘每个码元带的比特数。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一套四电平系统在 5 ms 内发出 30 个码元，各码元独立等概，没有额外开销。求码元速率和信息速率。若码元速率不变，改为独立等概的八电平，每秒多传多少信息？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先算每秒发几辆车。5 ms = 0.005 s，30 ÷ 0.005 = 6000，所以码元速率为 6000 Bd。</p></div><div><b>推算</b><p>再算每辆装几箱。四电平有 4 种状态，每个码元带 log₂4 = 2 bit。八电平每个码元带 log₂8 = 3 bit，每辆车多装 1 箱。</p></div><div><b>作答</b><p>四电平的信息速率为 6000 × 2 = 12000 bit/s。八电平为 6000 × 3 = 18000 bit/s，每秒多传 6000 bit。</p></div></details>
@@ -1869,7 +1869,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　菜市场里两个人隔着摊位说话，背景越吵，就越难听清快速报出的菜价。人声和背景声的功率比对应信噪比。给定带宽后，香农公式算的是理想条件下每秒能可靠传多少信息的上限。说得再快也不代表对方听得全。</p>
+          <p class="plain"><b>核心知识点</b>　加性高斯白噪声信道的容量由带宽和接收信噪比决定。带宽固定时，容量随信噪比的对数增长。公式使用线性功率比。</p>
           <p class="cue"><b>考场提示</b>　信噪比带 dB 先换算，功率比加 1 后再取对数。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一条加性高斯白噪声信道带宽为 5 kHz，接收端信噪比为 20 dB。估算信道容量，并判断能否在这个条件下以 40 kbit/s 可靠传输。已知 log₂101 ≈ 6.66。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>圈出 dB。公式里的 S/N 要用线性功率比，所以先算 10<sup>20/10</sup> = 100，再把 5 kHz 换成 5000 Hz。</p></div><div><b>推算</b><p>香农公式中要先给功率比加 1。C = 5000 × log₂(1 + 100) ≈ 5000 × 6.66 = 33300 bit/s。</p></div><div><b>作答</b><p>容量约为 33.3 kbit/s。40 kbit/s 超过这个上限，在题设条件下无法以该速率把差错概率降到任意小。</p></div></details>
@@ -1889,7 +1889,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把载频想成一面镜子，实消息的频谱在镜子两边各出现一份，这两份就叫上下边带。双边带两份都发，单边带挑一份发。滤波器很难贴着镜面切干净，残留边带就允许另一边多留一点。</p>
+          <p class="plain"><b>核心知识点</b>　AM 含载波和两个边带，DSB-SC 抑制载波，SSB 只保留一个边带，VSB 保留一个边带及另一个边带的部分频谱。</p>
           <p class="cue"><b>考场提示</b>　看到频道能否容纳，先数留了几个边带。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一段低通语音的最高频率是 3 kHz。现有一个 4 kHz 宽的频道，忽略保护带。普通 AM、抑制载波双边带、单边带和保留 0.8 kHz 残余的残留边带，哪些装得下？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先看频道能装多宽。上限为 4 kHz，语音的一个完整边带宽 3 kHz。每种方式都用占用宽度和 4 kHz 比较。</p></div><div><b>推算</b><p>普通 AM 和抑制载波双边带都要装两个边带，共 2 × 3 = 6 kHz。去掉中间那条载波线，左右边界仍在原处。单边带只占 3 kHz，残留边带占 3 + 0.8 = 3.8 kHz。</p></div><div><b>作答</b><p>可选单边带 SSB 和残留边带 VSB，分别还剩 1 kHz 和 0.2 kHz。两种双边带方案均超出 2 kHz。</p></div><figure class="sketch"><canvas data-sketch="20" role="img" aria-label="横轴为正频率，单位 kHz。先标载频 fc，左右各量出 3 kHz。绿色为下边带，紫色为上边带，红线为载波。VSB 的下边带只留 0.8 kHz。图中高度仅作示意。"></canvas><figcaption>横轴为正频率，单位 kHz。先标载频 fc，左右各量出 3 kHz。绿色为下边带，紫色为上边带，红线为载波。VSB 的下边带只留 0.8 kHz。图中高度仅作示意。</figcaption></figure></details>
@@ -1909,7 +1909,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把原频谱想成一张摊开的纸，它从负的最高频率一直铺到正的最高频率。抽样好比每隔一段距离再放一张相同的纸，纸中心之间的距离就是抽样率。两张纸一旦叠在一起，对应的频率成分也会混在一起。</p>
+          <p class="plain"><b>核心知识点</b>　低通信号的理想抽样频率下限为最高频率的两倍。抽样谱以抽样频率为间隔周期复制，副本重叠时发生混叠。</p>
           <p class="cue"><b>考场提示</b>　题目要留空隙，先标出相邻两份频谱的边。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某低通信号的最高频率为 4 kHz。为了让重建滤波器有足够的过渡空间，要求中央频谱和右边第一份副本之间至少空出 2 kHz。抽样率最低应取多少？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先在数轴上画出中央频谱，从 −4 到 +4 kHz。右边副本以 fₛ 为中心，向左也要伸出 4 kHz，所以它的左端是 fₛ − 4 kHz。</p></div><div><b>推算</b><p>两份频谱间的空隙等于右边副本的左端减去中央谱的右端。以 kHz 为单位，空隙是 (fₛ − 4) − 4，至少要等于 2。</p></div><div><b>作答</b><p>解得 fₛ ≥ 10 kHz。取 10 kHz 时，右边副本从 6 kHz 开始，和中央谱的 4 kHz 右端正好隔开 2 kHz。</p></div><figure class="sketch"><canvas data-sketch="27" role="img" aria-label="横轴为频率，单位 kHz。抽样率 10 kHz，中央谱右端在 4，右侧副本左端在 6。中间空出 2 kHz。"></canvas><figcaption>横轴为频率，单位 kHz。抽样率 10 kHz，中央谱右端在 4，右侧副本左端在 6。中间空出 2 kHz。</figcaption></figure></details>
@@ -1929,7 +1929,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　在楼道里连续喊两个数字，前一个数字的回声可能盖住后一个。回声对应前一码元的拖尾，听清后一位的那一刻对应抽样点。即使你这次猜对了，只要回声改变了当时听到的声音，码间串扰就已经存在。</p>
+          <p class="plain"><b>核心知识点</b>　码间串扰是其他码元的波形在当前判决时刻产生的干扰。最坏判决裕量取决于主抽样值、邻码贡献和判决门限。</p>
           <p class="cue"><b>考场提示</b>　固定当前码元，只换邻码，看抽样值会不会变。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">接收端只受前一码元影响。当前发送 ＋2 V，主响应为 1，前一码元的拖尾系数为 0.25。前一位分别是 ＋2 V 和 −2 V，忽略噪声，门限为 0 V。两次读数相差多少？能否据判决结果认定没有串扰？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>目标码元两次都贡献 2×1＝2 V。只有前一位变了，所以把它对当前抽样的影响单独算出来。</p></div><div><b>推算</b><p>前一位为正时加上 2×0.25＝0.5 V，读到 2.5 V。前一位为负时减去 0.5 V，读到 1.5 V。</p></div><div><b>作答</b><p>两次相差 1 V。虽然都在门限上方、都判对了，但当前读数随前一位而变，说明存在码间串扰。</p></div></details>
@@ -1949,7 +1949,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象跑道边每隔一段路有一台相机。队员可以在两台相机之间穿插，但每次拍照时只能让目标队员入镜。相机位置对应整数倍码元周期，别的队员入镜就像邻码贡献不为零。改变码元速率，相机间距也跟着变。</p>
+          <p class="plain"><b>核心知识点</b>　无码间串扰要求总响应在非零整数倍码元间隔处为零，主抽样值非零。等价频域条件为按码元速率平移后的频谱之和为常数。</p>
           <p class="cue"><b>考场提示</b>　先算 T＝1/R<sub>B</sub>，再查所有非零整数倍 T 处的样值。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一个归一化总脉冲响应在 0 时刻等于 1，在 ±0.5 ms 时等于 0.2，在其余所有非零的 0.5 ms 整数倍处为 0。分别以 1 kBd 和 2 kBd 传输，哪种速率满足奈奎斯特第一准则？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先把码元速率换成相邻两次抽样的时间间隔。1 kBd 对应 1 ms，2 kBd 对应 0.5 ms。</p></div><div><b>推算</b><p>每隔 1 ms 抽样，只检查 ±1、±2、±3 ms 等位置，这些点的值全为 0。每隔 0.5 ms 抽样，第一对邻码位置就读到 0.2。</p></div><div><b>作答</b><p>理想定时下，1 kBd 满足无码间串扰条件，2 kBd 不满足。±0.5 ms 处的同一个非零值，在前一种速率下恰好落在两个抽样点之间。</p></div></details>
@@ -1969,7 +1969,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把频响图想成一段平路接着一段下坡。理想截止像走到路边突然掉下去，升余弦把陡边修成缓坡。坡越长，频谱占的地方越宽。原先的截止点就在坡的正中间，从中点到坡底的距离才是多占的带宽。</p>
+          <p class="plain"><b>核心知识点</b>　升余弦滚降系数 α 表示相对最小奈奎斯特带宽的超额带宽，范围为 0 至 1。α 增大时占用带宽增加，时域尾部衰减加快。</p>
           <p class="cue"><b>考场提示</b>　看见滚降起点和终点，先取中点，再算相对增量。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一条升余弦总频响在正频率一侧从 6 kHz 开始下降，到 10 kHz 降为零。求理想截止频率、滚降系数和码元速率。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先找斜坡的中间。两个端点的平均值为 (6＋10)/2＝8 kHz，这就是零滚降时的理想截止频率。</p></div><div><b>推算</b><p>真正多用的带宽为 10−8＝2 kHz。滚降系数要拿多占的部分与原本的 8 kHz 相比，所以 α＝2/8＝0.25。</p></div><div><b>作答</b><p>理想截止频率为 8 kHz，滚降系数为 0.25，码元速率为理想截止频率的两倍，即 16 kBd。</p></div></details>
@@ -1989,7 +1989,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　看一位同学举箭头传话。每次只看箭头朝上还是朝下，就像 2PSK 读当前相位。每次只看他有没有把箭头翻过来，就像 2DPSK 读相位差。要是你把所有箭头都看反了，前后有没有翻转仍然看得出来。</p>
+          <p class="plain"><b>核心知识点</b>　2ASK 改变载波幅度，2FSK 改变载波频率，2PSK 用绝对相位表示比特，2DPSK 用相邻码元的相位差表示比特。</p>
           <p class="cue"><b>考场提示</b>　见到差分先写参考相位，再从左往右标翻转或保持。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某接收机读到的四个码元相位依次为 π、π、0、π，前一个参考相位为 0。若 2PSK 约定 π 表示 1，2DPSK 约定翻相表示 1，分别译出什么？如果连参考相位在内的所有读数都多了 π，会怎样？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>2PSK 直接看每格相位。π、π、0、π 对应 1101。2DPSK 要从前一个参考相位 0 开始，逐格与上一格比较。</p></div><div><b>推算</b><p>四次变化是翻转、保持、翻转、翻转，故差分判决为 1011。所有相位都加 π 后，按 2π 折回，参考变成 π，四格变成 0、0、π、0。</p></div><div><b>作答</b><p>2PSK 的判决从 1101 变成 0010。2DPSK 的判决仍为 1011，因为相邻两个读数都多了同一个角度，相减时正好抵消。</p></div><figure class="sketch"><canvas data-sketch="42" role="img" aria-label="同一串 1101 的四种画法。1 对应有载波、高频、π 相位或翻相。2DPSK 以 0 为参考，相位依次为 π、0、0、π。"></canvas><figcaption>同一串 1101 的四种画法。1 对应有载波、高频、π 相位或翻相。2DPSK 以 0 为参考，相位依次为 π、0、0、π。</figcaption></figure></details>
@@ -2009,7 +2009,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　一张写着数字的纸反复复印，墨点会跟着传下去。换个人先认出数字，再用电脑重新打出来，纸面就干净了。认字对应判决，重新打印对应再生。要是把 8 认成了 3，打印得再清楚，内容也已经错了。</p>
+          <p class="plain"><b>核心知识点</b>　数字通信支持再生中继、纠错编码和数字处理。主要代价是带宽需求和对同步精度的要求。</p>
           <p class="cue"><b>考场提示</b>　遇到再生中继题，先按门限判，再对照原码。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">数字中继器收到的电压低于 1.5 V 就重发 0 V，否则重发 3 V。原先发送的是 3 V、0 V、3 V，到达时变为 2.6 V、0.4 V、1.2 V。写出重发电压，解释再生的作用和局限。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>把 1.5 V 当作分界线，逐次比较收到的电压。中继器每次只在两个标准电平里选一个。</p></div><div><b>推算</b><p>2.6 V 高于门限，恢复为 3 V。0.4 V 低于门限，恢复为 0 V。最后的 1.2 V 也低于门限，却来自原来的 3 V。</p></div><div><b>作答</b><p>重发电压依次为 3 V、0 V、0 V。前两次再生消除了电平偏差，第三次发生误判，单靠再生无法纠正这个错误。</p></div></details>
@@ -2029,7 +2029,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　快递站有几条分拣线，每条线平均每秒能送出多少件，像频带利用率。送错多少件，占全部包裹的几分之几，像差错率。若一袋装好几件，还得分清统计的是错袋还是错件。袋子对应码元，袋里的件对应比特。</p>
+          <p class="plain"><b>核心知识点</b>　有效性用传输速率和频带利用率衡量，可靠性用误码率或误比特率衡量。误码率按码元统计，误比特率按比特统计。</p>
           <p class="cue"><b>考场提示</b>　问有效性就看速率和带宽，问可靠性就数差错。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">甲、乙两条链路都传 20 kbit/s。甲占 5 kHz，乙占 10 kHz。各传一百万比特后，甲错 50 位，乙错 5 位。哪条更省带宽，哪条误比特率更低？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>把两个问题拆开。省不省带宽看每赫兹能传多少比特，传得准不准看每个比特出错的比例。</p></div><div><b>推算</b><p>甲的频带利用率为 20000 ÷ 5000 = 4 bit/(s·Hz)，乙为 20000 ÷ 10000 = 2 bit/(s·Hz)。两条链路总比特数相同，乙的错位数只有甲的十分之一。</p></div><div><b>作答</b><p>甲更省带宽。甲的误比特率为 50/1000000 = 5 × 10⁻⁵，乙为 5/1000000 = 5 × 10⁻⁶，乙的误比特率更低。</p></div></details>
@@ -2049,7 +2049,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象两个人隔着窗户用手电筒传数字。约好亮代表 1、灭代表 0，这叫码型。约好每秒正中间看一眼，这叫定时抽样。玻璃有反光，得定个亮度标准才好分清亮灭，这条分界线就是判决门限。</p>
+          <p class="plain"><b>核心知识点</b>　基带传输链路包括发送滤波器、信道、接收滤波器和抽样判决器。总响应决定码间串扰，接收噪声影响判决可靠性。</p>
           <p class="cue"><b>考场提示</b>　问何时读数就找时钟，问判成几就找门限。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一条基带链路每 2 ms 发送一位，第一位从 0 ms 开始。在每位正中间抽样，电压超过 1 V 判 1，其余判 0。前三次抽样值为 0.2、1.8、0.9 V。写出抽样时刻和判决结果。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先把时间轴分成三格，分别是 0 到 2、2 到 4、4 到 6 ms。题目说在正中间读数，第一眼要等半格。</p></div><div><b>推算</b><p>第一格中点是 1 ms，随后每隔 2 ms 读一次。逐个和门限比较，0.2 低于 1，1.8 高于 1，0.9 仍低于 1。</p></div><div><b>作答</b><p>抽样时刻为 1、3、5 ms，接收端判出的比特序列为 010。</p></div></details>
@@ -2069,7 +2069,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　拿一支笔沿着密密麻麻的调幅波峰描一圈，描出的外轮廓就叫包络。包络检波器只量轮廓离中线多远。调得过深时，本来该落到中线下方的部分被翻了上来，就像只知道离家多远，分不清人在家东边还是西边。</p>
+          <p class="plain"><b>核心知识点</b>　常规 AM 在包络不反相时可用包络检波。DSB-SC 和 SSB 通常采用相干解调，本地载波需与接收载波同步。</p>
           <p class="cue"><b>考场提示</b>　看到包络失真，先找方括号的最小值。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某普通 AM 信号为 [A + m(t)]cos(2πf<sub>ct</sub>)，消息电压最小为 −2 V，最大为 +3 V。要让理想包络检波不发生折叠，A 至少取多少？若取 2.5 V，包络在哪个范围内变化？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>包络读到的是 |A + m(t)|。想让绝对值不改变括号里的数，只需检查最容易跌到零以下的那个时刻。</p></div><div><b>推算</b><p>消息最低为 −2 V，所以 A − 2 ≥ 0，得到 A ≥ 2 V。改取 2.5 V 时，最低点为 2.5 − 2 = 0.5 V，最高点为 2.5 + 3 = 5.5 V。</p></div><div><b>作答</b><p>理想条件下，载波幅度最小为 2 V。取 2.5 V 时，包络范围为 0.5 至 5.5 V，检波后减去 2.5 V 即可恢复消息。</p></div></details>
@@ -2089,7 +2089,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想想降噪耳机。进耳机前，人声功率是背景声的几倍，叫输入信噪比。处理后再比一次，叫输出信噪比。拿后一个数除以前一个数，就知道改善了几倍，这就是制度增益。比较两副耳机前，得看它们原先听到的声音有多吵。</p>
+          <p class="plain"><b>核心知识点</b>　制度增益是解调器输出信噪比与输入信噪比之比。比较不同体制的抗噪性时应统一接收信号功率、噪声谱密度和基带带宽。</p>
           <p class="cue"><b>考场提示</b>　先圈出题目给的是输入信噪比还是接收功率。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">两台接收机的解调器输入信噪比都为 20 dB。一台采用理想相干 DSB-SC 解调，制度增益为 2。另一台采用理想相干 SSB 解调，制度增益为 1。各自的输出信噪比是多少分贝？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>题目已经给了相同的输入信噪比，接收带宽对输入噪声的影响已经算进去了。现在只需看各自的制度增益。</p></div><div><b>推算</b><p>20 dB 对应线性功率比 10² = 100。DSB-SC 解调后是 100 × 2 = 200，SSB 解调后是 100 × 1 = 100。功率比换回分贝用 10log₁₀。</p></div><div><b>作答</b><p>DSB-SC 输出约为 23.01 dB，SSB 输出为 20 dB。功率比翻倍只增加约 3.01 dB。</p></div></details>
@@ -2109,7 +2109,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把食堂每天的客流按钟点对齐，取许多天的平均。每天准点出现的午餐高峰会留下来，像频谱里固定的谱线。哪天突然多来了几桌人，属于围绕平均值的随机起伏，对应连续谱。通信里把一天换成一个码元周期。</p>
+          <p class="plain"><b>核心知识点</b>　独立同分布随机码元的方差决定连续谱，均值与脉冲频谱的码元频率采样值共同决定离散谱。零均值时相应离散谱消失。</p>
           <p class="cue"><b>考场提示</b>　满格矩形码先求平均电平，再用均方值减均值的平方。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">独立双极性不归零码每格保持 ＋2 V 或 −2 V。取正电平的概率从 1/2 变成 3/4，直流谱线和连续谱总面积有什么变化？按双边电压功率谱计算。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先算平均电平。正负等概时平均为 0。调整后每四格平均有三格正、一格负，均值为 2×3/4−2×1/4＝1 V。</p></div><div><b>推算</b><p>每格都保持满格，平均波形是常数，离散谱只可能出现在直流处。直流谱线面积等于均值平方，从 0 增至 1 V²。正负两种电平平方都是 4 V²，所以总面积始终为 4 V²。</p></div><div><b>作答</b><p>连续谱总面积等于总面积减去直流谱线面积，从 4 V² 降到 3 V²。总功率没变，规则的成分多了，随机起伏就少了。</p></div></details>
@@ -2129,7 +2129,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　猜一张藏在 8 个盒子里的卡片，假设每个盒子机会一样。每问一次“在左半边吗”，都能排除一半，问三次就能锁定位置。一次这样的是非判断带来 1 bit，知道卡片在哪个盒子就获得了 3 bit 的信息。</p>
+          <p class="plain"><b>核心知识点</b>　事件的自信息量等于其发生概率以 2 为底的负对数，单位 bit。概率越小，自信息量越大。</p>
           <p class="cue"><b>考场提示</b>　问某个结果有多少信息，先把它的概率取倒数。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一台机器每天启动时，亮黄灯的概率为 1/8，亮红灯的概率为 1/32。今天看到红灯，比看到黄灯多获得多少信息？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>问的是看到某一种灯时的信息量，分别用 I = log₂(1/p) 计算。</p></div><div><b>推算</b><p>黄灯出现的概率是 1/8，信息量为 log₂8 = 3 bit。红灯更少见，信息量为 log₂32 = 5 bit。</p></div><div><b>作答</b><p>红灯比黄灯多提供 5 − 3 = 2 bit 的信息。这里比较的是两个结果各自的自信息量。</p></div></details>
@@ -2149,7 +2149,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　算平均饭钱时，常吃的套餐对结果影响大，偶尔吃一次的大餐影响小。算信源熵也一样。每种套餐的价格好比这个符号的自信息量，点它的概率就是权重。把每种价格乘上各自的概率再加起来，就得到平均值。</p>
+          <p class="plain"><b>核心知识点</b>　离散信源熵是各符号自信息量的概率加权平均。M 个符号等概时熵最大，为 log₂M bit/符号。</p>
           <p class="cue"><b>考场提示</b>　看见“平均每个符号”，给每个信息量乘上对应概率。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">食堂叫号屏每次独立显示甲、乙、丙三个窗口之一，概率分别为 1/2、1/4、1/4。平均每次显示提供多少信息？每分钟显示 40 次，平均每分钟提供多少信息？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>题目问“平均每次”，先算三个窗口各自出现时的信息量，再按出现的概率加权。</p></div><div><b>推算</b><p>甲提供 log₂2 = 1 bit，乙、丙各提供 log₂4 = 2 bit。甲出现得更频繁，计算时它占一半权重。</p></div><div><b>作答</b><p>H = 1/2 × 1 + 1/4 × 2 + 1/4 × 2 = 1.5 bit/次。每分钟的平均信息量为 40 × 1.5 = 60 bit。</p></div></details>
@@ -2169,7 +2169,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象雨均匀落在一排水槽里。每米槽一分钟接到的水量相同，像白噪声每赫兹的功率相同。槽的宽度对应通带宽度，接到的总水量对应噪声功率。至于噪声幅度是不是高斯分布，要另外看幅度出现的概率。</p>
+          <p class="plain"><b>核心知识点</b>　高斯描述噪声的幅度概率分布，白噪声描述平坦的功率谱密度。滤波后的噪声功率为输出功率谱密度在全频域的积分。</p>
           <p class="cue"><b>考场提示</b>　谱密度乘通带宽度，先看给的是单边谱还是双边谱。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某接收机的输入白噪声单边功率谱密度为 3 nW/Hz。单位增益理想低通滤波器的截止频率从 4 kHz 降到 1 kHz。输出噪声功率减少了多少？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>题目给的是单边谱，只算正频率。截止频率降低后，少接收了 4000 − 1000 = 3000 Hz 范围内的噪声。</p></div><div><b>推算</b><p>每赫兹有 3 nW 噪声功率。原来共 3 × 4000 = 12000 nW，现在共 3 × 1000 = 3000 nW。</p></div><div><b>作答</b><p>噪声功率减少 9000 nW，即 9 μW，降到原来的四分之一。</p></div></details>
@@ -2189,7 +2189,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　每隔一分钟量一次室温，这个固定间隔就对应抽样。把 23.6 度记成最接近的整度 24 度，对应量化。再把温度计上的档位编号写成一串 0 和 1，对应编码。最后要传多少比特，就看一秒量几次、一次写几位。</p>
+          <p class="plain"><b>核心知识点</b>　PCM 编码依次进行抽样、量化和二进制编码。每样值编码 n 位时，单路无码流开销的比特率为抽样率乘以 n。</p>
           <p class="cue"><b>考场提示</b>　先找能装下所有档位的最小位数，再数样点。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">两支麦克风各自每秒抽样 8000 次，每个样点有 100 个可选量化级。若用尽可能短的定长二进制码，连续录制 5 秒，两路合计至少要存多少字节？忽略文件头，所有比特紧密排列。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>100 个量化级要分配 100 种不同码字。6 位只能写出 64 种，7 位可写出 128 种，所以每个样点需要 7 bit。</p></div><div><b>推算</b><p>一支麦克风 5 秒得到 8000 × 5 = 40 000 个样点。两支共有 80 000 个样点，每个样点都要单独写 7 位，共 560 000 bit。</p></div><div><b>作答</b><p>每字节含 8 bit，合计 560 000 ÷ 8 = 70 000 字节。题目允许紧密排列，因此无需给每个样点再补一位。</p></div></details>
@@ -2209,7 +2209,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象一格时间里举一次牌。红牌表示 1，蓝牌表示 0，对应正、负两个电平。举半格就放下是归零，举满一格是不归零。放下牌的空当只用来分开两次动作，不会凭空多出第三种消息。</p>
+          <p class="plain"><b>核心知识点</b>　单极性码使用零与同一极性的电平，双极性码使用正负电平。归零码在码元结束前回到零电平，非归零码保持到码元边界。</p>
           <p class="cue"><b>考场提示</b>　先看正负，再看何时归零，最后数每格传几位。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">每个码元长 8 μs。第一格前 4 μs 为 −2 V，后 4 μs 为 0 V，第二格前 4 μs 为 ＋2 V，后 4 μs 为 0 V。约定正脉冲表示 1。判断码型、占空比和比特率。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先看电平。这里既有负脉冲又有正脉冲，所以是双极性。先负后正，对应 01。</p></div><div><b>推算</b><p>再看每格里脉冲占了多久。4 μs 后就回到零，占整格的 4/8＝50%。每格只有正负两种选择，一次传 1 bit。</p></div><div><b>作答</b><p>这是双极性半占空归零码。比特率为 1/(8×10⁻⁶)＝125000 bit/s，即 125 kbit/s。</p></div></details>
@@ -2229,7 +2229,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　收音机附近有好几个电台的信号，转动旋钮就能挑出其中一个。每个电台占用的那段频率是通带，调台对应选频，把选中的高频信号还原成声音对应解调。数字通信还要按节拍读出一串 0 和 1。</p>
+          <p class="plain"><b>核心知识点</b>　基带系统直接传送基带脉冲。频带系统通过调制把基带频谱搬移至载频附近，接收端解调后判决。</p>
           <p class="cue"><b>考场提示</b>　先分清干扰频段、载波相位和抽样时刻。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某数字接收机先用带通滤波器选出目标信号，再进行相干解调和抽样判决。若附近另有一个很强的邻频电台，同时本地载波相位和抽样时刻都可能有偏差，三个问题分别应由哪个环节处理？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先看干扰来自哪里。邻频电台占的是另一段频率，前端带通滤波器要保留目标频段并压低邻频信号。</p></div><div><b>推算</b><p>相干解调要有对得准的本地载波，频率和相位偏差由载波恢复环节跟踪。每个码元何时读数由位同步环节决定。</p></div><div><b>作答</b><p>卷面可按顺序写成三组对应关系。邻频干扰靠带通选频，载波相位偏差靠载波恢复，抽样时刻偏差靠位同步。</p></div></details>
@@ -2249,7 +2249,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　挑调制方式像选快递。包裹能不能装进柜子，看的是带宽够不够。送同样多的东西要花多少运费，像达到同一误码率需要多少能量。收货时要不要专门的设备，对应接收机的实现复杂度。</p>
+          <p class="plain"><b>核心知识点</b>　同码元速率、矩形脉冲条件下，2ASK 与 2PSK 的主瓣带宽相同，2FSK 还受两载频间隔影响。比较误码率需统一能量和检测方式。</p>
           <p class="cue"><b>考场提示</b>　先对齐接收方式和目标误码率，再用 P＝E<sub>b</sub> R<sub>b</sub> 算功率。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">在等概比特、加性白高斯噪声和理想相干接收条件下，达到相同目标误码率时，正交 2FSK 所需的平均每比特能量是 8 μJ。相干 2PSK 需要多少？两者都以 100 kbit/s 发送，平均信号功率各是多少？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>题目要求误码率相同，噪声谱密度也相同。相干正交 2FSK 的公式为 Q(√γ)，相干 2PSK 为 Q(√(2γ))，其中 γ＝E<sub>b</sub>/N₀。要让 Q 函数值相同，根号里的数就要相同。</p></div><div><b>推算</b><p>因此 2PSK 每比特只需 8/2＝4 μJ。功率等于每比特能量乘每秒发送的比特数，100 kbit/s 就是每秒 100000 bit。</p></div><div><b>作答</b><p>相干正交 2FSK 的平均信号功率为 8×10⁻⁶×100000＝0.8 W，相干 2PSK 为 0.4 W。相同条件下后者节省一半信号功率，约为 3 dB。</p></div></details>
@@ -2269,7 +2269,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　寄快递时，寄件人像信源，打包发货像发送设备，运输路线像信道，拆包验货像接收设备，最后用上东西的人像信宿。路上遇到颠簸好比噪声，它会影响包裹，但不用给它另排一个收发站。</p>
+          <p class="plain"><b>核心知识点</b>　信源、发送设备、信道、接收设备和信宿组成通信链路。信道引入衰减和失真，加性噪声叠加于接收信号。</p>
           <p class="cue"><b>考场提示</b>　先写谁发、谁用，再补中间的设备和传输路径。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">老师对着无线话筒讲话，后排同学通过接收机和音箱听课。只考虑话筒到接收机之间的无线传输，请写出系统的五个环节，并标出邻近电台的干扰。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先找最初说话的老师和最终听课的同学，把两人放在框图两端。</p></div><div><b>推算</b><p>话筒和发射器把声音变成无线电信号，空间提供传输路径，接收机和音箱把收到的信号还原成声音。</p></div><div><b>作答</b><p>信源老师 → 发送设备无线话筒及发射器 → 无线信道 → 接收设备接收机及音箱 → 信宿同学。邻台干扰从侧面画箭头指向信道。</p></div></details>
@@ -2289,7 +2289,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把两个站之间的通信想成一条路。只能从甲开到乙是单工。独木桥两头都能过车，但得轮流放行，像半双工。双向各有一条车道，可以同时对开，像全双工。路上暂时没有来车，也不会改变这条路的通行规则。</p>
+          <p class="plain"><b>核心知识点</b>　单工仅允许单向传输，半双工允许双向交替传输，全双工允许双向同时传输。</p>
           <p class="cue"><b>考场提示</b>　圈出“允许同时”或“必须轮流”，按允许的方式判断。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">甲、乙两台电脑之间有独立的发送和接收线路，允许双方同时传文件。实测前 10 秒只有甲发送，后 10 秒只有乙发送。能否据此判为半双工？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先找题目写明的设备能力，双方都能发，并且允许同时发。</p></div><div><b>推算</b><p>这次传文件碰巧分了先后。假如乙在第 5 秒开始发送，线路也允许甲继续发，因此双方无须等对方停下。</p></div><div><b>作答</b><p>应判为全双工。实际记录中的轮流发送不足以证明设备只能交替收发。</p></div></details>
@@ -2309,7 +2309,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　听音乐时，朋友忽大忽小地拧音量旋钮，乐声跟着变，像信号乘上一个变化的系数。旁边电扇的嗡嗡声直接混进耳朵，像加性干扰。把音乐暂停，音量旋钮怎么拧都没有乐声，电扇声却还在。</p>
+          <p class="plain"><b>核心知识点</b>　乘性干扰表现为信道增益或相位随时间变化，加性干扰直接叠加于有用信号。两者在接收信号模型中的作用不同。</p>
           <p class="cue"><b>考场提示</b>　先找乘在原信号前的系数，比较功率时把幅度比平方。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某接收端在两次测试中收到的信号分别为 0.8x(t) + n(t) 和 0.2x(t) + n(t)。两次发射波形相同，噪声功率不变。变化的是哪一项？第二次接收的有用信号功率是第一次的几分之几？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>找出谁和原波形 x(t) 相乘。它的系数从 0.8 变成 0.2，说明信道对有用信号的幅度增益变小。</p></div><div><b>推算</b><p>第二次的有用信号幅度是第一次的 0.2 ÷ 0.8 = 1/4。相同负载下，功率与幅度的平方成正比。</p></div><div><b>作答</b><p>发生变化的是乘性因子。第二次的有用信号功率为第一次的 (1/4)² = 1/16，加性噪声的功率保持不变。</p></div></details>
@@ -2329,7 +2329,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象两个人沿圆形跑道跑步，一个人匀速跑作参照。另一个人领先了多少角度，就是附加相位。两人每秒多跑或少跑多少圈，就是频偏。调相让消息决定领先多少，调频让消息决定每秒多跑多少圈。</p>
+          <p class="plain"><b>核心知识点</b>　FM 的瞬时频偏与调制信号成正比，PM 的瞬时相偏与调制信号成正比。瞬时角频率等于总相位对时间的导数。</p>
           <p class="cue"><b>考场提示</b>　消息保持恒定时，看固定的是角度还是转速。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">同一个恒为 +2 V 的信号分别送入调相器和调频器。调相灵敏度为 0.5 rad/V，调频灵敏度为 100 Hz/V。在电压保持不变的 10 ms 内，哪一个会持续偏离载频？偏离多少？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先看单位。调相器的灵敏度乘电压得到角度，调频器的灵敏度乘电压得到频率。只讨论电压平稳的这段时间。</p></div><div><b>推算</b><p>调相的附加相位固定为 0.5 × 2 = 1 rad。领先的角度保持不动，频偏就是零。调频的频偏固定为 100 × 2 = 200 Hz，每秒比参照多转 200 圈。</p></div><div><b>作答</b><p>只有调频波持续比载频高 200 Hz，10 ms 内多转 200 × 0.01 = 2 圈。调相波保持 1 rad 的固定相位差，瞬时频率等于载频。</p></div></details>
@@ -2349,7 +2349,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把调频信号想成在路中央左右滑行的人。离中线最远的距离对应最大频偏，左右摆动的快慢对应调制频率。估算整条路要留多宽，卡森公式会在最远处左右再各留一段余量，最后把左右两半合起来。</p>
+          <p class="plain"><b>核心知识点</b>　最大频偏 Δf 是瞬时频率与载频之差的最大绝对值。单音调频指数 β 为最大频偏与调制频率之比。卡森公式估算调频信号的占用带宽。</p>
           <p class="cue"><b>考场提示</b>　带宽反求频偏，先除以二，再减音频频率。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一条频道宽 50 kHz，要传送频率为 5 kHz 的单音调频信号。按卡森公式估算，最大频偏最多可设为多少？对应的调频指数是多少？忽略保护带。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>这次给的是总带宽，要求反推频偏。卡森公式 B ≈ 2(Δf + fₘ) 中，括号里只占频道的一半。</p></div><div><b>推算</b><p>频道左右各可用 50 ÷ 2 = 25 kHz。每侧先给调制音频留出 5 kHz，频偏还可用 25 − 5 = 20 kHz。</p></div><div><b>作答</b><p>按卡森公式估算，最大频偏上限约为 20 kHz，调频指数为 20 ÷ 5 = 4。调频指数没有单位。</p></div></details>
@@ -2369,7 +2369,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　拿尺子量长度，只许报最近的刻度。相邻刻度的距离就是量化步长，报出来的数和真值之差就是量化误差。最倒霉时刚好差半格，平时往往小一些。算噪声功率时，要把许多误差分别平方再求平均。</p>
+          <p class="plain"><b>核心知识点</b>　均匀量化间隔等于量化范围除以量化级数。无过载且误差服从均匀分布时，量化噪声功率为量化间隔平方的十二分之一。</p>
           <p class="cue"><b>考场提示</b>　求最大误差看半格，求噪声均方值看步长的平方。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">两个均匀量化器都覆盖 −1.28 V 至 +1.28 V，分别用 8 位和 9 位编码。按每格中点重建且没有过载。求两个步长和最大误差，并估算后者的量化噪声均方值是前者的几分之几。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>总量程为 1.28 − (−1.28) = 2.56 V。8 位可以分成 256 格，9 位可以分成 512 格，第二把尺子的刻度密了一倍。</p></div><div><b>推算</b><p>8 位步长为 2.56 ÷ 256 = 0.01 V，即 10 mV，最大误差为 5 mV。9 位步长为 5 mV，最大误差为 2.5 mV。</p></div><div><b>作答</b><p>按均匀误差模型，噪声均方值约为 Δ²/12。两者相除时 12 抵消，所以 9 位的噪声均方值约为 8 位的 (5/10)² = 1/4。</p></div></details>
@@ -2389,7 +2389,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　用一把最小格为 1 厘米的尺子量桌子，差几毫米影响很小。用它量一张纸的厚度，读数就很可能是零。均匀量化的每一格一样宽，声音越轻，能用上的格子越少，细微的音量变化就越容易被抹掉。</p>
+          <p class="plain"><b>核心知识点</b>　均匀量化的绝对量化间隔固定，输入幅度减小时相对误差增大，信号量化噪声比降低。非均匀量化对小幅度信号采用较小间隔。</p>
           <p class="cue"><b>考场提示</b>　先画离零最近的两个分界点，看看小信号落在哪一格。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一台录音设备的均匀量化步长为 10 mV，最靠近零的三个重建电平为 −10、0、+10 mV，每次取最近电平。有人轻声说话时，连续三个样值为 −3、+1、+4 mV。录下来的电平分别是多少？把输入先放大 4 倍再量化会怎样？假设不会过载。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先找零电平管多宽。它与相邻电平的中点在 −5 和 +5 mV，三个原始样值都落在里面，所以全被记成 0 mV。</p></div><div><b>推算</b><p>放大 4 倍后得到 −12、+4、+16 mV。最近的量化电平依次为 −10、0、+20 mV。若还原时再除以 4，就得到 −2.5、0、+5 mV。</p></div><div><b>作答</b><p>原来三个输出完全一样，放大后能分出三种电平。这样等效到输入端的步长缩小为 10 ÷ 4 = 2.5 mV，代价是可容纳的输入峰值也会缩小。</p></div></details>
@@ -2409,7 +2409,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把 A 律码字当成一张座位票。第一位告诉你在正区还是负区，接下来的三位找大排，最后四位找排里的座位。每排都有 16 个座位，但越往外座位越宽。译码时要先查这一排的起点和座宽，再找座位中心。</p>
+          <p class="plain"><b>核心知识点</b>　A 律 13 折线 PCM 通常采用 8 位码字，包括 1 位极性码、3 位段落码和 4 位段内码。每个段落含 16 个量化间隔。</p>
           <p class="cue"><b>考场提示</b>　译码先拆成一位、三位、四位，算完中点再加符号。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">收到 A 律 8 位自然码 0 100 0011，极性位 0 代表负值，码字未经位翻转。段号与段内编号从 0 开始，段号 4 对应的幅值范围为 [128, 256)，段内均分 16 格。求按格子中点译出的样值。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>按 1 位、3 位、4 位拆开。首位 0 先记下负号，100 是二进制的 4，0011 是十进制的 3，表示从第 0 格开始数到第 3 格。</p></div><div><b>推算</b><p>这一段总宽 256 − 128 = 128 个单位，每格宽 128 ÷ 16 = 8 个单位。编号 3 的格子从 128 + 3 × 8 = 152 开始，到 160 结束。</p></div><div><b>作答</b><p>格子中点为 (152 + 160) ÷ 2 = 156。最后补回极性位给出的负号，译出的样值为 −156 个最小单位。</p></div></details>
@@ -2429,7 +2429,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象每天都有很多人从一扇自动门经过，把监控画面按开门时刻叠起来。门开得够大，路过时不容易碰边。眼图的竖向空隙对应能容忍多少电压扰动，横向空隙对应时钟早一点或晚一点还有多少余地。</p>
+          <p class="plain"><b>核心知识点</b>　眼图由多个码元波形按时钟周期重叠得到。眼高反映噪声容限，眼宽反映定时容限，最佳抽样时刻通常对应最大垂直开口。</p>
           <p class="cue"><b>考场提示</b>　题里给伏特就看眼高，给时间偏差就看眼宽。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">接收机的抽样时钟最多会提前或推迟 3 ns。眼图甲的开口高 1.2 V、宽 4 ns，眼图乙高 0.8 V、宽 10 ns。抽样时刻都放在各自水平开口的正中间。只考虑定时误差，应该选哪一个？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>题目只问时钟早晚的影响，先看单位是 ns 的眼宽。抽样点在正中间，向左和向右各能用一半。</p></div><div><b>推算</b><p>甲最多容许偏移 4/2＝2 ns，时钟偏移 3 ns 时会越界。乙最多容许偏移 10/2＝5 ns，偏移 3 ns 后还有 2 ns 余量。</p></div><div><b>作答</b><p>选乙。它能覆盖 ±3 ns 的定时误差。甲的眼高更大，说明它在幅度方向更有余量，却解决不了这里的定时问题。</p></div></details>
@@ -2449,7 +2449,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　电影院里只报第几排，没法找到唯一的座位，还得报第几号。QAM 也用两个数确定一个点，横坐标叫 I，纵坐标叫 Q。它们各自有几种选择，就把两个选择数相乘，得到一共能区分多少个星座点。</p>
+          <p class="plain"><b>核心知识点</b>　QAM 用两路正交载波的幅度组合表示码元。星座点坐标为同相分量 I 和正交分量 Q，最小欧氏距离影响判决性能。</p>
           <p class="cue"><b>考场提示</b>　先按题意切分比特，再分别查 I、Q 两列。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某 16QAM 系统规定 I、Q 两轴都用 00、01、11、10 分别表示 −3、−1、＋1、＋3。每组前两位给 I，后两位给 Q。发送 0110 和 1100 时，两个星座点分别在哪个象限？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先把第一组拆为 01 和 10。按题目给的表，01 对应 −1，10 对应 ＋3，所以第一点是 (−1,＋3)。</p></div><div><b>推算</b><p>第二组拆为 11 和 00。11 对应 ＋1，00 对应 −3，所以第二点是 (＋1,−3)。映射顺序由题目决定，不能直接把两位当普通二进制整数。</p></div><div><b>作答</b><p>第一点横负纵正，在第二象限。第二点横正纵负，在第四象限。两点关于原点对称，振幅相同，相位相差 π。</p></div></details>
@@ -2469,7 +2469,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　在山谷里喊话，上一句话的回声可能拖到下一句开头。OFDM 把下一段的末尾复制一小截放到开头，让回声落在这段可以丢掉的时间里。这一小截叫循环前缀。留得越长，能挡住的回声越晚，但传新数据的时间占比也越小。</p>
+          <p class="plain"><b>核心知识点</b>　OFDM 采用相互正交的子载波并行传输。基本子载波间隔为有效符号时长的倒数，循环前缀降低多径影响并引入时间开销。</p>
           <p class="cue"><b>考场提示</b>　先用最大时延差筛前缀，再用有效时长除以总时长。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某 OFDM 链路的有效符号时长为 40 μs，最晚回波比最早到达的信号晚 6 μs。可选循环前缀为 4、8、12 μs。假设同步准确，选哪一个既能覆盖回波，又能尽量少占时间？有效时间占比是多少？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>最晚的回波多走了 6 μs，前缀至少要覆盖这段时间。4 μs 太短，8 μs 和 12 μs 都够用。</p></div><div><b>推算</b><p>题目还要求尽量少占时间，所以取 8 μs。一个完整符号要发 40＋8＝48 μs，其中只有 40 μs 是有效部分。</p></div><div><b>作答</b><p>应选 8 μs，时间利用率为 40/48≈83.3%。若改用 12 μs，利用率会降到 40/52≈76.9%。</p></div></details>
@@ -2489,7 +2489,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　假设两把密码锁的正确密码只差一位，手一滑就可能把一个有效密码输成另一个。要是它们相差五位，输错一两位时还能看出原来想输哪一个。两个码字逐位比较，有几处不同，汉明距离就是几。</p>
+          <p class="plain"><b>核心知识点</b>　汉明距离为两等长码字对应位不同的个数。最小码距为 d 时，最多可检出 d−1 位错误，或纠正不超过 (d−1)/2 向下取整的位错误。</p>
           <p class="cue"><b>考场提示</b>　求最小距离就比合法码字，求译码结果就拿收到的串逐个比。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一组编码只有 000000、111000、000111、111111 四个合法码字。求最小汉明距离。若只错一位，收到 101000 时应还原成哪个码字？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>把每个码字分成前后三位。每一组只能是 000 或 111，所以换掉一组就差 3 位，两组都换就差 6 位。</p></div><div><b>推算</b><p>最小距离为 3，能保证纠正 1 位错。把 101000 与四个合法码字逐个比较，距离依次为 2、1、5、4。</p></div><div><b>作答</b><p>最近的合法码字是 111000。应把收到序列的第 2 位从 0 改回 1，其余五位保持不变。</p></div></details>
@@ -2509,7 +2509,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　奇偶校验像老师只记住全班人数是单数还是双数。少来一个人就能察觉，少来两个可能看不出来，也没法指出谁没来。重复码像让三个人各抄一遍同一个字，按多数意见还原，前提是抄错的人没占多数。</p>
+          <p class="plain"><b>核心知识点</b>　单个奇偶校验位能检出奇数位错误，不能定位错误。二进制奇数次重复码可采用多数判决译码。</p>
           <p class="cue"><b>考场提示</b>　把校验位一起数，发现奇偶性不对后再问能否定位。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">收到一个带偶校验的五位码字 11001，末位为校验位。假设传输中恰好翻转了一位。能否只凭校验结果确定错的是哪一位？请举出两个可能的原码字。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>把校验位也算进去，11001 里共有 3 个 1。偶校验要求总数为偶数，所以接收端能发现有错。</p></div><div><b>推算</b><p>假如错在第 1 位，改回后是 01001，有 2 个 1。假如错在末位，改回后是 11000，也有 2 个 1。两种情况都满足偶校验。</p></div><div><b>作答</b><p>单个偶校验位能检出这次一位错误，却不能定位它。01001 和 11000 都可能是原码字，因此不能直接把末位改掉。</p></div></details>
@@ -2529,7 +2529,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　室友隔着操场冲你喊“明天停课”。这句话是消息，你终于知道明天不用到教室，消除的那份疑惑对应信息。声音要传到耳朵，得靠空气里的声波，这个能测到的物理变化就是信号。</p>
+          <p class="plain"><b>核心知识点</b>　消息是待传送的内容，信息是消息中对不确定性的消除量，信号是承载消息的物理量。</p>
           <p class="cue"><b>考场提示</b>　看到三个名词，依次问说了什么、知道了什么、靠什么传。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">小林用手电筒给同伴报平安。两人约好闪三下代表“已安全到达”。同伴看到灯闪三下后，消息、信息和信号分别是什么？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先找双方事先约好的表达方式，再想同伴看完后知道了什么。</p></div><div><b>推算</b><p>闪三下是约好的报文形式。同伴看懂它，便消除了对小林是否安全到达的疑问。眼睛实际接收到的是亮暗变化的光。</p></div><div><b>作答</b><p>消息为表示“已安全到达”的三闪报文，信息为小林已平安到达这一事实，信号为随时间明暗变化的光。</p></div></details>
@@ -2549,7 +2549,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　想象用灯光给对面报水位。灯能跟着水位一点点变亮，亮度就连续地代表水位，这像模拟通信。若事先只约好暗、中、亮三档，对面每次只判断属于哪一档，这像数字通信。关键在于约定怎样用亮度传消息。</p>
+          <p class="plain"><b>核心知识点</b>　模拟通信中承载消息的参量连续取值，数字通信中相应参量离散取值。模拟信源经数字化后可由数字通信系统传输。</p>
           <p class="cue"><b>考场提示</b>　圈出携带消息的参量，数一数它有几种允许状态。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一支测温探头用 0～5 V 连续表示 0～100 ℃，另一支只用低、高两种电平报告温度是否超过 60 ℃。各属于哪种通信？收到高电平能知道具体温度吗？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>看传温度的电压可以连续变化，还是只能从几个约定状态中选一个。</p></div><div><b>推算</b><p>第一支的电压随温度连续改变。第二支只报告“超温”或“未超温”，61 ℃ 和 80 ℃ 都可能给出高电平。</p></div><div><b>作答</b><p>第一支采用模拟通信，第二支采用二进制数字通信。高电平只能说明温度超过 60 ℃，无法据此确定温度数值。</p></div></details>
@@ -2569,7 +2569,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　把频率轴想成一排地砖，每块砖宽度等于抽样率的一半。带通信号占的那一小段频率就像一只鞋。鞋比砖短，也可能踩在两块砖的接缝上。挑抽样率时，要让整只鞋落在同一块砖里，离两边还留点距离。</p>
+          <p class="plain"><b>核心知识点</b>　带通抽样允许抽样率低于最高频率的两倍，但周期复制后的正负频带不得重叠。抽样率须满足指定频带对应的可用区间。</p>
           <p class="cue"><b>考场提示</b>　给了候选抽样率，就查它的一半的整数倍会不会穿过频带。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">某实带通信号的正频带为 12 至 14 MHz，另有对应的负频带。现有两档抽样率 8.5 MHz 和 10 MHz。哪一档能让整个正频带落在同一个半抽样率区间内？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>把两档抽样率各除以 2，得到分界线间距 4.25 MHz 和 5 MHz。分别找出靠近 12 至 14 MHz 的分界线。</p></div><div><b>推算</b><p>第一档有一条线在 3 × 4.25 = 12.75 MHz，正好切进信号频带。第二档相邻两条线在 2 × 5 = 10 MHz 和 3 × 5 = 15 MHz，整个频带都夹在它们之间。</p></div><div><b>作答</b><p>选 10 MHz。信号下端距左边界 2 MHz，上端距右边界 1 MHz。8.5 MHz 虽已高于两倍带宽 4 MHz，仍会发生混叠。</p></div></details>
@@ -2589,7 +2589,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　在楼道里对着传声管说话，声音沿管子走。隔着操场喊话，声音在空中散开。这两条路线能帮你记住信道的分类。网线和光纤给信号规定了传播路线，属于有线信道。无线电波在空间里传播，属于无线信道。</p>
+          <p class="plain"><b>核心知识点</b>　有线信道依靠导线或光纤等导向介质传输，无线信道依靠电磁波在空间传播。</p>
           <p class="cue"><b>考场提示</b>　遇到多段路线，先按中转设备分段，再找每段的介质。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">一场球赛的画面先通过同轴电缆从摄像机传到转播车，再从转播车通过卫星送到电视台。请分别判断两段信道的类别，并给出理由。</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>转播车是两段传输的交接点，先把路线从这里分开。</p></div><div><b>推算</b><p>摄像机到转播车有同轴电缆引导信号。转播车到卫星、卫星到电视台的电波都在空间中传播。</p></div><div><b>作答</b><p>第一段是有线信道，第二段是无线信道。分类依据是每一段信号所走的传播路径。</p></div></details>
@@ -2609,7 +2609,7 @@ summary{display:none!important}
           <span class="learnt" hidden>已掌握</span>
          </summary>
          <div class="focus-detail">
-          <p class="plain"><b>大白话</b>　晚上录音，耳机里有持续的沙沙声，又偶尔传来窗外的汽车喇叭声。问声音从哪里来，就是按来源分类。问它一直响、突然响，还是只占一小段频率，就是看波形和频谱。两种问法可以用在同一个干扰上。</p>
+          <p class="plain"><b>核心知识点</b>　噪声按来源可分为内部噪声与外部噪声，按波形特征可分为起伏噪声、脉冲噪声和单频噪声。</p>
           <p class="cue"><b>考场提示</b>　来源看谁产生，波形看怎样出现，两个角度分别答。</p>
           <h4>跟着做一道</h4><p class="exam-prompt">雷雨天，收音机里不时出现和闪电同时发生的短促爆裂声，每次只持续很短时间。按来源、按时间特征各属于哪类干扰？仅凭这两条线索能判定它是高斯白噪声吗？</p>
           <details class="walk" open><summary>分步解析</summary><div><b>读题</b><p>先看声音何时出现。它与闪电同步，题目给出的源头是收音机外部的自然放电。</p></div><div><b>推算</b><p>再看每次持续多久。短时间突然出现的尖峰符合脉冲干扰的特点。题目没有提供幅度分布和功率谱密度。</p></div><div><b>作答</b><p>按来源属于外部自然干扰，按时间特征属于脉冲干扰。现有条件不足以判为高斯白噪声。</p></div></details>
@@ -4077,7 +4077,7 @@ end</code></pre></details><div class="trail"><button class="route" data-visit="2
  end
 endmodule</code></pre></details><div class="trail"><button class="route" data-visit="18">D 与 JK 触发器 →</button></div></article></div><div class="mini-list"></div></div><div class="refs" data-pane="ref"><article data-card><h4>本课资料范围</h4><p>依据第 2、3、5 章及实验二、三、六、七共 7 份课件和 mux4_1.v、test_mux4_1.v。页码按各自课件从 1 开始计数。</p></article><article data-card><h4>第 2 章　EDA 技术概述 · 36 页</h4><p>第 18–28 页梳理设计流程。第 36 页的 6 个问题适合闭卷复述。</p><button class="route" data-visit="3">回到这节课 →</button></article><article data-card><h4>第 3 章　可编程逻辑器件 · 51 页</h4><p>第 9–27 页对照阵列，第 30–45 页对照 CPLD 与 FPGA。第 51 页有 6 题。</p><button class="route" data-visit="4">回到这节课 →</button></article><article data-card><h4>第 5 章　Verilog HDL 语法与要素 · 233 页</h4><p>第 12–57 页学会读数、声明与运算。第 60–125 页看结构与赋值。第 126–203 页练条件、循环与设计。第 204–230 页读测试平台。最后 3 页有 21 题。</p><button class="route" data-visit="6">回到这节课 →</button></article><article data-card><h4>实验二　选择器 · 15 页</h4><p>配套 mux4_1.v 是门级描述，test_mux4_1.v 以 5 ns 为间隔修改选择信号。延伸到八选一和全加器。</p><button class="route" data-visit="12">回到这节课 →</button></article><article data-card><h4>实验三　译码、编码与投票 · 15 页</h4><p>第 3 页检查低有效和使能。第 9–11 页看高位优先。第 14–15 页检查 4 票是否通过。</p><button class="route" data-visit="14">回到这节课 →</button></article><article data-card><h4>实验六　触发器与寄存器 · 13 页</h4><p>第 4–5 页看 JK，第 9 页看同步复位，第 12–13 页练移位和加载。</p><button class="route" data-visit="18">回到这节课 →</button></article><article data-card><h4>实验七　计数器 · 9 页</h4><p>第 4 页看同步计数，第 7–8 页练异步清零的模 100。再对照代码页，注意复位沿。</p><button class="route" data-visit="20">回到这节课 →</button></article></div></section></main>
 <div class="summary"><footer>五科期末复习　·　参考解答按现有资料推导，未作为教师评分标准。复习记录保存在本机。已配对的设备共用一份加密进度。</footer></div>
-    <script src="signals-quiz-4.js"></script><script src="signals-homework.js?v=20261223k"></script><script src="comm-quiz-1.js"></script><script src="comm-homework.js?v=20261223k"></script><script src="pako.min.js?v=20261223k"></script><script src="sync-seed.js?v=20261225p"></script><script src="records-sync.js?v=qr1"></script><script src="comm-figures.js?v=20261224c"></script><script src="qr-libs.js?v=qr1"></script><script src="qr-transfer.js?v=qr1"></script><script src="exam-drawer.js?v=qr1"></script><script src="comm-calc-data.js?v=calc1"></script><script src="comm-priority.js?v=order2"></script><script src="katex.min.js?v=learn1"></script><script src="study-icons.js?v=agent7"></script><script src="study-math.js?v=learn1"></script><script src="study-graphics.js?v=mobile8"></script><script src="study-map.js?v=board2"></script><script src="comm-calc.js?v=finals2"></script><script src="study-draw.js?v=board2"></script><script src="study-finals.js?v=sg3"></script><script src="tutor-rules.js?v=agent7"></script><script src="tutor-data.js?v=coach3"></script><script src="tutor-access.js?v=agent7"></script><script src="study-context.js?v=sg3"></script><script src="markdown-it.min.js?v=agent7"></script><script src="tutor-render.js?v=mobile8"></script><script src="study-help.js?v=mobile8"></script><script src="study-ai.js?v=mobile8"></script><script src="comm-hub.js?v=order2"></script><script src="signal-lessons.js?v=sg3"></script><script src="signal-figures.js?v=sg3"></script><script src="signal-formulas.js?v=cards4"></script><script src="signal-calc.js?v=cards4"></script><script src="signals-hub.js?v=cards4"></script><script>'use strict';
+    <script src="signals-quiz-4.js"></script><script src="signals-homework.js?v=20261223k"></script><script src="comm-quiz-1.js"></script><script src="comm-homework.js?v=20261223k"></script><script src="pako.min.js?v=20261223k"></script><script src="sync-seed.js?v=20261225p"></script><script src="records-sync.js?v=qr1"></script><script src="comm-figures.js?v=20261224c"></script><script src="qr-libs.js?v=qr1"></script><script src="qr-transfer.js?v=qr1"></script><script src="exam-drawer.js?v=qr1"></script><script src="comm-calc-data.js?v=calc1"></script><script src="comm-priority.js?v=order2"></script><script src="katex.min.js?v=learn1"></script><script src="study-icons.js?v=agent7"></script><script src="study-math.js?v=learn1"></script><script src="study-graphics.js?v=mobile8"></script><script src="study-map.js?v=pic5"></script><script src="comm-calc.js?v=finals2"></script><script src="study-draw.js?v=board2"></script><script src="study-finals.js?v=sg3"></script><script src="tutor-rules.js?v=pic5"></script><script src="tutor-data.js?v=coach3"></script><script src="tutor-access.js?v=agent7"></script><script src="study-context.js?v=sg3"></script><script src="markdown-it.min.js?v=agent7"></script><script src="tutor-render.js?v=mobile8"></script><script src="study-help.js?v=mobile8"></script><script src="study-ai.js?v=pic5"></script><script src="comm-hub.js?v=pic5"></script><script src="signal-lessons.js?v=sg3"></script><script src="signal-figures.js?v=sg3"></script><script src="signal-formulas.js?v=cards4"></script><script src="signal-calc.js?v=cards4"></script><script src="signals-hub.js?v=cards4"></script><script>'use strict';
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const search=$('#search'), guide=$('#course1'), topics=$$('.lesson'), tests=$$('.question');
 let course='all', mode='start', unit='1', group='6';

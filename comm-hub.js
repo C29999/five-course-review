@@ -90,7 +90,7 @@
     const heading = root.querySelector(".focus-heading h3");
     if (heading) heading.textContent = "考点 / 知识点";
     const intro = root.querySelector(".focus-tools > p");
-    if (intro) intro.textContent = "按《通信原理-课程重难点》的重要性排列，星越多越要先掌握。点开即可看大白话、例题和闭卷练习；题目里的考点标签都能跳回这里。";
+    if (intro) intro.textContent = "按课程重难点排序，包含核心知识点、典型例题和闭卷练习。";
     for (const label of root.querySelectorAll(".focus-item label")) {
       for (const node of label.childNodes) {
         if (node.nodeType === Node.TEXT_NODE && node.textContent.includes("已掌握")) node.textContent = node.textContent.replace("已掌握", "已熟悉");

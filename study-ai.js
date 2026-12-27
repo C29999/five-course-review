@@ -39,8 +39,10 @@
       ${button("drop","x","移除当前引用")}
     </div>
     <form id="ai-form">
+      <input id="ai-files" type="file" accept="image/*" multiple hidden>
+      <div id="ai-attachments" hidden></div>
       <textarea rows="2" maxlength="1800" placeholder="问这道题、公式或其他课程…" aria-label="提问"></textarea>
-      <div class="ai-bottom"><button type="button" id="ai-scope" aria-expanded="false" aria-label="提问范围">${I.network}全站检索${I["chevron-down"]}</button><small>wetoken.shop</small><button id="ai-send" aria-label="发送" title="发送">${I["arrow-up"]}</button></div>
+      <div class="ai-bottom">${button("attach","image","添加图片")}<button type="button" id="ai-scope" aria-expanded="false" aria-label="提问范围">${I.network}全站检索${I["chevron-down"]}</button><small>wetoken.shop</small><button id="ai-send" aria-label="发送" title="发送">${I["arrow-up"]}</button></div>
     </form></div>`;
   document.body.append(launcher,side);
   const mobile=matchMedia("(max-width:700px)");
@@ -53,9 +55,83 @@
   const toggleScope=on=>{$(".ai-scopes").hidden=!on;$("#ai-scope").setAttribute("aria-expanded",String(on))};
   $("#ai-scope").onclick=()=>toggleScope($(".ai-scopes").hidden);
   document.addEventListener("pointerdown",e=>{if(!e.target.closest(".ai-scopes,#ai-scope"))toggleScope(false)});
-  const handheld=()=>mobile.matches||navigator.maxTouchPoints>1||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const handheld=()=>/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   let unavailable=false;
   const useBank=()=>!access?.paired()&&!local&&(handheld()||unavailable);
+  const picker=$("#ai-files"),tray=$("#ai-attachments"),attach=$("#ai-attach");
+  const bankNotice="当前是题库讲解，无法识图。请使用已授权的个人问答或局域网版。";
+  let images=[],processing=false;
+  function thumbnail(src,index){
+    const img=document.createElement("img");
+    img.src=src;img.className="ai-image";img.alt="题图 "+(index+1);
+    img.tabIndex=0;
+    img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();V.zoom(img)}};
+    return img;
+  }
+  function previews(){
+    tray.replaceChildren();
+    tray.hidden=!images.length;
+    attach.disabled=processing||!!pending||images.length>=3;
+    send.disabled=processing;
+    images.forEach((src,i)=>{
+      const box=document.createElement("div"),img=thumbnail(src,i),remove=document.createElement("button");
+      img.onclick=()=>V.zoom(img);
+      remove.type="button";remove.title="移除题图 "+(i+1);remove.setAttribute("aria-label",remove.title);
+      remove.innerHTML=I.x;
+      remove.onclick=()=>{images.splice(i,1);hint.textContent="";previews()};
+      box.append(img,remove);tray.append(box);
+    });
+  }
+  async function compress(file){
+    if(!/^image\/(?:png|jpeg|webp|gif|avif|heic|heif|bmp)$/i.test(file.type))throw Error("请选择照片或截图。");
+    if(file.size>20*1024*1024)throw Error("单张图片不能超过 20 MB。");
+    const url=URL.createObjectURL(file),img=new Image();
+    try{
+      img.src=url;
+      await img.decode();
+      const c=document.createElement("canvas");
+      let scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+      for(let i=0;i<6;i++){
+        c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=c.getContext("2d");
+        ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        const data=c.toDataURL("image/jpeg",.9);
+        if(data.startsWith("data:image/jpeg;base64,/9j/")&&data.length<=1600000)return data;
+        scale*=.8;
+      }
+    }catch{}finally{URL.revokeObjectURL(url)}
+    throw Error("无法读取图片，请换用 JPG 或 PNG 截图。");
+  }
+  async function addFiles(files){
+    if(pending||processing||!files.length)return;
+    const id=cycle;
+    const warnings=[];
+    processing=true;previews();hint.textContent="正在处理图片…";
+    for(const file of files){
+      if(images.length>=3){warnings.push("一次最多 3 张。");break}
+      try{
+        const src=await compress(file);
+        if(id!==cycle)return;
+        images.push(src);
+      }catch(err){warnings.push(err.message)}
+      if(id!==cycle)return;
+    }
+    processing=false;previews();
+    hint.textContent=warnings[0]||(useBank()?bankNotice:"");
+  }
+  attach.onclick=()=>picker.click();
+  picker.onchange=()=>{const files=Array.from(picker.files);picker.value="";addFiles(files)};
+  side.addEventListener("paste",e=>{
+    const files=Array.from(e.clipboardData?.files||[]);
+    if(files.length&&!panel.contains(e.target)){e.preventDefault();addFiles(files)}
+  });
+  side.addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault()});
+  side.addEventListener("drop",e=>{
+    if(!e.dataTransfer.files.length)return;
+    e.preventDefault();addFiles(Array.from(e.dataTransfer.files));
+  });
   function status(){
     const paired=access?.paired();
     $("#ai-state").textContent=paired?"在线 · 个人问答":local?"在线 · 局域网":useBank()?"题库讲解":"电脑问答";
@@ -104,7 +180,7 @@
   $("#ai-drop").onclick=()=>{removed=true;focus=null;context.hidden=true};
   $("#ai-clear").onclick=()=>{
     cycle++;pending?.abort();pending=null;history=[];input.value="";hint.textContent="";
-    running(false);welcome();removed=false;syncQuote(true);
+    images=[];processing=false;previews();running(false);welcome();removed=false;syncQuote(true);
   };
   $("#ai-disconnect").onclick=async()=>{
     try{await access.disconnect();status();hint.textContent="已退出本机问答授权"}catch{hint.textContent="无法清除本机配对，请检查浏览器存储"}
@@ -151,10 +227,17 @@
       hint.textContent=r.ok?"已更新本机密钥":"保存失败，请检查密钥";
     }catch{hint.textContent="本机服务暂不可用"}
   };
-  function message(role,text,sources=[],question="",qid="",guide=null){
+  function message(role,text,sources=[],question="",qid="",guide=null,pictures=[]){
     log.querySelector(".ai-intro")?.remove();
     const row=document.createElement("div");row.className="ai-item ai-"+role;
-    if(role==="me")row.textContent=text;
+    if(role==="me"){
+      row.textContent=text;
+      if(pictures.length){
+        const gallery=document.createElement("div");gallery.className="ai-gallery";
+        pictures.forEach((src,i)=>gallery.append(thumbnail(src,i)));
+        row.append(gallery);
+      }
+    }
     else{
       const body=document.createElement("div");body.className="ai-body";
       const mark=document.createElement("div");mark.className="ai-author";mark.innerHTML=guide?I["book-open"]+"题库讲解":I.sparkles+"复习助教";row.append(mark);
@@ -175,7 +258,8 @@
       copy.onclick=()=>V.copyText(text,body,copy);
       const retry=document.createElement("button");retry.type="button";retry.title="重新回答";retry.setAttribute("aria-label",retry.title);retry.innerHTML=I["refresh-cw"];
       retry.className="ai-retry";retry.onclick=()=>{
-        if(pending||input.value.trim())return;
+        if(pending||processing||images.length||input.value.trim())return;
+        images=pictures.slice();previews();
         if(qid&&focus?.el?.dataset.qid!==qid){input.value=question;resizeInput();return}
         const prior=row.previousElementSibling;
         if(prior?.classList.contains("ai-me"))prior.remove();
@@ -192,7 +276,7 @@
   input.addEventListener("input",resizeInput);
   log.addEventListener("click",e=>{if(e.target.matches("img.ai-image"))V.zoom(e.target)});
   function running(on){
-    resizeInput();
+    resizeInput();previews();
     log.setAttribute("aria-busy",String(on));
     log.querySelector(".ai-pending")?.remove();
     if(on){
@@ -214,21 +298,31 @@
   $("#ai-form").onsubmit=async e=>{
     e.preventDefault();
     if(pending){pending.abort();return}
-    const question=input.value.trim();if(!question)return;
+    if(processing)return;
+    const pictures=images.slice(),draft=input.value.trim();
+    const question=draft||(pictures.length?"请识别题图中的题目，给出核心知识点、公式和解题步骤。":"");
+    if(!question)return;
+    if(pictures.length&&useBank()){hint.textContent=bankNotice;return}
     if(/sk-[A-Za-z0-9_-]{16,}/.test(question)){hint.textContent="请移除问题中的密钥";return}
     if(focus?.tag!=="选段"&&!removed)syncQuote();
     const qid=scope!=="plain"?focus?.el?.dataset.qid:"";
     const pack=StudyContext.compose(question,scope,focus,history);
     if(pack.input.length>11000){hint.textContent="问题或引用过长，请缩短后再试";return}
+    const payload=pictures.length?[{role:"user",content:[
+      {type:"input_text",text:pack.input},...pictures.map(image_url=>({type:"input_image",image_url}))
+    ]}]:pack.input;
     const originalFocus=focus,originalScope=scope;
     const id=++cycle;
     const ctl=new AbortController();pending=ctl;
     let timeout=false;
     const stop=setTimeout(()=>{timeout=true;ctl.abort()},70000);
-    message("me",question);input.value="";running(true);
+    images=[];message("me",question,[],"","",null,pictures);
+    const sent=log.lastElementChild;
+    input.value="";running(true);
     try{
       if(access)await Promise.race([access.ready,new Promise(resolve=>setTimeout(resolve,1800))]);
-      if(cycle!==id||ctl.signal.aborted)return;
+      if(cycle!==id)return;
+      ctl.signal.throwIfAborted();
       let answer,guide=null;
       const explain=()=>{
         guide=StudyHelp.answer(question,originalFocus,originalScope,pack);
@@ -237,22 +331,22 @@
       status();
       try{
       if(useBank())answer=explain();
-      else if(access?.paired())answer=await access.ask(pack.input,ctl.signal);
+      else if(access?.paired())answer=await access.ask(payload,ctl.signal);
       else{
-        const r=await fetch((local?"":"http://127.0.0.1:18736")+"/tutor",{method:"POST",headers:headers(),redirect:"error",referrerPolicy:"no-referrer",body:JSON.stringify({input:pack.input}),signal:ctl.signal});
+        const r=await fetch((local?"":"http://127.0.0.1:18736")+"/tutor",{method:"POST",headers:headers(),redirect:"error",referrerPolicy:"no-referrer",body:JSON.stringify({input:payload}),signal:ctl.signal});
         const data=await r.json().catch(()=>({}));
         if(!r.ok||!data.answer)throw Error(data.error||(r.status===429?"请求较多，请稍后再试":"请检查电脑端服务"));
         answer=data.answer;
       }
       }catch(error){
-        if(ctl.signal.aborted||cycle!==id||guide)throw error;
+        if(ctl.signal.aborted||cycle!==id||guide||pictures.length)throw error;
         if(!local&&!access?.paired())unavailable=true;
         status();
         answer=explain();
       }
       if(cycle!==id)return;
       log.querySelector(".ai-pending")?.remove();
-      message("reply",answer,guide?guide.sources:pack.sources,question,qid,guide);
+      message("reply",answer,guide?guide.sources:pack.sources,question,qid,guide,pictures);
       hint.textContent=guide&&!useBank()?"在线服务暂不可用，已显示题库讲解。":"";
       history.push("问 "+question,"答 "+answer);history=history.slice(-6);
     }catch(err){
@@ -260,7 +354,11 @@
       hint.textContent=err.name==="AbortError"?(timeout?"等待超时，请重试":"已停止"):err instanceof TypeError?
         "暂时无法处理这次提问，请重试":err.message;
 
-      if(!input.value)input.value=question;
+      if(pictures.length){
+        sent.remove();images=pictures;
+        if(err.name!=="AbortError")hint.textContent="题图未发送成功，已保留。请检查网络和在线问答服务。";
+      }
+      if(!input.value)input.value=draft;
     }finally{clearTimeout(stop);if(cycle===id){pending=null;running(false)}}
   };
   mobile.addEventListener("change",status);

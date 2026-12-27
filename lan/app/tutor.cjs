@@ -45,26 +45,38 @@ async function ask(input,signal){
  if(!answer?.trim())throw Error("empty");
  return answer.replaceAll(key,"[已隐藏]").slice(0,9000);
 }
+function validInput(input){
+ const text=s=>typeof s==="string"&&s.length<=11000&&s.trim().length>0;
+ if(text(input))return true;
+ if(!Array.isArray(input)||input.length!==1||input[0]?.role!=="user")return false;
+ const parts=input[0].content;
+ if(!Array.isArray(parts)||parts.length<2||parts.length>4||parts[0]?.type!=="input_text"||!text(parts[0].text))return false;
+ return parts.slice(1).every(p=>p?.type==="input_image"&&typeof p.image_url==="string"&&
+   p.image_url.length<=1600000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(p.image_url));
+}
 const recent=[];
 let busy=0;
 async function handle(req,res,send,pc,route){
  if(req.method!=="POST"||!/^application\/json\b/.test(req.headers["content-type"]||""))return send(res,400,"{}");
  let raw="",size=0;
  req.setEncoding("utf8");
- for await(const part of req){size+=part.length;if(size>12000)return send(res,413,"{}");raw+=part}
+ for await(const part of req){size+=part.length;if(size>(route==="/tutor/config"?12000:4900000))return send(res,413,"{}");raw+=part}
  let body;try{body=JSON.parse(raw)}catch{return send(res,400,"{}")}
  if(route==="/tutor/config"){
    if(!pc||!/^sk-[A-Za-z0-9_-]{20,200}$/.test(body?.key||""))return send(res,403,"{}");
    try{protect(body.key);saved=body.key;return send(res,200,"{}")}catch{return send(res,500,"{}")}
  }
- if(typeof body?.input!=="string"||!body.input.trim()||body.input.length>11000)return send(res,400,"{}");
+ if(!validInput(body?.input))return send(res,400,"{}");
+ // Only pass the supported fields through to the configured service.
+ const input=typeof body.input==="string"?body.input:[{role:"user",content:body.input[0].content.map((p,i)=>
+   i?{type:"input_image",image_url:p.image_url}:{type:"input_text",text:p.text})}];
  const now=Date.now();
  while(recent.length&&recent[0]<now-60000)recent.shift();
  if(busy>=3||recent.length>=12)return send(res,429,"{}");
  recent.push(now);busy++;
  const controller=new AbortController();
  res.once("close",()=>controller.abort());
- try{return send(res,200,JSON.stringify({answer:await ask(body.input,controller.signal)}))}
+ try{return send(res,200,JSON.stringify({answer:await ask(input,controller.signal)}))}
  catch(e){
    const status=Number(e.message);
    return send(res,status===401||status===403?502:status===429?429:503,

@@ -13,7 +13,7 @@ window.studyMindMap=function(root,formulas){
   ];
   const icons=window.studyIcons;
   const tools=(id,title,icon)=>'<button type="button" data-tool="'+id+'" title="'+title+'" aria-label="'+title+'">'+icons[icon]+'</button>';
-  root.innerHTML='<div class="mm-bar"><strong>通信原理</strong><span>9 章 · 39 个知识点 · 28 组公式</span>'+
+  root.innerHTML='<div class="mm-bar"><strong>通信原理</strong><span>9 章 · 43 个知识点 · 28 组公式</span>'+
     tools('out','缩小','minus')+tools('fit','适合窗口','scan')+tools('in','放大','plus')+tools('full','全屏查看','maximize-2')+'</div>'+
     '<div class="mm-board"><div class="mm-paper"></div></div><div class="mm-detail" hidden><div class="mm-title"><strong></strong>'+tools('close','收起详情','x')+'</div><div class="mm-body"></div></div>';
   const board=root.querySelector(".mm-board"),paper=root.querySelector(".mm-paper"),panel=root.querySelector(".mm-detail");
@@ -72,16 +72,20 @@ window.studyMindMap=function(root,formulas){
     const picked=only?[points[Number(b.dataset.leaf)]]:points;
     panel.querySelector("strong").textContent="第 "+idx+" 章 · "+(only?picked[0][1]:title);
     const body=panel.querySelector(".mm-body");body.replaceChildren();
-    const refs=new Set(),seen=new Set();
+    const refs=new Set();
     for(const [id,name,keys=[]] of picked){
       keys.forEach(k=>refs.add(k));
-      if(seen.has(id))continue;
-      seen.add(id);
       const el=document.querySelector('#course2 .focus-item[data-focus="'+id+'"]');
       const item=document.createElement("div");
       if(!only){const t=document.createElement("b");t.textContent=name;item.append(t)}
       const p=document.createElement("p");
-      p.textContent=el?.querySelector("p")?.textContent?.trim()||"双边谱把噪声功率分给正负频率，单边谱把它们合在正半轴。算出的总功率相同。";
+      const modulation={
+        "2ASK 振幅键控":"二进制振幅键控以两个载波幅度区分比特。通断键控 OOK 的两个幅度为零和非零。",
+        "2FSK 频移键控":"二进制频移键控使用两个不同载频表示 0 和 1。每个码元内的周期数等于对应载频乘以码元时长。",
+        "2PSK 绝对相移":"二进制相移键控以相差 π 的两种绝对相位表示 0 和 1，接收端需要相干参考。",
+        "2DPSK 差分相移":"二进制差分相移键控以相邻码元的相位差表示比特。给定参考相位后，按题目约定逐位保持或翻转。"
+      };
+      p.textContent=modulation[name]||el?.querySelector("p.plain")?.textContent.replace(/^核心知识点\s*/,"")||"实信号的双边功率谱关于零频对称。正频率处单边功率谱密度为双边谱的两倍，两种表示的总功率相同。";
       item.append(p);body.append(item);
     }
     for(const k of refs){

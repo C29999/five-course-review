@@ -126,3 +126,14 @@ body.study-side.coach-docked .bar .lookup{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){#st-ai .ai-pending svg{animation:none}}
 @media print{#st-ai,#st-ask{display:none!important}body.study-side.coach-docked{padding:0}}
+#st-ai #ai-attach{width:36px;height:36px;color:#0b6958;background:#ecf6f2}
+#st-ai #ai-attach:disabled{opacity:.55}
+#st-ai #ai-attachments,#st-ai .ai-gallery{display:flex;gap:9px;flex-wrap:wrap;padding:6px 2px 8px}
+#st-ai #ai-attachments>div{position:relative}
+#st-ai #ai-attachments img,#st-ai .ai-gallery img{border:1px solid #bdd6ce;border-radius:6px;width:68px;height:64px;background:white;object-fit:contain}
+#st-ai .ai-gallery img{width:92px;height:82px}
+#st-ai #ai-attachments button{position:absolute;right:-5px;top:-6px;min-height:24px;width:24px;height:24px;padding:3px;background:#264b46;border:1px solid white;color:white;border-radius:50%}
+#st-ai #ai-send{margin-left:auto}
+#st-ai .ai-bottom small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-height:600px){#st-ai #ai-attachments img{height:42px;width:48px}}
+@media(max-width:400px){#st-ai .ai-bottom small{display:none}}
