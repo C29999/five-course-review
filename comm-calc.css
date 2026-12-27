@@ -74,10 +74,20 @@
 #cc-sheet table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed;line-height:1.55}
 #cc-sheet th,#cc-sheet td{border:0;border-bottom:1px solid #d0dfda;padding:12px 9px;text-align:left;overflow-wrap:anywhere;background:#fff;color:#23444a}
 #cc-sheet thead th{color:#493973;background:#eee9f6;position:sticky;top:72px;z-index:1}
-#cc-sheet thead th:nth-child(1){width:12%}
-#cc-sheet thead th:nth-child(2){width:16%}
+#cc-sheet thead th:nth-child(1){width:10%}
+#cc-sheet thead th:nth-child(2){width:15%}
 #cc-sheet thead th:nth-child(3){width:26%}
-#cc-sheet thead th:nth-child(5){width:15%}
+#cc-sheet thead th:nth-child(5){width:12%}
+#comm-calc #cc-sheet .cc-symbols{margin:0}
+#comm-calc #cc-sheet .cc-symbols summary{font-size:14px;line-height:30px}
+#cc-sheet .cc-symbols dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:3px 0 9px;font-size:14px;line-height:1.55}
+#cc-sheet .cc-symbols dt{color:#075d4e;text-align:right;white-space:nowrap}
+#cc-sheet .cc-symbols dd{margin:0}
+#cc-sheet .cc-symbols .katex{font-size:1.12em}
+#cc-sheet .cc-symbols[open]+.cc-condition{padding-top:8px;border-top:1px solid #d8e7e2}
+#cc-sheet .cc-condition{font-size:14px;color:#455c69}
+#cc-sheet .cc-condition::before{content:"注意";margin-right:8px;color:#995310;font-weight:600}
+#comm-calc #cc-symbol-toggle[hidden]{display:none}
 #cc-sheet td small{display:block;color:#516970}
 #cc-sheet td.cc-expression{color:#075d4e;font-weight:600}
 #comm-calc #cc-sheet button{min-height:36px;margin:0 3px;padding:4px;text-decoration:underline;text-underline-offset:4px}
@@ -89,14 +99,19 @@
  #comm-calc .cc-tools.cc-formula-filter{grid-template-columns:1fr 1fr 44px}
  .cc-formula-filter #cc-rank{grid-column:1/2}
  .cc-formula-filter #cc-find{grid-column:2/4;grid-row:2}
+ #comm-calc fieldset label{padding-inline:4px}
+}
+@media(max-width:910px){
  #cc-sheet thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
  #cc-sheet table,#cc-sheet tbody{display:block}
- #cc-sheet tr{display:grid;grid-template-columns:1fr auto;gap:7px;padding:16px 0;border-bottom:1px solid #b8cdc7}
+ #cc-sheet tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:16px 0;border-bottom:1px solid #b8cdc7}
  #cc-sheet td,#cc-sheet th{grid-column:1/-1;background:none;border:none;padding:0}
  #cc-sheet th[scope=row]{grid-area:1/1;font-size:17px}
  #cc-sheet td:first-child{grid-area:1/2;text-align:right}
  #cc-sheet td.cc-expression{background:#e5f2ee;padding:10px}
- #comm-calc fieldset label{padding-inline:4px}
+ #cc-sheet .cc-symbols dl{font-size:15px}
+ #comm-calc #cc-sheet .cc-symbols summary{line-height:38px;font-size:15px}
+ #cc-sheet td{min-width:0}
 }
 @media print{
  #comm-calc .cc-modes{display:none}
