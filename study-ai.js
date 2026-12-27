@@ -356,7 +356,12 @@
 
       if(pictures.length){
         sent.remove();images=pictures;
-        if(err.name!=="AbortError")hint.textContent="题图未发送成功，已保留。请检查网络和在线问答服务。";
+        if(err.name!=="AbortError"){
+          const bridge=!local&&!access?.paired()&&err instanceof TypeError;
+          hint.textContent=bridge
+            ?"题图已保留。请确认电脑问答服务已启动，并在浏览器的网站权限中允许本地网络访问。"
+            :"题图已保留。"+(err instanceof TypeError?"无法连接在线问答服务。":err.message);
+        }
       }
       if(!input.value)input.value=draft;
     }finally{clearTimeout(stop);if(cycle===id){pending=null;running(false)}}
