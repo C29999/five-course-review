@@ -17,7 +17,7 @@
     const n=items.length+1;
     add({...q,id:String(n).padStart(2,"0"),group:gi+1,kind:"long",
       source:"分章课件 "+q.chapter+" 章 · "+q.pages+" 页"+(n===1?" · 同学习通测验 24":""),
-      review:review[n],diagram:g.diagram,caption:g.caption});
+      review:review[n],diagram:q.diagram||g.diagram,caption:q.caption||g.caption});
   }));
   const paper=(n,chapter,stars,pages,name,prompt,formula,steps,answer,tip,image,extra={})=>
     add({id:"W"+n,kind:"long",group:17,chapter,stars,review:pages,name,prompt,formula,steps,answer,tip,image,

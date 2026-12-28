@@ -181,12 +181,13 @@ window.COMM_CALC_GROUPS = [
         "stars": 5,
         "pages": "19–20、49–50",
         "image": "4-19.webp",
+        "diagram": "4-20.webp",
+        "caption": "例 1 的横轴单位为 kHz。正负 5 kHz 处的载波谱线权重各为 1，四根边频谱线各为 1/2。",
         "name": "例 1，载波振幅为 2",
-        "prompt": "m(t)＝cos(2000πt)，载波为 2cos(10000πt)，直流偏置 1。写出 AM、DSB、USB 和 LSB。",
-        "formula": "cos A cos B＝[cos(A＋B)＋cos(A−B)]/2",
-        "steps": "以 c(f) 表示 cos(2πft)。f<sub>m</sub>＝1 kHz，f<sub>c</sub>＝5 kHz。先乘出 DSB＝c(6000)＋c(4000)。",
-        "answer": "AM＝2c(5000)＋DSB，USB＝c(6000)，LSB＝c(4000)。",
-        "tip": "双边谱中，±5 kHz 载波各高 1，±4、±6 kHz 各高 0.5。单边带按滤波后保留的幅度写。"
+        "prompt": "消息 m(t)＝cos(2000πt)，载波为 2cos(10000πt)，直流偏置 A₀＝1。写出 AM、DSB、USB 和 LSB 的时域表达式，分别画出四种信号的双边幅度谱。",
+        "steps": "将角频率除以 2π，消息频率为 1 kHz，载频为 5 kHz。积化和差后，每个边频的余弦振幅为 2×1÷2＝1。<br>USB＝cos(12000πt)<br>LSB＝cos(8000πt)<br>DSB＝cos(12000πt)＋cos(8000πt)<br>AM＝2cos(10000πt)＋DSB",
+        "answer": "AM 在 ±5 kHz 各画一根权重为 1 的箭头，在 ±4、±6 kHz 各画一根权重为 0.5 的箭头。DSB 去掉载波对，USB 只留 ±6 kHz，LSB 只留 ±4 kHz。",
+        "tip": "积化和差时先除以 2 得到每个边频的余弦振幅。画双边谱时再除以 2，得到每根谱线的权重。"
       },
       {
         "chapter": 4,
@@ -194,11 +195,10 @@ window.COMM_CALC_GROUPS = [
         "pages": "21–22、51–52",
         "image": "4-22.webp",
         "name": "例 2，偏置改成 4",
-        "prompt": "m(t)＝cos(400πt)，载波 cos(1200πt)，A₀＝4。写各信号并画双边谱。",
-        "formula": "f<sub>m</sub>＝200 Hz，载频 600 Hz。边频＝600±200 Hz。",
-        "steps": "仍记 c(f)＝cos(2πft)。USB＝0.5c(800)，LSB＝0.5c(400)，DSB 为二者之和，AM 再加 4c(600)。",
-        "answer": "AM 在 ±600 Hz 各高 2，在 ±400、±800 Hz 各高 0.25。",
-        "tip": "DSB 删除载波，USB 和 LSB 各保留一对正负频率谱线。单音题中的上下边频之差为 400 Hz。"
+        "prompt": "消息 m(t)＝cos(400πt)，载波为 cos(1200πt)，直流偏置 A₀＝4。写出 AM、DSB、USB 和 LSB 的时域表达式，分别画出四种信号的双边幅度谱。",
+        "steps": "将角频率除以 2π，消息频率为 200 Hz，载频为 600 Hz。积化和差后，每个边频的余弦振幅为 1×1÷2＝0.5。<br>USB＝0.5cos(1600πt)<br>LSB＝0.5cos(800πt)<br>DSB＝0.5cos(1600πt)＋0.5cos(800πt)<br>AM＝4cos(1200πt)＋DSB",
+        "answer": "AM 在 ±600 Hz 各画一根权重为 2 的箭头，在 ±400、±800 Hz 各画一根权重为 0.25 的箭头。DSB 去掉载波对，USB 只留 ±800 Hz，LSB 只留 ±400 Hz。",
+        "tip": "直流偏置 4 乘以载波后出现在载频处，零频处不画线。单边带也要保留对应的一对正负频率。"
       },
       {
         "chapter": 4,

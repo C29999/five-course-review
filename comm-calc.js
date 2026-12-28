@@ -23,6 +23,7 @@
   const byId=new Map(items.map(q=>[q.id,q]));
   const derivations=window.commDerivations||{};
   function renderSteps(detail){
+    window.commSpectrum?.mount(detail);
     const slot=detail.querySelector("[data-derivation]");
     if(!slot||slot.childElementCount)return;
     const steps=derivations[slot.dataset.derivation];
@@ -64,7 +65,8 @@
       ${choice}
       <details><summary>解题过程与答案</summary>
         ${["18","Xh7b-01"].includes(q.id)?'<div class="wd-lesson" data-demo="'+q.id+'"></div>':""}
-        ${window.studyGraph(q)}
+        ${window.commSpectrum?.example(q.id)||""}
+        ${window.commSpectrum&&["13","14"].includes(q.id)?"":window.studyGraph(q)}
         ${q.formula?'<div class="cc-eq">'+StudyMath.forQuestion(q)+'</div>':""}
         ${derivations[q.id]&&window.katex?'<div class="st-steps" data-derivation="'+q.id+'"></div>':'<div class="st-steps">'+StudyMath.steps(q)+'</div>'}
         ${q.answer?'<p class="cc-answer">'+q.answer+'</p>':""}
@@ -376,7 +378,7 @@
     if(e.target.open){
       renderSteps(e.target);
       supplyImages(e.target);
-    }
+    }else window.commSpectrum?.pause(e.target);
   },true);
   function refreshLabel(){
     reveal.textContent=visible.length && visible.every(d=>d.open)?"收起全部解析":"展开全部解析";

@@ -279,7 +279,7 @@
     return `<section class="fr-card" id="fr-${c.id}" data-fr-card="${c.id}" data-revealed="false">
       <header class="fr-card-head"><span class="fr-index">${c.number}</span><div class="fr-card-title"><h4>${esc(c.title)}</h4><p>${esc(c.sub)}</p></div><span class="fr-five">★★★★★</span></header>
       <div class="fr-question"><b>${c===exercise?"练习":"原题"}　</b>${c.prompt}</div>
-      ${c.id==="analog"?analogDerivation():""}
+      ${c.id==="analog"?(window.commSpectrum?.example("finals")||"")+analogDerivation():""}
       ${c===cards[0]||c===exercise?`<div class="fr-switch">${[cards[0],exercise].map((item,i)=>`<button type="button" data-fr-example="${i}" aria-pressed="${item===c}">${i?"练习":"例题"} · ${item.label||item.bits.join("")}</button>`).join("")}</div>`:""}
       <div class="fr-workbench">
         <div class="fr-toolbar" role="toolbar" aria-label="${esc(c.title)} 绘图工具">
