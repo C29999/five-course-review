@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期末专题 · 信号与系统</title>
+<link rel="stylesheet" href="study-math.css">
+<link rel="stylesheet" href="signal-term.css?v=1">
+</head>
+<body>
+<header>
+ <div class="wrap head">
+  <a id="home" href="index.html#signal-calc" aria-label="返回信号与系统" title="返回信号与系统"></a>
+  <h1>信号与系统 <span>期末专题</span></h1>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="side"></button>
+  <nav id="tabs" aria-label="专题栏目"></nav>
+ </div>
+</header>
+<div class="wrap layout">
+ <aside id="side">
+  <div class="search"><label for="find" id="glass"></label><input type="search" placeholder="搜考点、题号或小节" aria-label="搜索当前栏目" id="find" autocomplete="off"></div>
+  <div class="side-title"><span id="subtitle"></span><span id="stats"></span></div>
+  <progress id="meter" max="45" value="0"></progress>
+  <div id="filter"></div>
+  <nav id="list" aria-label="目录"></nav>
+ </aside>
+ <main><div id="content"></div><div id="save-error" role="status" hidden>浏览器未能保存进度，本次页面内仍可练习。</div></main>
+</div>
+<dialog id="zoom"><form method="dialog"><button id="close" aria-label="关闭大图" title="关闭大图"></button></form><div id="detail"></div></dialog>
+<script src="katex.min.js"></script>
+<script src="study-icons.js"></script>
+<script src="signal-term-data.js?v=1"></script>
+<script src="signal-term.js?v=1"></script>
+</body></html>

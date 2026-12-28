@@ -109,7 +109,8 @@
       <button type="button" data-sig-tab="knowledge" aria-pressed="true">考点<span> / 知识点</span></button>
       <button type="button" data-sig-tab="practice" aria-pressed="false">刷题</button>
       <button type="button" data-sig-tab="calc" aria-pressed="false">抽卡与公式</button>
-      <button type="button" data-sig-tab="analytics" aria-pressed="false"><span>题目</span>曲线分析</button>`;
+      <button type="button" data-sig-tab="analytics" aria-pressed="false"><span>题目</span>曲线分析</button>
+      <a class="term-entry" href="signal-term.html" title="45 个考点与 13 道专项练习">期末专题${window.studyIcons?.["arrow-up-right"]||""}</a>`;
     hero.insertAdjacentElement("afterend", nav);
     const calc = window.createSignalCalc(nav);
 
@@ -454,7 +455,11 @@
     observer.observe(insights.querySelector("#sig-chart"));
 
     const navSignal = document.querySelector('nav [data-n="1"]');
-    navSignal?.addEventListener("click", () => setTimeout(() => setTab("knowledge"), 0));
+    for (const opener of document.querySelectorAll('nav [data-n="1"], [data-open="1"]')) {
+      opener.addEventListener("click", () => setTimeout(() => {
+        if (navSignal?.getAttribute("aria-pressed") === "true") setTab("knowledge");
+      }, 0));
+    }
     if (navSignal?.getAttribute("aria-pressed") === "true") setTimeout(() => {
       if (navSignal.getAttribute("aria-pressed") === "true") setTab(location.hash === "#signal-calc" ? "calc" : "knowledge");
     }, 30);
