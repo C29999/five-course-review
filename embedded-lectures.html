@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嵌入式系统设计 · 四讲复习与视频例题</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:78px}body{margin:0;background:#fff;color:#182f3b;font:16px/1.8 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #d5e2df}header div,main{max-width:936px;margin:auto;padding:0 25px}header div{display:flex;align-items:center;gap:14px;height:62px}
+select,button{font:inherit;color:#075e50;border:1px solid #bbd5cd;background:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:14px;min-width:0}
+select{margin-right:auto;max-width:44%}button:hover,select:hover{background:#eff7f4}button{flex:none}nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:15px 0}a{color:#006958;text-underline-offset:4px}
+.sheet{padding:38px 0 30px;border-bottom:1px solid #b5cec8}h1,h2,h3{line-height:1.45;margin:0 0 10px;break-after:avoid}h1{font-size:32px}h2{font-size:25px}h3{font-size:18px;margin-top:22px;color:#17483f}p,ul,ol{margin:8px 0}li+li{margin-top:4px}ol,ul{padding-left:1.55em}
+.meta{color:#a44720;font-size:14px;font-weight:700;margin-bottom:5px}.lead{font-size:17px;color:#405966;margin-bottom:18px}.tip{border-left:3px solid #ce8226;background:#fff6e6;color:#714119;padding:10px 14px;margin:13px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;line-height:1.6}td,th{border-bottom:1px solid #d4e2df;vertical-align:top;text-align:left;padding:8px 11px}th{background:#e8f3ef;color:#125448}tr{break-inside:avoid}
+code,pre{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.97em}code{color:#61417d;background:#f5f2f8;padding:1px 3px}pre{white-space:pre-wrap;color:#123f44;line-height:1.47;background:#edf4f6;padding:14px 16px;margin:12px 0;tab-size:4;overflow-wrap:anywhere}
+.exercise{padding:6px 0 2px}.exercise h3{margin-top:10px}details{padding:6px 0 0}summary{width:fit-content;font-size:15px;color:#006957;font-weight:600;cursor:pointer}details[open]{border-left:3px solid #7fb9a3;padding:7px 0 7px 15px}details p:last-child{margin-bottom:0}
+.flow{margin:12px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:15px}.flow b{padding:7px 12px;color:#155245;background:#e6f3ee}.flow b:nth-child(4n+1){background:#eef0f9;color:#403e70}.line{display:flex;align-items:center;gap:12px;margin:14px 0}.scale{display:flex;width:100%;min-height:40px;color:white;text-align:center;align-items:stretch;font-size:14px;font-weight:600}
+.scale span{background:#126555;display:grid;place-content:center}.scale span:nth-child(2){background:#25817a}.scale span:nth-child(3){background:#366a83}.scale span:nth-child(4){background:#68558c}.scale span:nth-child(5){background:#994824}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols>*{min-width:0}
+small{color:#526878;font-size:14px}strong{color:#8e3c1a}.answers{color:white;background:#09634f;border-color:#09634f}.answers:hover{background:#0b7761}
+@media(max-width:680px){header div,main{padding-inline:15px}header div{height:55px;gap:7px}select,button{font-size:13px;padding:8px 7px}h1{font-size:25px}h2{font-size:22px}h3{font-size:17px}.lead,body{font-size:15px}.sheet{padding:22px 0}td,th{font-size:13px;padding:6px 5px}pre{padding:11px 8px;font-size:13px}.scale{font-size:12px}.cols{display:block}details[open]{padding-left:10px}}
+@page{size:A4;margin:16mm 16mm 17mm}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,nav,summary,.web{display:none!important}
+main{padding:0;max-width:none}.sheet{padding:0;border:0;break-before:page}.sheet:first-child{break-before:auto}
+body{font-size:11pt;line-height:1.62}h1{font-size:22pt}h2{font-size:19pt}h3{font-size:13pt;margin:14px 0 5px}p,ul,ol{margin:5px 0}.meta,small{font-size:10pt}.lead{font-size:11pt;margin:5px 0 12px}
+table{font-size:10.5pt;margin:8px 0}td,th{padding:5px 8px}pre{font-size:10pt;line-height:1.39;margin:7px 0;padding:9px 13px}.exercise{padding:1px 0}.tip{padding:7px 10px;margin:8px 0}details[open]{display:block;padding:1px 0 1px 12px;margin:6px 0 9px}
+a{color:inherit;text-decoration:none}.tight{font-size:10.4pt;line-height:1.54}.tight td,.tight th{padding:4px 7px}.tight pre{font-size:9.5pt}.tight h3{margin-top:10px}}
+</style></head>
+<body><header><div><select aria-label="讲义目录" id="jump"></select><button class="answers" id="toggle">展开答案</button><button id="print">打印</button></div></header>
+<main>
+<section class="sheet" id="start"><div class="meta">嵌入式系统设计　 /　期末复习</div>
+<h1>四讲考点与视频例题</h1>
+<p class="lead">先独立写一次汇编循环，再画出栈地址，最后口述从上电到第一个用户进程的全过程。</p>
+<nav><a href="#stack">满递减栈</a><a href="#loop">连续减法</a><a href="#mix">C 与汇编</a><a href="#boot">启动多选题</a></nav>
+<h3>视频开场给出的题型分布</h3>
+<div class="scale"><span style="width:20%">单选 20</span><span style="width:20%">填空 20</span><span style="width:10%">判 10</span><span style="width:24%">简答 24</span><span style="width:26%">分析设计 26</span></div>
+<table><thead><tr><th>题型</th><th>题量与总分</th><th>复习时要做到</th></tr></thead><tbody>
+<tr><td>单选</td><td>10 题 · 20 分</td><td>能辨别架构、模式、指令与接口。</td></tr>
+<tr><td>填空</td><td>7～8 题 · 20 分</td><td>由地址算容量，也能反推末址。能从内存读数。</td></tr>
+<tr><td>判断</td><td>5 题 · 10 分</td><td>找出条件、方向、先后顺序和适用范围。</td></tr>
+<tr><td>简答</td><td>4 题 · 24 分</td><td>按组成、功能、执行过程或区别分点写。</td></tr>
+<tr><td>分析与设计</td><td>2 题 · 26 分</td><td>读程序、跟寄存器、写汇编。老师特意标出编程。</td></tr>
+</tbody></table>
+<p class="tip"><b>别套用上年分值。</b> 上年四页卷是 5 道简答共 30 分、2 道分析设计共 20 分。视频两类合计仍是 50 分，分配发生变化。视频未指定每道大题各占多少分。</p>
+<h3>四段视频怎么复盘</h3>
+<table><thead><tr><th>视频</th><th>时长</th><th>闭卷能完成的任务</th></tr></thead><tbody>
+<tr><td><a href="#intro">章节总览</a></td><td>35:29</td><td>串联第 1～7 章，做存储、端序、条件码和接口题。</td></tr>
+<tr><td><a href="#stack">专题一 · 汇编程序分析</a></td><td>14:53</td><td>从 SP=0x8000 推栈布局，写连续减法循环。</td></tr>
+<tr><td><a href="#mix">专题二 · 混合编程</a></td><td>10:50</td><td>写出参数寄存器，跟踪 BL、函数返回、CMP 和条件执行。</td></tr>
+<tr><td><a href="#linux">专题三 · Linux 制作与移植</a></td><td>05:16</td><td>写出三个组成部分，逐项判断测验第 25、18 题。</td></tr>
+</tbody></table>
+<h3>先抓大题，再查基础</h3>
+<p>第三章要能独立写段定义、入口、加减、判断、循环和调用。第二章要能解释模式、寄存器与异常。第四章的 BL0 到 BL2 配合第五至七章的内核、根文件系统、交叉开发一起复习。</p>
+<small>根据四段视频的题面、手写标注和讲解整理。时间为各视频内的定位点，题干适度精简。参考推导和补充练习另作标记，供复习核对。</small>
+</section>
+<section class="sheet" id="intro">
+<div class="meta">章节总览　00:35–07:12</div>
+<h2>嵌入式系统与交叉开发</h2>
+<p class="lead">从车载导航仪说起，先认清它为谁服务，再说明它如何设计、在哪里运行。</p>
+<h3>第一章的定义与辨析</h3>
+<p>嵌入式系统是以应用为中心、以计算机技术为基础、软硬件可裁剪的专用计算机系统。设计时需满足特定功能、可靠性、成本、体积和功耗要求。</p>
+<p>车载导航仪的硬件包括处理器、Flash 和液晶屏。软件包括引导程序、操作系统内核、设备驱动、文件系统和导航应用。驱动控制显示设备，应用负责路线计算与界面显示。</p>
+<table><thead><tr><th>比较项</th><th>典型嵌入式设备</th><th>通用 PC</th></tr></thead><tbody>
+<tr><td>任务</td><td>围绕特定用途裁剪</td><td>支持多类应用</td></tr>
+<tr><td>约束</td><td>功耗、成本、响应时间</td><td>兼容性、性能与扩展性</td></tr>
+<tr><td>开发</td><td>常用宿主机交叉开发</td><td>通常能在本机编译和运行</td></tr>
+</tbody></table>
+<p>处理器常见分类中，微处理器侧重运算，微控制器集成控制外设，DSP 侧重数字信号处理，SoC 强调整个系统的集成。</p><p>课件列举的嵌入式操作系统有 Linux、Android、μC/OS 和 VxWorks。课堂把 Windows 11 作为桌面系统示例。Linux 也能用于通用计算机。</p>
+<div class="exercise"><h3>口头提问 · 交叉开发</h3>
+<p>电脑上的程序已经编译链接成功，为什么还要下载到开发板验证？结合教材第 171 页说明流程。</p>
+<details><summary>核对答案</summary><p>在宿主机上编写源程序，用面向目标架构的交叉工具链编译、链接。通过下载器或通信接口送到目标板，运行、调试并核对结果。构建成功只说明工具链生成了程序，目标板的指令执行、外设和时序还需实测。</p></details></div>
+<h3>06:00 · 软硬件协同设计</h3>
+<p>先做可行性分析、明确需求，划分软硬件任务并选择处理器。双方约定接口后并行开发、分别测试，再联调系统，对照需求验收，最后投入生产。</p>
+</section>
+<section class="sheet" id="modes">
+<div class="meta">章节总览　07:12–12:36</div>
+<h2>ARM 架构与八种工作模式</h2>
+<p class="lead">先分清芯片、内核和指令集架构，再按“什么事件让处理器进入这个模式”记忆。</p>
+<h3>从开发板追溯到架构</h3>
+<p><b>S5PV210</b> 是芯片，内部使用 <b>Cortex-A8</b> 处理器内核，内核实现 <b>ARMv7-A</b> 架构。教材第 20、22 页介绍 Cortex 三大系列。A 面向复杂操作系统与应用，R 面向实时控制，M 面向微控制器，常用于传感器和低功耗设备。</p>
+<p class="tip">ARM7 是经典处理器内核系列名，ARMv7 是架构版本。写答案时留意字母 v。</p>
+<h3>09:36 · 本课 Cortex-A8 包含安全扩展</h3>
+<table><thead><tr><th>模式</th><th>缩写</th><th>典型用途或进入条件</th></tr></thead><tbody>
+<tr><td>用户</td><td>USR</td><td>运行普通用户程序，权限受限</td></tr>
+<tr><td>系统</td><td>SYS</td><td>执行特权系统任务，与 USR 共用通用寄存器</td></tr>
+<tr><td>管理</td><td>SVC</td><td>复位或执行软件中断指令</td></tr>
+<tr><td>外部中断</td><td>IRQ</td><td>响应普通中断，例如定时器或串口请求</td></tr>
+<tr><td>快速中断</td><td>FIQ</td><td>响应快速中断，优先级高于 IRQ</td></tr>
+<tr><td>中止</td><td>ABT</td><td>取指或数据访问发生中止</td></tr>
+<tr><td>未定义指令</td><td>UND</td><td>遇到未定义指令，可用软件仿真</td></tr>
+<tr><td>安全监控</td><td>MON</td><td>处理安全监控调用，管理安全状态切换</td></tr>
+</tbody></table>
+<div class="exercise"><h3>口头提问 · 从八种模式中分类</h3>
+<p>哪些模式拥有特权？哪些模式属于异常模式？为什么 FIQ 能减少保存现场的开销？</p>
+<details><summary>核对答案</summary><p>只有 USR 无特权，另七种有特权。再排除 SYS，余下六种为异常模式。FIQ 拥有独立的 R8 至 R14，若处理程序只用这些分组寄存器，就能减少对共享寄存器的保存和恢复。</p></details></div>
+</section>
+<section class="sheet" id="memory">
+<div class="meta">章节总览　12:36–15:18</div>
+<h2>芯片数量、地址范围与大小端</h2>
+<p class="lead">按字节编址时，一个地址对应一个字节。算容量要把首尾都算进去，排字节要先看数据宽度。</p>
+<div class="exercise"><h3>12:52 · 视频展示题一</h3>
+<p>若内存按字节编址，用存储容量为 8K × 8 比特的存储器芯片构成地址编号 A0000H～DFFFFH 的内存空间，则至少需要多少片？</p>
+<details><summary>核对答案</summary><p>末地址加 1 再减首地址，得到 E0000H − A0000H = 40000H = 2¹⁸ B。每片有 8K 个单元，每单元 8 bit，即 2¹³ B。共需 2¹⁸ ÷ 2¹³ = <b>32 片</b>。</p></details></div>
+<div class="exercise"><h3>13:21 · 视频展示题二</h3>
+<p>若内存按字节编址，用存储容量为 2K × 8 比特的存储器芯片构成地址编号 5000H～CFFFH 的内存空间，则至少需要多少片？</p>
+<details><summary>核对答案</summary><p>D000H − 5000H = 8000H = 32 KiB。每片 2 KiB，共需 <b>16 片</b>。反推末地址时，5000H + 8000H − 1 = CFFFH。</p></details></div>
+<h3>读写数据先分组</h3>
+<p>字节、半字、字、双字分别占 1、2、4、8 字节。小端让低有效字节占低地址，大端让高有效字节占低地址。端序只改变各字节的排列。</p>
+<div class="exercise"><h3>13:51 · 视频展示题三</h3>
+<p>字 A = 0xF6734BCD，起始地址 0xB3204500。半字 B = 218，起始地址 0xDDDDDDD0。按地址递增顺序分别列出大端和小端存储结果。</p>
+<details><summary>核对答案</summary><p>A 拆为四个字节。B 是十进制数，218 = 0x00DA，半字要保留高字节 00。</p>
+<table><thead><tr><th>数据</th><th>大端</th><th>小端</th></tr></thead><tbody>
+<tr><td>A</td><td>F6 73 4B CD</td><td>CD 4B 73 F6</td></tr>
+<tr><td>B</td><td>00 DA</td><td>DA 00</td></tr>
+</tbody></table>
+<p><b>补充反读</b>　小端下从 A 首址读半字，只取 CD、4B 两个字节，组合为 0x4BCD。</p></details></div>
+</section>
+<section class="sheet" id="status">
+<div class="meta">章节总览　15:18–20:50</div>
+<h2>寄存器、存储层次与异常响应</h2>
+<p class="lead">先判断保存的是状态、地址还是普通数据，再选择对应的寄存器或栈。</p>
+<h3>15:18 · 教材第 32–33 页</h3>
+<p>本课按八种模式计入分组副本，共 33 个通用寄存器和 7 个状态寄存器。当前模式可见 R0–R15。R13 为栈指针 SP，R14 为链接寄存器 LR，R15 为程序计数器 PC。A32 顺序执行每条前进 4 字节，读 PC 作操作数时通常得到当前指令地址加 8。</p>
+<table><thead><tr><th>CPSR 字段</th><th>含义</th></tr></thead><tbody>
+<tr><td>N、Z</td><td>N 反映结果最高位，Z=1 表示结果为零</td></tr>
+<tr><td>C、V</td><td>加法有进位或减法无借位时 C=1。有符号溢出时 V=1</td></tr>
+<tr><td>I、F</td><td>第 7、6 位置 1，分别屏蔽 IRQ、FIQ</td></tr>
+<tr><td>M[4:0]</td><td>低五位选择模式，按给定编码表查读</td></tr>
+</tbody></table>
+<div class="exercise"><h3>19:08 · 视频展示题</h3>
+<p>Flash、高速缓存、DRAM、磁盘中，哪一种访问速度最快？</p>
+<details><summary>核对答案</summary><p><b>高速缓存 Cache。</b>按典型访问速度从快到慢排列，依次为寄存器、Cache、主存、辅存。DRAM 常作主存，Flash 和磁盘常作辅存。</p></details></div>
+<h3>19:30 · MMU 地址转换</h3>
+<p>CP15 可配置 Cache 和 MMU。MMU 将虚拟地址转换为物理地址。读页表时，先将虚拟地址除以页大小，用商作为虚页号查页框号，余数作为页内偏移。物理地址 = 页框号 × 页大小 + 原偏移。</p>
+<div class="exercise"><h3>20:02 · 口头提问</h3>
+<p>外设发出中断请求后，处理器如何保存现场并返回？</p>
+<details><summary>核对答案</summary><p>响应时把原 CPSR 存入相应 SPSR，返回相关地址存入该模式的 LR。调整 CPSR，PC 转到异常向量。服务程序将要改写的共享寄存器压栈，处理请求，再恢复现场、恢复状态并按异常类型返回。</p></details></div>
+<div class="exercise"><h3>跨章回看 26:29 · 选学题，如何切到 IRQ 模式？</h3>
+<details><summary>核对指令</summary><p><code>MRS R0,CPSR</code> 读出状态，<code>BIC R0,R0,#0x1F</code> 清低五位，<code>ORR R0,R0,#0x12</code> 写入 IRQ 编码，<code>MSR CPSR_c,R0</code> 写回控制字段。需要特权。切换后 LR 的分组已变，画面末尾的 MOV PC,LR 不可当成通用返回写法。</p></details></div>
+</section>
+<section class="sheet" id="arm">
+<div class="meta">章节总览　20:50–25:48　 /　第三章</div>
+<h2>读一条指令，找出它改了什么</h2>
+<p class="lead">先找执行条件，再看目标寄存器，最后判断标志位和内存是否改变。</p>
+<h3>21:18 · 从汇编格式对应到机器码</h3>
+<pre>opcode{cond}{S}  Rd, Rn, Operand2
+ADDS            R3, R1, R2     ; R3 = R1 + R2，更新标志</pre>
+<p>以经典 A32 数据处理指令为例，花括号中的部分可选。MOV 省略 Rn，CMP 不写 Rd。牢记 4 位能编号 16 个寄存器，第二操作数整个字段有 12 位。</p>
+<table><thead><tr><th>位号</th><th>字段</th><th>读题方法</th></tr></thead><tbody>
+<tr><td>31～28</td><td>cond</td><td>什么时候执行，如 EQ、NE。</td></tr>
+<tr><td>27～26、25</td><td>00、I</td><td>本类编码前缀。I=1 表示立即数形式，I=0 表示寄存器形式。</td></tr>
+<tr><td>24～21、20</td><td>opcode、S</td><td>执行哪种操作，以及是否更新标志。</td></tr>
+<tr><td>19～16、15～12</td><td>Rn、Rd</td><td>第一源寄存器、目的寄存器，各占 4 位。</td></tr>
+<tr><td>11～0</td><td>Operand2</td><td>移位寄存器，或由 8 位常数和 4 位旋转编码组成的立即数。</td></tr>
+</tbody></table>
+<div class="exercise"><h3>22:51 · 视频指令对照</h3>
+<p><code>MOV R0,R1</code> 和 <code>MOVEQ R0,#0xFF</code> 各在什么条件下改变 R0？</p>
+<details><summary>核对答案</summary><p>第一条无条件把 R1 的值复制到 R0。第二条只在原有 Z=1 时把 255 写入 R0，否则 R0 保持原值。两条都不带 S，不主动改 NZCV。</p></details></div>
+<h3>24:36 · 看 CMP 后的条件</h3>
+<table><thead><tr><th>比较对象</th><th>成立条件</th><th>互补条件</th></tr></thead><tbody>
+<tr><td>相等</td><td>EQ　Z=1</td><td>NE　Z=0</td></tr>
+<tr><td>有符号小于</td><td>LT　N≠V</td><td>GE　N=V</td></tr>
+<tr><td>有符号大于</td><td>GT　Z=0 且 N=V</td><td>LE　Z=1 或 N≠V</td></tr>
+<tr><td>无符号大于</td><td>HI　C=1 且 Z=0</td><td>LS　C=0 或 Z=1</td></tr>
+</tbody></table>
+<p class="tip"><b>CMP R1,R2</b> 用 R1−R2 更新标志，保留两个寄存器的原值。有符号数若发生溢出，单看 N 会误判。</p>
+</section>
+<section class="sheet tight" id="program">
+<div class="meta">章节总览　25:12–27:36　 /　第三章</div>
+<h2>寻址、伪操作与条件分支</h2>
+<table><thead><tr><th>例子</th><th>实际操作</th></tr></thead><tbody>
+<tr><td>MOV R0,#5 或 MOV R0,R2</td><td>立即数或寄存器直接提供数据。LSL #1 将操作数左移一位。</td></tr>
+<tr><td>LDR R0,[R2] 或 [R2,#4]</td><td>取 R2 或 R2+4 指向的内存字。STR 将寄存器数据写入内存。</td></tr>
+<tr><td>LDM / STM，PUSH / POP</td><td>多寄存器加载或存储，也可用于栈和块复制。感叹号表示写回基址。</td></tr>
+<tr><td>B、BL、MRS、MSR</td><td>B 跳转，BL 还写返回地址。MRS 读状态，MSR 写状态。</td></tr>
+</tbody></table>
+<div class="exercise"><h3>26:43 · 把条件判断改写成汇编</h3>
+<p>给定 M=24、P=3。若 M&lt;P，则 M++，否则求 M−P。用只读段 EXAMPLE 和常量定义完成程序，写出执行结果。</p>
+<details><summary>核对程序与执行路径</summary><pre>        AREA EXAMPLE, CODE, READONLY
+M       EQU 24
+P       EQU 3
+        ENTRY
+        MOV R1, #M
+        MOV R2, #P
+        CMP R1, R2
+        BLT MARK1
+        SUB R3, R1, R2
+        B   MARK2
+MARK1   ADD R1, R1, #1
+MARK2   NOP
+        END</pre>
+<p>24&lt;3 不成立，执行 SUB 得 <b>R3=21</b>。随后 B 跳过加法，所以 R1 仍为 24。若题目要求 M=M−P，才需将目的寄存器改成 R1。</p></details></div>
+<div class="exercise"><h3>27:13 · 常量减法</h3>
+<p>定义 X=3、Y=7，用只读代码段 EXAMPLE 计算 R4=X−Y。</p>
+<details><summary>核对答案</summary><pre>        AREA EXAMPLE, CODE, READONLY
+X       EQU 3
+Y       EQU 7
+        ENTRY
+        MOV R0, #X
+        MOV R1, #Y
+        SUB R4, R0, R1
+        END</pre><p>R4=−4，32 位补码为 0xFFFFFFFC。EQU 只定义常量，不为变量分配内存。</p></details></div>
+</section>
+<section class="sheet" id="stack">
+<div class="meta">专题一　00:05–09:09　 /　视频题 1</div>
+<h2>满递减栈与嵌套调用</h2>
+<p class="lead">初始 SP = 0x8000，使用满递减栈 FD。读程序，分别说明两条访存指令的效果。</p>
+<pre>        AREA NESTED_CALL, CODE, READONLY
+        ENTRY
+START
+        MOV   R0, #0x10
+        MOV   R1, #0x20
+        MOV   LR, #0x99
+        STMFD SP!, {R0-R1, LR}    ; ①
+        MOV   R0, #0xFF
+        MOV   LR, #0x11
+        LDMFD SP!, {R0-R1, LR}    ; ②
+        END</pre>
+<div class="exercise"><h3>① 03:36　压栈后 SP 是多少？三个寄存器分别存到哪里？</h3>
+<details><summary>看内存地址图</summary>
+<p>满栈的 SP 指向已占用位置，递减栈向低地址扩展。STMFD 等价于 STMDB。每个寄存器占 4 字节，先腾出 3 × 4 = 12 = 0xC 字节。感叹号要求写回，故 <b>SP=0x8000−0xC=0x7FF4</b>。</p>
+<table><thead><tr><th>字起始地址</th><th>存入内容</th><th>画图定位</th></tr></thead><tbody>
+<tr><td>0x8000</td><td>本次未写入</td><td>原 SP</td></tr>
+<tr><td>0x7FFC</td><td>LR（R14）= 0x00000099</td><td>最高编号寄存器</td></tr>
+<tr><td>0x7FF8</td><td>R1 = 0x00000020</td><td>中间的字</td></tr>
+<tr><td>0x7FF4</td><td>R0 = 0x00000010</td><td>新 SP，最低地址</td></tr>
+</tbody></table></details></div>
+<div class="exercise"><h3>② 06:18　中途改写 R0 和 LR 后再出栈，四个寄存器各是多少？</h3>
+<details><summary>看寄存器变化</summary>
+<p>两条 MOV 改的是寄存器，内存里的备份没变。LDMFD 等价于 LDMIA，从 0x7FF4 开始递增读回，SP 最后加 12。下表均为十六进制。</p>
+<table><thead><tr><th>阶段</th><th>R0</th><th>R1</th><th>LR</th><th>SP</th></tr></thead><tbody>
+<tr><td>压栈后</td><td>10</td><td>20</td><td>99</td><td>7FF4</td></tr>
+<tr><td>改写后</td><td>FF</td><td>20</td><td>11</td><td>7FF4</td></tr>
+<tr><td>出栈后</td><td>10</td><td>20</td><td>99</td><td>8000</td></tr>
+</tbody></table></details></div>
+<div class="exercise"><h3>③ 08:24　嵌套调用时为什么通常也要保存 LR？</h3>
+<details><summary>核对答案</summary><p>A 调 B 时 LR 记下回到 A 的地址。B 再用 BL 调 C，会把 LR 覆盖为回到 B 的地址。B 应在第二次调用前保存原 LR，之后恢复，才能正确返回 A。</p></details></div>
+</section>
+<section class="sheet" id="loop">
+<div class="meta">专题一　09:09–14:53　 /　视频题 2</div>
+<h2>编程题　20 − 4 − 6 − 8 − 10</h2>
+<p class="lead">写 ARM 汇编，使用循环完成连续减法。最终结果存到 R4，并说明它的值。</p>
+<ol><li>声明只读代码段 SUBSUM，并设置程序入口。</li>
+<li>用 MOV 初始化。R0 存初值 20，R1 存减数 4，R2 以 R0 为初始结果。</li>
+<li>每次用 SUB 减去当前减数，再将 R1 增加 2。</li>
+<li>用 CMP 和 BNE 或 BLE 控制循环，保证 4、6、8、10 都参与。</li>
+<li>将结果传送到 R4，用 END 结束汇编源文件。</li></ol>
+<div class="exercise"><h3>10:12–13:48　按题目要求写程序</h3>
+<details><summary>核对完整程序</summary><pre>        AREA SUBSUM, CODE, READONLY
+        ENTRY
+START
+        MOV R0, #20
+        MOV R1, #4
+        MOV R2, R0
+LOOP
+        SUB R2, R2, R1
+        ADD R1, R1, #2
+        CMP R1, #12
+        BNE LOOP
+        MOV R4, R2
+        END</pre>
+<p><b>AREA</b> 定义段，CODE 是代码段，READONLY 表示只读。ENTRY 指定入口。END 告诉汇编器源程序结束，不负责让 CPU 停机。</p></details></div>
+<div class="exercise"><h3>14:24　R4 最终是多少？为什么比较 12？</h3>
+<details><summary>逐轮验算</summary>
+<table><thead><tr><th>轮次</th><th>本轮 R1</th><th>减后 R2</th><th>加 2 后 R1</th><th>BNE</th></tr></thead><tbody>
+<tr><td>1</td><td>4</td><td>16</td><td>6</td><td>跳回</td></tr>
+<tr><td>2</td><td>6</td><td>10</td><td>8</td><td>跳回</td></tr>
+<tr><td>3</td><td>8</td><td>2</td><td>10</td><td>跳回</td></tr>
+<tr><td>4</td><td>10</td><td>−8</td><td>12</td><td>退出</td></tr>
+</tbody></table>
+<p>比较的是<b>下一个减数</b>。减完 10 时 R1 已为 12，Z=1，BNE 不跳，R4=−8。补充换算为 32 位补码 0xFFFFFFF8。</p>
+<p class="tip">改用 CMP R1,#10 配 BLE LOOP 也成立。若比较 10 却配 BNE，第三轮就会退出，漏掉最后的减 10，结果变成 2。</p></details></div>
+</section>
+<section class="sheet tight" id="mix">
+<div class="meta">专题二　00:05–10:50　 /　视频题 3</div>
+<h2>C 与汇编混合编程　calc 的五个问题</h2>
+<p class="lead">读题顺序是传参、跳转、返回、比较、条件执行。以下按视频的 ARMASM 片段排版。</p>
+<div class="cols"><pre>int calc(int a, int b, int c,
+         int threshold)
+{
+    int sum = a + b + c;
+    if (sum &gt; threshold) {
+        return 1;
+    } else {
+        return 0;
+    }
+}</pre>
+<pre>    EXPORT check_val
+    AREA check_val, CODE, READONLY
+    IMPORT calc
+    ENTRY
+    MOV   R0, #10
+    MOV   R1, #20
+    MOV   R2, #30
+    MOV   R3, #50
+    BL    calc
+    CMP   R0, #1
+    MOVEQ R4, #0xFF
+    MOVNE R4, #0x00
+    END</pre></div>
+<div class="exercise"><h3>① 00:36　AREA、EXPORT、IMPORT 分别起什么作用？</h3><details><summary>核对答案</summary><p>AREA 定义 check_val 只读代码段。EXPORT 声明 check_val 可供其他文件引用。IMPORT 声明 calc 是外部符号，由链接器连接到 C 文件的定义。实际编译时还应为导出入口定义相应标号。</p></details></div>
+<div class="exercise"><h3>② 02:24　按 ATPCS 如何传递 4 个参数？两条 MOV 有什么作用？</h3>
+<details><summary>对照实参</summary><table><tr><th>形参</th><th>a</th><th>b</th><th>c</th><th>threshold</th></tr><tr><td>传入</td><td>R0=10</td><td>R1=20</td><td>R2=30</td><td>R3=50</td></tr></table>
+<p>后两条 MOV 设置第三个加数和阈值。本例各参数都是单字整数，前四个按序用 R0～R3，更多参数经栈传递。32 位整数结果从 R0 返回，64 位整数用 R0、R1。按课程约定，公共调用边界注意满递减栈和 8 字节对齐。</p></details></div>
+<div class="exercise"><h3>③ 05:24　执行 BL calc 时，LR 和 PC 怎么变？</h3>
+<details><summary>核对答案</summary><p>LR 保存返回地址，即下一条 CMP 的地址。PC 转到 calc 入口。若 calc 内部再用 BL 调用其他函数，要先保存原 LR，返回时恢复。题面没给数值地址，写清指令位置即可。</p></details></div>
+<div class="exercise"><h3>④ 06:36　和大于阈值时 R0 是多少？CMP 置位哪个关键标志？</h3>
+<details><summary>核对答案</summary><p>10+20+30=60，大于 50，返回 1，因此 R0=1。CMP 计算 1−1，结果为零，<b>Z=1</b>，R0 不变。若要写全 NZCV，依次为 0、1、1、0，减法无借位。</p></details></div>
+<div class="exercise"><h3>⑤ 09:36　R4 最终是多少？结合 EQ 与 NE 解释。</h3>
+<details><summary>核对答案</summary><p>EQ 成立，执行 MOVEQ，<b>R4=0x000000FF</b>。该指令不带 S，Z 仍为 1，MOVNE 跳过。若总和恰好等于阈值，C 中严格大于不成立，返回 0，此时 Z=0，最终 R4=0。</p></details></div>
+</section>
+<section class="sheet" id="io">
+<div class="meta">章节总览　27:40–32:21　 /　第四章</div>
+<h2>S5PV210、GPIO 与 UART</h2>
+<p class="lead">启动题写清代码从哪里来、到哪里执行。接口题先写配置，再写数据怎么收发。</p>
+<h3>28:12 · 上电后依次执行什么？</h3>
+<div class="flow"><b>iROM 中的 BL0</b>→<b>片内 SRAM 中的 BL1</b>→<b>装载 BL2</b>→<b>内核入口</b></div>
+<ol><li><b>BL0</b> 在芯片出厂时固化，位于 64 KB iROM。完成早期准备，通过 OM 引脚判断启动介质。</li>
+<li><b>BL1</b> 从启动介质复制到片内 SRAM 的 16 KB 区域。按启动配置检查后执行，继续初始化并装载下一阶段。</li>
+<li><b>BL2</b> 完成后续硬件初始化，将操作系统镜像读入内存，准备启动参数，将控制权交给内核。专题三第 18 题进一步给出课堂判法。</li></ol>
+<div class="exercise"><h3>29:24 · 口头例题　GPIO 如何点灯或读按键？</h3>
+<p>某引脚连接 LED，怎样让它亮？同一类端口若接按键，要读什么？</p>
+<details><summary>核对操作顺序</summary><p>先确认端口和复用功能，配置方向与所需上下拉。点灯选输出，按接线向数据位写有效电平。高电平有效写 1，低电平有效写 0。读按键选输入，读取数据位并根据接线判定是否按下。修改目标位时保留其他引脚的配置。</p></details></div>
+<h3>30:36 · 串口通信帧</h3>
+<div class="flow"><b>空闲高</b>→<b>起始低</b>→<b>数据位</b>→<b>可选校验位</b>→<b>停止高</b></div>
+<div class="exercise"><h3>31:12 · 课上参数 96-N-8-1 怎么读？</h3>
+<p>哪些量要设置？起始位需要单独配置吗？</p>
+<details><summary>核对参数与补充计算</summary><p>按课件简记，96 表示 9600 波特，N 表示无奇偶校验，8 表示 8 个数据位，1 表示 1 个停止位。也常写作 9600、8N1。起始位固定，计算帧长时要算进去。</p>
+<p><b>补充计算</b>　8N1 每帧 1+8+0+1=10 位，连续传送时 9600÷10=960 字节/秒。改用 115200 则可传 11520 字节/秒。若加 1 位校验，每帧变成 11 位。</p></details></div>
+<p class="tip">简答“如何初始化 UART”时，可按时钟与引脚复用、波特率、帧格式、收发方式、FIFO 和流控依次写。不要将波特率直接填成字节数。</p>
+</section>
+<section class="sheet" id="linux">
+<div class="meta">章节总览　32:21–35:29　 /　专题三　00:00–02:42、04:48–05:16</div>
+<h2>从制作镜像到运行应用</h2>
+<p class="lead">第 5 章讲内核，第 6 章讲文件系统，第 7 章讲系统引导与开发。把三部分放回同一块实验板上理解。</p>
+<h3>教材第 162 页图 7-1 · 各部分有什么用？</h3>
+<div class="flow"><b>引导程序与参数</b>→<b>Linux 内核</b>→<b>根文件系统</b>→<b>用户程序</b></div>
+<table><thead><tr><th>部分</th><th>怎样制作或准备</th><th>运行时的作用</th></tr></thead><tbody>
+<tr><td>Bootloader<br>如 U-Boot</td><td>针对开发板选择并配置引导程序，构建可启动的镜像。</td><td>初始化必要硬件，装入内核，设置启动参数并跳转。</td></tr>
+<tr><td>Linux 内核</td><td>获取源码包，选择目标平台和驱动，裁去不需要的功能，编译、链接生成镜像。</td><td>管理处理器、内存、进程、中断与设备，向应用提供系统服务。</td></tr>
+<tr><td>根文件系统</td><td>创建目录树，放入设备节点、配置文件、系统命令、库和启动程序，制作镜像。</td><td>提供根目录和用户空间运行环境，供内核挂载和启动程序使用。</td></tr>
+</tbody></table>
+<div class="exercise"><h3>综合实验思考题 · 实验为什么要分阶段验证？</h3>
+<p>串口已输出 Linux 启动日志，但系统没有出现可用的终端。能据此判定 Bootloader 没有启动吗？</p>
+<details><summary>根据讲解推导</summary><p>能看到内核日志说明已经进入内核。先看日志停在哪一步。若无法挂载根文件系统，核对根设备参数、存储驱动、文件系统支持和镜像。若挂载成功却无法运行 init，检查程序路径、目标架构、执行权限以及依赖库。</p></details></div>
+<h3>综合实验答题顺序</h3>
+<p>在宿主机配置交叉工具链，准备引导程序、内核和根文件系统。把镜像传送到目标板对应区域，设置启动方式和根设备。按“引导输出、内核日志、挂载信息、首个用户进程、应用”逐段验证。教材第 171 页可回看交叉开发图。</p>
+<p class="tip"><b>与上年卷对照的补充</b>　smart210-uboot.bin 对应引导程序，uImage 对应内核，rootfs_qtopia_qt4.img 对应根文件系统。上年卷要求解释烧写步骤，视频更强调三部分怎样衔接。</p>
+</section>
+<section class="sheet" id="boot">
+<div class="meta">专题三　02:42–04:48　 /　两道视频多选题</div>
+<h2>上电启动与引导细节</h2>
+<div class="exercise"><h3>02:42 · 测验第 25 题　从上电到用户程序</h3>
+<p>某 S5PV210 开发板采用 Linux 操作系统，以下关于启动全过程的描述哪些完全正确？</p>
+<ol type="A"><li>Bootloader 把内核镜像复制到 RAM，设置必要的 CPU 寄存器，把控制权移交给 Linux 内核。</li>
+<li>内核先在内核态初始化内存管理、进程调度和中断系统。尚未挂载根文件系统时也能运行核心代码。</li>
+<li>在内核初始化的后期尝试挂载根文件系统。若找不到存储设备或文件系统损坏而无法挂载，会出现 Kernel panic，启动中止。</li>
+<li>成功执行第一个用户空间进程（如 init）后进入用户态。普通应用运行在用户态，不能直接访问底层硬件。</li></ol>
+<details><summary>按讲解逐项核对</summary>
+<p><b>根据讲解推导，按题设的常规启动流程选 A、B、C、D。</b> 画面未给出独立答案栏。</p>
+<p>A 说明引导程序如何交权。B 说明内核能先做内部初始化。C 假设没有备用根文件系统，启动被阻断。D 描述普通受保护的应用执行环境，应用通常借助系统调用和驱动访问硬件。之后发生中断或系统调用，CPU 仍可进入内核态。</p>
+</details></div>
+<div class="exercise"><h3>03:54 · 测验第 18 题　细看 Bootloader</h3>
+<p>结合 S5PV210 启动图，下列描述正确的是哪些？</p>
+<div class="flow"><b>① 上电</b>→<b>② 介质上的 BL1 → 片内 SRAM</b>→<b>③ 装入 BL2</b>→<b>④ OS → SDRAM</b></div>
+<ol type="A"><li>上电后首先执行 BL0，关闭看门狗，初始化指令 Cache、栈、堆、块设备复制函数、PLL 和系统时钟。</li>
+<li>上电后首先执行 BL1，完成 A 所列的初始化工作。</li>
+<li>根据 OM 引脚选择介质，复制 BL1 到片内 SRAM 的 16 KB 区域。若为安全模式，验证 BL1 完整性，随后跳到其起始地址。</li>
+<li>把 BL2 复制到 SDRAM，完成更多初始化，再由 BL2 读取操作系统镜像到内存中运行。</li></ol>
+<details><summary>核对老师的勾选与说明</summary>
+<p><b>视频勾选 A、C、D，排除 B。</b> 最先运行的是固化在片内 iROM 的 BL0。C 交代选介质和装载 BL1，D 对应这道题给出的外部 SDRAM 路径。</p>
+<p class="tip">图中也画了片内 SRAM 的 BL2 区域（80 KB）。答这道原题按视频勾选。若其他题另给容量或装载路径，应依题图判断。不要把选项字母迁移到顺序不同的试卷。</p>
+</details></div>
+</section>
+<section class="sheet" id="test">
+<div class="meta">补充练习　 /　以下为变式题，非视频原题</div>
+<h2>闭卷自测　换一个条件再做一次</h2>
+<p class="lead">每道题先在纸上写出过程，再核对答案。若出错，按题后的链接回到对应视频例题。</p>
+<div class="exercise"><h3>1　给片数反推末地址</h3>
+<p>8 片 2K × 8 bit 芯片连续编址，从 5000H 开始，末地址是多少？</p>
+<details><summary>核对答案</summary><p>容量 8 × 2048 B = 16384 B = 4000H。末地址 = 5000H + 4000H − 1 = <b>8FFFH</b>。<a href="#memory">回看地址计算</a></p></details></div>
+<div class="exercise"><h3>2　从内存读半字</h3>
+<p>从低地址起依次为 78H、56H、34H、12H。按小端从首址读一个字，再从首址加 2 处读半字，分别是多少？</p>
+<details><summary>核对答案</summary><p>一个字为 <b>0x12345678</b>，后两个字节按小端还原成半字为 <b>0x1234</b>。<a href="#memory">回看大小端</a></p></details></div>
+<div class="exercise"><h3>3　多压一个寄存器</h3>
+<p>SP=0x8000。执行 STMFD SP!, {R0-R2, LR}，新 SP 和 LR 保存地址分别是多少？</p>
+<details><summary>核对答案</summary><p>四个字共 16 字节，新 SP=<b>0x7FF0</b>。LR 编号最大，保存在最高的字地址 <b>0x7FFC</b>。<a href="#stack">回看栈图</a></p></details></div>
+<div class="exercise"><h3>4　连续减法改为累加</h3>
+<p>用同样的先计算再更新结构，实现 1+3+5+7。R1 从 1 开始每次加 2，R2 从 0 开始。若用 BNE，比较值应为几？</p>
+<details><summary>核对答案</summary><p>依次累加得到 1、4、9、16。加完 7 时 R1 已变成 <b>9</b>，用 CMP R1,#9 和 BNE LOOP。<a href="#loop">回看循环</a></p></details></div>
+<div class="exercise"><h3>5　把 calc 的阈值改成 60</h3>
+<p>其余代码不变，函数返回后 R0、比较后的 Z 和最终 R4 是多少？</p>
+<details><summary>核对答案</summary><p>60&gt;60 为假，R0=0。CMP 比较 0 和 1，Z=0，执行 MOVNE，R4=0。<a href="#mix">回看五个分问</a></p></details></div>
+<div class="exercise"><h3>6　为什么能看到内核日志，却没有进入应用？</h3>
+<details><summary>核对答案</summary><p>引导程序已经交权。先查根文件系统是否挂载，再看是否找得到且能执行 init，最后查应用和依赖。<a href="#linux">回看实验步骤</a></p></details></div>
+</section>
+</main>
+<script>
+const pages=[...document.querySelectorAll('.sheet')], answers=[...document.querySelectorAll('details')];
+const jump=document.getElementById('jump'), toggle=document.getElementById('toggle');
+pages.forEach((s,i)=>jump.add(new Option((i+1)+'　'+s.querySelector('h1,h2').textContent,s.id)));
+jump.onchange=()=>{location.hash=jump.value};
+function updateNav(){jump.value=(pages.filter(p=>p.getBoundingClientRect().top<=90).pop()||pages[0]).id}
+window.addEventListener('scroll',updateNav,{passive:true});
+window.addEventListener('load',updateNav);
+function label(){toggle.textContent=answers.every(a=>a.open)?'收起答案':'展开答案'}
+answers.forEach(a=>a.addEventListener('toggle',label));
+toggle.onclick=()=>{
+  const open=!answers.every(a=>a.open), section=document.getElementById(jump.value);
+  const before=section.getBoundingClientRect().top;
+  answers.forEach(a=>a.open=open);
+  window.scrollBy(0,section.getBoundingClientRect().top-before);
+  label();
+};
+let prior=[];
+window.addEventListener('beforeprint',()=>{prior=answers.map(a=>a.open);answers.forEach(a=>a.open=true)});
+window.addEventListener('afterprint',()=>answers.forEach((a,i)=>a.open=prior[i]));
+document.getElementById('print').onclick=()=>window.print();
+</script></body></html>

@@ -147,6 +147,7 @@
       <a href="#embedded-final">整卷练习 · 32 题</a>
       <a href="#embedded-extra">五页卷第 1 页 · 6 题</a>
     </div>
+    <div class="emb-links"><a href="embedded-lectures.html">四讲复习与视频例题 →</a><small>本次题型分布、汇编编程、Linux 启动与移植</small></div>
     <div class="past-topics">${major.map(q=>`<a href="#embedded-final-${q.id}"><small>${q.type==="short"?"简答":"分析"} ${q.num}</small><span>${q.topic}</span><b>${q.points} 分</b></a>`).join("")}</div>
     <details><summary>查看整卷题号与考点</summary><div class="past-index"></div></details>
     <small>按试卷照片整理，解析为复习参考。第 2 页部分字迹较模糊，补充卷第 6 题缺少映射图。</small>`;
