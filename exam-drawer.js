@@ -40,7 +40,7 @@
   let activeExams = exams;
   const embedded = () => state.exam.course === "embedded";
 
-  const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算" };
+  const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算", design: "分析设计" };
   const STORE_KEY = "learning-exam-progress-v2";
   const state = {
     exam: exams[0],
@@ -442,6 +442,13 @@
     if (typeof examId === "string") {
       const selected = activeExams.find((exam) => exam.id === examId);
       if (selected) {
+        if (selected.past) {
+          if (!state.exam.past) state.beforePast = {count:state.count, deckOrder:state.deckOrder};
+          state.count = "all";
+          state.deckOrder = "source";
+        } else if (state.exam.past && state.beforePast) {
+          Object.assign(state,state.beforePast);
+        }
         state.exam = selected;
         state.type = "all";
         state.retry = [];
@@ -620,11 +627,9 @@
       $("#le-order").onchange = e => { state.deckOrder = e.target.value; };
       $("#le-include").onchange = e => { state.includeFamiliar = e.target.checked; showSetup(); };
     }
-    $("#le-subtitle").textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
+    $("#le-subtitle").textContent = state.exam.past ? state.exam.note : state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
     $("#le-exam").onchange = (event) => {
-      state.exam = activeExams.find((exam) => exam.id === event.target.value) || activeExams[0];
-      state.type = "all";
-      state.retry = [];
+      selectExam(event.target.value);
       if (!embedded() && state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter(canDraw).length || 1);
       showSetup();
     };
@@ -778,7 +783,7 @@
         <button class="le-familiar" id="le-familiar" type="button" aria-pressed="${familiar}">${familiar ? "★ 已熟悉" : "☆ 标记熟悉"}</button>
       </div>
       ${knowledgeHtml}
-      ${embedded() ? `<button type="button" class="le-knowledge" data-visit="${question.unit}"><span>${esc(question.lesson)}</span><b>回看考点 →</b></button>` : ""}
+      ${embedded() && question.unit ? `<button type="button" class="le-knowledge" data-visit="${question.unit}"><span>${esc(question.lesson)}</span><b>回看考点 →</b></button>` : ""}
       <p class="le-prompt">${rich(question.stem)}</p>
       ${question.attachment ? `<small>${esc(question.attachment)}</small>` : ""}
       ${question.draft ? `<textarea class="le-draft" rows="${question.draft.rows}" aria-label="我的答案" placeholder="写下你的答案"></textarea>` : ""}
@@ -792,6 +797,14 @@
     if (embedded()) {
       $("#le-title").textContent = state.exam.title;
       $("#le-subtitle").textContent = state.sortMode === "source" ? "按原题顺序" : "随机抽卡";
+      if (question.figures) {
+        for (const [title, steps] of question.figures) {
+          const figure = document.createElement("figure");
+          figure.className = "past-figure";
+          figure.innerHTML = `<figcaption>${esc(title)}</figcaption><div class="past-flow">${steps.map(s=>`<span>${esc(s)}</span>`).join("<strong>→</strong>")}</div>`;
+          $(".le-draft").before(figure);
+        }
+      }
       if (question.image) {
         const link = document.createElement("a");
         link.href = question.image.src;

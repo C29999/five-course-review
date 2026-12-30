@@ -97,7 +97,18 @@
       note:(graded?'自动判分 '+graded+' 题。':'')+(graded<questions.length?'自评 '+(questions.length-graded)+' 题，不计入正确率。':'')+'答案仅供复习参考。'
     };
   }
-  const decks=[deck('bank','全部原题',originals)];
+  const {full,major,extra}=window.EmbeddedFinals;
+  const decks=[
+    deck('final','上年期末 · 四页整卷',full),
+    deck('major','期末大题 · 50 分',major),
+    deck('extra','五页卷 · 第 1 页',extra),
+    deck('bank','全部测验与作业',originals)
+  ];
+  for(const d of decks){
+    if(d.id==='embedded-bank')continue;
+    d.past=true;
+    d.note+=' 题目按照片整理，缺图及口径有歧义的题目自评。';
+  }
   for(const [key,title] of groups){
     if(key==='h1')decks.push(deck('homework','全部作业',originals.filter(q=>q.group.startsWith('h'))));
     decks.push(deck(key,title,key==='test'?intro:originals.filter(q=>q.group===key)));
@@ -114,7 +125,7 @@
       choices=[deck(key,titles[state.pair-1],related.length?related:[intro[state.pair-1]]),...decks];
     }else if(state.page==='wrong'){
       key='course';
-      choices=[deck(key,'原题与入门自测',[...originals,...intro]),...decks];
+      choices=[deck(key,'期末、原题与入门自测',[...full,...extra,...originals,...intro]),...decks];
     }
     drawer.mountInline(host,'embedded-'+key,{exams:choices,questionId:state.serial,wrong:state.page==='wrong'});
     state.serial='';
@@ -122,7 +133,7 @@
   function selectDeck(id){
     const key=id.slice('embedded-'.length);
     if(!decks.some(d=>d.id===id))return;
-    const subset=key.startsWith('quiz')?key.replace('quiz','测验'):key.startsWith('h')?'作业':'';
+    const subset=key.startsWith('quiz')?key.replace('quiz','测验'):key.startsWith('h')?'作业':['final','major','extra'].includes(key)?key:'';
     Object.assign(stateFor(root),{page:key==='test'?'test':'bank',subset,pair:'',paper:/^h\d/.test(key)?key:'',serial:''});
     const url=new URL(location.href);
     url.hash=id;
