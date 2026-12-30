@@ -442,11 +442,11 @@
     if (typeof examId === "string") {
       const selected = activeExams.find((exam) => exam.id === examId);
       if (selected) {
-        if (selected.past) {
-          if (!state.exam.past) state.beforePast = {count:state.count, deckOrder:state.deckOrder};
-          state.count = "all";
-          state.deckOrder = "source";
-        } else if (state.exam.past && state.beforePast) {
+        if (selected.past || selected.mixed) {
+          if (!state.exam.past && !state.exam.mixed) state.beforePast = {count:state.count, deckOrder:state.deckOrder};
+          state.count = selected.mixed ? 20 : "all";
+          state.deckOrder = selected.mixed ? "mixed" : "source";
+        } else if ((state.exam.past || state.exam.mixed) && state.beforePast) {
           Object.assign(state,state.beforePast);
         }
         state.exam = selected;
@@ -575,6 +575,8 @@
     const countValue = poolCount ? Math.min(poolCount, Math.max(1, countAll ? poolCount : Number(state.count) || 1)) : 1;
     setup.innerHTML = `
       <div class="le-field"><label for="le-exam">题库</label><select class="le-select" id="le-exam">${examOptions}</select></div>
+      ${state.exam.mixed ? `<div class="emb-lab-link"><a href="ARM-lab.html" target="_blank" rel="noopener">${window.studyIcons.play}ARM 指令实验室 ${window.studyIcons["arrow-up-right"]}</a><span>12 个动态实验</span></div>` : ""}
+      ${embedded() && state.exam.past ? '<div class="past-actions"><a href="#embedded-priority">测验与上年期末混刷 →</a></div>' : ""}
       <div class="le-stats" role="status">
         <span title="累计作答 ${attemptSummary.attempts} 次"><b>${attemptSummary.questions}</b><small>已练题</small></span>
         <span title="按累计作答次数计算"><b>${attemptSummary.accuracy === null ? "—" : `${attemptSummary.accuracy}%`}</b><small>正确率</small></span>
@@ -593,7 +595,7 @@
         </div>
         ${embedded() ? `<div class="le-field">
           <label for="le-order">抽卡顺序</label>
-          <select id="le-order" class="le-select"><option value="random">随机抽卡</option><option value="source">按原题顺序</option></select>
+          <select id="le-order" class="le-select">${state.exam.mixed ? '<option value="mixed">交错混刷 · 未练优先</option>' : ''}<option value="random">随机抽卡</option><option value="source">按原题顺序</option></select>
           <label class="le-include"><input id="le-include" type="checkbox"${state.includeFamiliar ? " checked" : ""}> 包含已熟悉的题</label>
         </div>` : '<div class="le-field"><span class="le-label">刷题模式</span><div class="le-fixed-order">只刷选择题 · 按考点重要性从高到低</div></div>'}
       </div>
@@ -627,7 +629,7 @@
       $("#le-order").onchange = e => { state.deckOrder = e.target.value; };
       $("#le-include").onchange = e => { state.includeFamiliar = e.target.checked; showSetup(); };
     }
-    $("#le-subtitle").textContent = state.exam.past ? state.exam.note : state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
+    $("#le-subtitle").textContent = state.exam.mixed ? state.exam.source : state.exam.past ? state.exam.note : state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
     $("#le-exam").onchange = (event) => {
       selectExam(event.target.value);
       if (!embedded() && state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter(canDraw).length || 1);
@@ -714,19 +716,37 @@
     };
   }
 
+  // Interleave shuffled sources within each practice tier without changing question identity.
+  function mixPractice(questions) {
+    const tiers = [{quiz:[], paper:[]}, {quiz:[], paper:[]}];
+    for (const q of questions) {
+      const tier = tiers[questionHistory(q).total ? 1 : 0];
+      (q.group.startsWith("quiz") ? tier.quiz : tier.paper).push(q);
+    }
+    const result = [];
+    for (const {quiz, paper} of tiers) {
+      while (quiz.length || paper.length) {
+        if (quiz.length) result.push(quiz.pop());
+        if (paper.length) result.push(paper.pop());
+      }
+    }
+    return result;
+  }
+
   function startRound(pool, options = {}) {
-    const drawable = (pool || []).filter(q => options.direct || canDraw(q));
+    let drawable = (pool || []).filter(q => options.direct || canDraw(q));
     if (!drawable.length) {
       showSetup();
       return;
     }
     const amount = options.all || state.count === "all" ? drawable.length : Math.min(Math.max(1, Number(state.count) || 1), drawable.length);
     state.sortMode = embedded() ? state.deckOrder || "random" : "importance";
-    if (state.sortMode === "random") {
+    if (state.sortMode === "random" || state.sortMode === "mixed") {
       for (let i = drawable.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [drawable[i], drawable[j]] = [drawable[j], drawable[i]];
       }
+      if (state.sortMode === "mixed") drawable = mixPractice(drawable);
     }
     state.queue = (embedded() ? drawable : sortByImportance(drawable)).slice(0, amount);
     state.pos = 0;
@@ -796,7 +816,8 @@
       <div id="le-next-slot"></div>`;
     if (embedded()) {
       $("#le-title").textContent = state.exam.title;
-      $("#le-subtitle").textContent = state.sortMode === "source" ? "按原题顺序" : "随机抽卡";
+      window.EmbeddedPractice.attachLab(card,question);
+      $("#le-subtitle").textContent = state.sortMode === "mixed" ? "交错混刷 · 未练优先" : state.sortMode === "source" ? "按原题顺序" : "随机抽卡";
       if (question.figures) {
         for (const [title, steps] of question.figures) {
           const figure = document.createElement("figure");
@@ -1063,7 +1084,7 @@
     if (event.target === overlay) closeDrawer();
   });
   document.addEventListener("keydown", (event) => {
-    if (overlay.hidden || document.querySelector("#qr-dialog[open]")) return;
+    if (overlay.hidden || document.querySelector("#qr-dialog[open], .emb-lab-dialog[open]")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       closeDrawer();

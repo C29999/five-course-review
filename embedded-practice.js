@@ -98,14 +98,20 @@
     };
   }
   const {full,major,extra}=window.EmbeddedFinals;
+  // Keep original question objects: ownerId + id identify progress across decks.
+  const quizzes=originals.filter(q=>q.group.startsWith('quiz'));
+  const priority=deck('priority','测验与上年期末混刷',[...quizzes,...full,...extra]);
+  priority.mixed=true;
+  priority.source=`测验 ${quizzes.length} 题 · 上年整卷 ${full.length} 题 · 补充卷 ${extra.length} 题`;
   const decks=[
+    priority,
     deck('final','上年期末 · 四页整卷',full),
     deck('major','期末大题 · 50 分',major),
     deck('extra','五页卷 · 第 1 页',extra),
     deck('bank','全部测验与作业',originals)
   ];
   for(const d of decks){
-    if(d.id==='embedded-bank')continue;
+    if(d===priority||d.id==='embedded-bank')continue;
     d.past=true;
     d.note+=' 题目按照片整理，缺图及口径有歧义的题目自评。';
   }
@@ -133,11 +139,49 @@
   function selectDeck(id){
     const key=id.slice('embedded-'.length);
     if(!decks.some(d=>d.id===id))return;
-    const subset=key.startsWith('quiz')?key.replace('quiz','测验'):key.startsWith('h')?'作业':['final','major','extra'].includes(key)?key:'';
+    const subset=key.startsWith('quiz')?key.replace('quiz','测验'):key.startsWith('h')?'作业':['priority','final','major','extra'].includes(key)?key:'';
     Object.assign(stateFor(root),{page:key==='test'?'test':'bank',subset,pair:'',paper:/^h\d/.test(key)?key:'',serial:''});
     const url=new URL(location.href);
     url.hash=id;
     if(url.href!==location.href)history.replaceState(history.state,'',url);
   }
-  window.EmbeddedPractice={mount,selectDeck,byRecord,host};
+  // Match by paper and serial, since the same topic can use different operands.
+  const demonstrations={
+    quiz1:{2:'bl',3:'mov',5:'mvn',7:'modes',8:'bic',9:'priority',10:'memory',11:'modes',17:'ldr',18:'registers',19:'thumb',20:'status',22:'modes',23:'banks',25:'bl',26:'status'},
+    quiz2:{1:'status',3:'ldr',5:'priority',6:'memory',8:'bic',10:'modes',11:'modes',12:'mvn',13:'bl',15:'modes',16:'registers',17:'thumb',19:'mov',21:'banks',23:'status',25:'modes',30:'bl'},
+    quiz3:{1:'bl',6:'status',10:'bic',11:'priority',21:'status'},
+    final:{2:'memory',4:'priority',12:'modes',15:'bl',16:'modes',20:'banks',23:'status',26:'modes',27:'mvn'}
+  };
+  function attachLab(card,question){
+    const lab=demonstrations[question.group]?.[question.id];
+    if(!lab)return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='emb-demo';
+    button.setAttribute('aria-haspopup','dialog');
+    button.innerHTML=window.studyIcons.play+'动态演示';
+    card.querySelector('.le-prompt').after(button);
+    button.onclick=()=>{
+      const dialog=document.createElement('dialog');
+      dialog.className='emb-lab-dialog';
+      dialog.setAttribute('aria-label','ARM 动态演示');
+      dialog.innerHTML=`<div><strong></strong><button type="button" autofocus>${window.studyIcons.x}返回作答</button></div><iframe title="ARM 交互实验"></iframe>`;
+      dialog.querySelector('strong').textContent=question.caption;
+      const frame=dialog.querySelector('iframe');
+      frame.src=`ARM-lab.html?lab=${lab}&example=${question.group}-${question.id}`;
+      const closeDemo=event=>{
+        if(event.source!==frame.contentWindow || event.data!=='close-embedded-demo')return;
+        if(location.protocol==='file:' || event.origin===location.origin)dialog.close();
+      };
+      window.addEventListener('message',closeDemo);
+      dialog.querySelector('button').onclick=()=>dialog.close();
+      dialog.onclose=()=>{
+        window.removeEventListener('message',closeDemo);
+        dialog.remove();
+      };
+      document.body.append(dialog);
+      dialog.showModal();
+    };
+  }
+  window.EmbeddedPractice={mount,selectDeck,byRecord,host,attachLab};
 })();

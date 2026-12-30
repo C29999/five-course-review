@@ -140,10 +140,11 @@
   panel.className = "emb-finals";
   panel.dataset.card = "";
   panel.innerHTML = `
-    <div class="emb-intro"><h3>上年期末真题</h3><span>四页卷 · 32 题 · 100 分</span></div>
-    <p>先练占 50 分的 7 道大题，再按原卷顺序查漏补缺。</p>
+    <div class="emb-intro"><h3>测验与上年期末</h3><span>3 套测验 · 期末整卷 · 补充卷</span></div>
+    <p>三套测验共 90 题。上年整卷共 100 分，其中 7 道大题占 50 分。</p>
     <div class="past-actions">
-      <a href="#embedded-major">先练大题 · 50 分</a>
+      <a href="#embedded-priority">优先混刷 · 128 题</a>
+      <a href="#embedded-major">期末大题 · 50 分</a>
       <a href="#embedded-final">整卷练习 · 32 题</a>
       <a href="#embedded-extra">五页卷第 1 页 · 6 题</a>
     </div>
