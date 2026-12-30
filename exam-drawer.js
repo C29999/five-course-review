@@ -37,6 +37,8 @@
     questions: signalExams.flatMap((exam) => exam.questions.map((question) => ({ ...question, ownerId: exam.id }))),
   } : null;
   const exams = [commBank, signalBank, ...sourceExams].filter(Boolean);
+  let activeExams = exams;
+  const embedded = () => state.exam.course === "embedded";
 
   const typeNames = { single: "单选", multiple: "多选", judge: "判断", fill: "填空", short: "简答", calc: "计算" };
   const STORE_KEY = "learning-exam-progress-v2";
@@ -110,7 +112,7 @@
     const owner = questionOwner(question);
     const record = examRecord(owner);
     if (!Array.isArray(record.attempts)) record.attempts = [];
-    record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now(), examId: owner });
+    record.attempts.push({ qid: String(question.id), correct: !!correct, at: Date.now(), examId: owner, ...(question.self ? {self:true} : {}) });
     persist();
     window.dispatchEvent(new CustomEvent("study-progress-change", {
       detail: { examId: owner, qid: String(question.id), correct: !!correct },
@@ -159,6 +161,7 @@
   }
   function historyLabel(question) {
     const stats = questionHistory(question);
+    if (question.self) return `自评 ${stats.total} 次 · 不计分`;
     return `刷过 ${stats.total} 次 · 正确率 ${stats.accuracy === null ? "—" : `${stats.accuracy}%`}`;
   }
   function examAttemptSummary() {
@@ -169,6 +172,7 @@
       const stats = questionHistory(question);
       if (!stats.total) continue;
       questions++;
+      if (question.self) continue;
       attempts += stats.total;
       correct += stats.correct;
     }
@@ -436,7 +440,7 @@
 
   function selectExam(examId) {
     if (typeof examId === "string") {
-      const selected = exams.find((exam) => exam.id === examId);
+      const selected = activeExams.find((exam) => exam.id === examId);
       if (selected) {
         state.exam = selected;
         state.type = "all";
@@ -446,6 +450,8 @@
   }
   function detachInline() {
     if (!inlineMode) return;
+    activeExams = exams;
+    if (embedded()) selectExam(exams[0].id);
     inlineMode = false;
     inlineHost = null;
     overlay.classList.remove("le-inline");
@@ -465,9 +471,11 @@
   function leaveInline() {
     detachInline();
   }
-  function mountInline(host, examId) {
+  function mountInline(host, examId, options = {}) {
     if (!host) return;
+    activeExams = options.exams || exams;
     selectExam(examId);
+    if (embedded()) importEmbeddedAnswers();
     if (overlay.parentElement !== host) host.append(overlay);
     inlineMode = true;
     inlineHost = host;
@@ -479,11 +487,14 @@
     $(".le-dialog").setAttribute("role", "region");
     $(".le-dialog").removeAttribute("aria-modal");
     $("#le-close", overlay).hidden = true;
-    inlineSmall.textContent = "LEARNING · 学习通题库";
+    inlineSmall.textContent = embedded() ? "嵌入式系统 · 抽卡练习" : "LEARNING · 学习通题库";
     inlineTitle.textContent = state.exam.title;
     inlineSubtitle.textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
     document.body.style.overflow = "";
-    showSetup();
+    const target = options.questionId && state.exam.questions.find(q => q.id === String(Number(options.questionId)));
+    if (target) startRound([target], { direct: true });
+    else if (options.wrong) startRound(wrongQuestions(), { all: true });
+    else showSetup();
   }
   function openDrawer(examId) {
     detachInline();
@@ -497,6 +508,7 @@
     if (inlineMode) {
       showSetup();
       $(".le-dialog").focus({ preventScroll: true });
+      if (embedded()) inlineHost.scrollIntoView({block:"start"});
       return;
     }
     overlay.hidden = true;
@@ -507,22 +519,42 @@
   function availableTypes() {
     return [...new Set(state.exam.questions.map((question) => question.type))];
   }
+  function canDraw(question) {
+    return (embedded() && state.includeFamiliar) || !isFamiliar(question);
+  }
+  function importEmbeddedAnswers(){
+    let changed = false;
+    for (const q of window.EmbeddedPractice.byRecord.values()) {
+      if (!q.saved) continue;
+      const record = examRecord(q.ownerId);
+      if (record.attempts?.some(a => a.qid === q.id)) continue;
+      // Legacy answers have no timestamp. Use a stable baseline across devices.
+      const correct = q.saved === q.answer;
+      (record.attempts ||= []).push({qid:q.id, correct, at:0, examId:q.ownerId});
+      if (!correct) record.wrong[q.id] = true;
+      changed = true;
+    }
+    if (changed) persist();
+  }
   function filteredQuestions() {
     return state.exam.questions.filter((question) => state.type === "all" || question.type === state.type);
   }
 
   function showSetup() {
+    if (embedded()) window.EmbeddedPractice.selectDeck(state.exam.id);
     $("#le-card").hidden = true;
     $("#le-done").hidden = true;
     const setup = $("#le-setup");
     setup.hidden = false;
-    const examOptions = exams.map((exam) => {
+    const examOptions = activeExams.map((exam) => {
+      if (embedded()) return `<option value="${esc(exam.id)}"${exam === state.exam ? " selected" : ""}>${esc(exam.title)}（${exam.questions.length} 题）</option>`;
       const label = exam.aggregate
         ? `${exam.courseName} · ${exam.title}`
         : `${exam.courseName} · ${exam.title}（${exam.questions.length} 题）`;
       return `<option value="${esc(exam.id)}"${exam.id === state.exam.id ? " selected" : ""}>${esc(label)}</option>`;
     }).join("");
-    const drawable = state.exam.questions.filter((question) => !isFamiliar(question));
+    const drawable = state.exam.questions.filter(canDraw);
+    if (!drawable.some(q => q.type === state.type)) state.type = "all";
     const counts = {};
     for (const question of drawable) counts[question.type] = (counts[question.type] || 0) + 1;
     const chips = [`<button class="le-chip" type="button" data-le-type="all" aria-pressed="${state.type === "all"}">全部 ${drawable.length}</button>`]
@@ -531,7 +563,7 @@
     const wrongCount = wrongQuestions().length;
     const familiar = familiarCount();
     const attemptSummary = examAttemptSummary();
-    const poolCount = filteredQuestions().filter((question) => !isFamiliar(question)).length;
+    const poolCount = filteredQuestions().filter(canDraw).length;
     const countAll = state.count === "all";
     const countValue = poolCount ? Math.min(poolCount, Math.max(1, countAll ? poolCount : Number(state.count) || 1)) : 1;
     setup.innerHTML = `
@@ -541,7 +573,7 @@
         <span title="按累计作答次数计算"><b>${attemptSummary.accuracy === null ? "—" : `${attemptSummary.accuracy}%`}</b><small>正确率</small></span>
         <span><b>${familiar}</b><small>已熟悉</small></span>
         <span><b>${wrongCount}</b><small>错题</small></span>
-        <span><b>${state.exam.questions.length}</b><small>选择题总数</small></span>
+        <span><b>${state.exam.questions.length}</b><small>${embedded() ? "题目总数" : "选择题总数"}</small></span>
       </div>
       <div class="le-field"><span class="le-label">题型</span><div class="le-chips">${chips.join("")}</div></div>
       <div class="le-setup-grid">
@@ -552,11 +584,15 @@
             <button type="button" data-le-count="all" aria-pressed="${countAll}"${poolCount ? "" : " disabled"}>全部 ${poolCount}</button>
           </div>
         </div>
-        <div class="le-field"><span class="le-label">刷题模式</span><div class="le-fixed-order">只刷选择题 · 按考点重要性从高到低</div></div>
+        ${embedded() ? `<div class="le-field">
+          <label for="le-order">抽卡顺序</label>
+          <select id="le-order" class="le-select"><option value="random">随机抽卡</option><option value="source">按原题顺序</option></select>
+          <label class="le-include"><input id="le-include" type="checkbox"${state.includeFamiliar ? " checked" : ""}> 包含已熟悉的题</label>
+        </div>` : '<div class="le-field"><span class="le-label">刷题模式</span><div class="le-fixed-order">只刷选择题 · 按考点重要性从高到低</div></div>'}
       </div>
       <p class="le-source-note"><b>${esc(state.exam.source)}</b><br>${esc(state.exam.meta)}。${esc(state.exam.note)}</p>
       <div class="le-setup-actions">
-        <button class="le-start" id="le-start" type="button"${poolCount ? "" : " disabled"}>${poolCount ? "开始刷题" : "全部题目已熟悉"}</button>
+        <button class="le-start" id="le-start" type="button"${poolCount ? "" : " disabled"}>${poolCount ? embedded() ? "开始抽卡" : "开始刷题" : "全部题目已熟悉"}</button>
         <button class="le-wrong-start" id="le-wrong-start" type="button"${wrongCount ? "" : " disabled"}>错题二次训练 ${wrongCount}</button>
         <button class="le-sync-now" id="le-sync-now" type="button">同步云端记录</button>
       </div>
@@ -578,19 +614,24 @@
             </details>`}
         <input type="file" id="le-backup-file" accept=".json,application/json" hidden>
       </div>`;
-    $("#le-title").textContent = state.exam.title;
+    $("#le-title").textContent = embedded() ? state.exam.title+" · "+state.exam.meta : state.exam.title;
+    if (embedded()) {
+      $("#le-order").value = state.deckOrder || "random";
+      $("#le-order").onchange = e => { state.deckOrder = e.target.value; };
+      $("#le-include").onchange = e => { state.includeFamiliar = e.target.checked; showSetup(); };
+    }
     $("#le-subtitle").textContent = state.exam.course === "comm" ? "选答案、判对错、收错题 · 每题可回看考点" : "选答案、判对错、收错题";
     $("#le-exam").onchange = (event) => {
-      state.exam = exams.find((exam) => exam.id === event.target.value) || exams[0];
+      state.exam = activeExams.find((exam) => exam.id === event.target.value) || activeExams[0];
       state.type = "all";
       state.retry = [];
-      if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter((question) => !isFamiliar(question)).length || 1);
+      if (!embedded() && state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter(canDraw).length || 1);
       showSetup();
     };
     for (const chip of setup.querySelectorAll("[data-le-type]")) {
       chip.onclick = () => {
         state.type = chip.dataset.leType;
-        if (state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter((question) => !isFamiliar(question)).length || 1);
+        if (!embedded() && state.count !== "all") state.count = Math.min(Math.max(1, Number(state.count) || 20), filteredQuestions().filter(canDraw).length || 1);
         showSetup();
       };
     }
@@ -669,14 +710,20 @@
   }
 
   function startRound(pool, options = {}) {
-    const drawable = (pool || []).filter((question) => !isFamiliar(question));
+    const drawable = (pool || []).filter(q => options.direct || canDraw(q));
     if (!drawable.length) {
       showSetup();
       return;
     }
     const amount = options.all || state.count === "all" ? drawable.length : Math.min(Math.max(1, Number(state.count) || 1), drawable.length);
-    const picked = sortByImportance(drawable).slice(0, amount);
-    state.queue = picked;
+    state.sortMode = embedded() ? state.deckOrder || "random" : "importance";
+    if (state.sortMode === "random") {
+      for (let i = drawable.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [drawable[i], drawable[j]] = [drawable[j], drawable[i]];
+      }
+    }
+    state.queue = (embedded() ? drawable : sortByImportance(drawable)).slice(0, amount);
     state.pos = 0;
     state.retry = [];
     state.correct = 0;
@@ -685,7 +732,8 @@
     state.submitted = false;
     state.outcome = "";
     state.selected = new Set();
-    state.sortMode = "importance";
+    state.selfCount = 0;
+    state.reviewCount = 0;
     $("#le-setup").hidden = true;
     $("#le-done").hidden = true;
     renderQuestion();
@@ -719,19 +767,21 @@
         return `<button class="le-option" type="button" data-le-option="${part.letter}" aria-pressed="false"><b>${part.letter}</b><span>${esc(part.body)}</span></button>`;
       }).join("")}</div>`
       : "";
-    const submitLabel = objective ? (isMultiple ? "提交多选答案" : "提交答案") : "显示答案与解析";
+    const submitLabel = question.self ? "查看参考解析" : objective ? (isMultiple ? "提交多选答案" : "提交答案") : "显示答案与解析";
     const hint = objective ? (isMultiple ? "可多选，选好后提交" : "请选择一个选项") : question.type === "fill" ? "先写出你的答案" : question.type === "short" ? "先自己组织答案" : "先自己写出完整过程";
     card.innerHTML = `
       ${progress(state.pos, state.queue.length)}
       <div class="le-meta">
         <span class="le-tag">${typeNames[question.type] || "题目"}</span>
-        <span>${question.points} 分</span>
-        <span>· 学习通原题</span>
+        ${embedded() ? `<span>${esc(question.caption)}</span>` : `<span>${question.points} 分</span><span>· 学习通原题</span>`}
         <span class="le-history" id="le-history">${history}</span>
         <button class="le-familiar" id="le-familiar" type="button" aria-pressed="${familiar}">${familiar ? "★ 已熟悉" : "☆ 标记熟悉"}</button>
       </div>
       ${knowledgeHtml}
+      ${embedded() ? `<button type="button" class="le-knowledge" data-visit="${question.unit}"><span>${esc(question.lesson)}</span><b>回看考点 →</b></button>` : ""}
       <p class="le-prompt">${rich(question.stem)}</p>
+      ${question.attachment ? `<small>${esc(question.attachment)}</small>` : ""}
+      ${question.draft ? `<textarea class="le-draft" rows="${question.draft.rows}" aria-label="我的答案" placeholder="写下你的答案"></textarea>` : ""}
       ${options}
       <div class="le-actions" id="le-before-submit">
         <button class="le-submit" id="le-submit" type="button"${objective ? " disabled" : ""}>${submitLabel}</button>
@@ -739,7 +789,36 @@
       </div>
       <div id="le-reveal-slot"></div>
       <div id="le-next-slot"></div>`;
-    $("#le-subtitle").textContent = `${state.exam.meta} · ${state.sortMode === "importance" ? "本组按考点重要性排序" : "本组随机顺序"}`;
+    if (embedded()) {
+      $("#le-title").textContent = state.exam.title;
+      $("#le-subtitle").textContent = state.sortMode === "source" ? "按原题顺序" : "随机抽卡";
+      if (question.image) {
+        const link = document.createElement("a");
+        link.href = question.image.src;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.className = "emb-figure";
+        const img = question.image.cloneNode(true);
+        img.loading = "eager";
+        link.append(img);
+        $(".le-prompt").after(link);
+      }
+      if (question.draft) {
+        const input = $(".le-draft");
+        input.value = question.draft.value;
+        input.oninput = () => {
+          question.draft.value = input.value;
+          question.draft.dispatchEvent(new Event("input"));
+        };
+      }
+      const back = document.createElement("button");
+      back.className = "le-finish";
+      back.type = "button";
+      back.textContent = "重新选题";
+      back.onclick = closeDrawer;
+      $(".le-progress").append(back);
+      card.scrollIntoView({block:"start"});
+    } else $("#le-subtitle").textContent = `${state.exam.meta} · 本组按考点重要性排序`;
     $("#le-familiar").onclick = () => toggleFamiliar(question);
     $("#le-submit").onclick = submitAnswer;
     if (knowledge) $("#le-knowledge").onclick = () => openKnowledge(question);
@@ -747,13 +826,14 @@
       button.onclick = () => toggleOption(button);
     }
     const firstOption = card.querySelector(".le-option");
-    (firstOption || $("#le-submit")).focus({ preventScroll: true });
+    (firstOption || $(".le-draft") || $("#le-submit")).focus({ preventScroll: true });
   }
 
   function toggleFamiliar(question) {
     const next = !isFamiliar(question);
     setFamiliar(question, next);
-    if (next) state.retry = state.retry.filter((item) => String(item.id) !== String(question.id));
+    if (next) state.retry = state.retry.filter(item => item !== question);
+    else if (state.submitted && state.outcome === "wrong" && !state.retry.includes(question)) state.retry.push(question);
     const button = $("#le-familiar");
     button.setAttribute("aria-pressed", String(next));
     button.textContent = next ? "★ 已熟悉" : "☆ 标记熟悉";
@@ -822,11 +902,16 @@
     const stepsHtml = steps.length
       ? `<ol class="le-steps">${steps.map((step) => `<li>${rich(step)}</li>`).join("")}</ol>`
       : `<p>${rich(question.analysis)}</p>`;
-    const guideHtml = beginnerGuideHtml(question);
-    $("#le-reveal-slot").innerHTML = `
+    if (embedded()) {
+      $("#le-reveal-slot").innerHTML = `
+        <div class="le-feedback ${tone}" role="status"><b>${title}</b><span>${detail}</span></div>
+        <div class="le-answer" tabindex="-1"><h3>${question.self ? "参考解析 · 自评" : "参考答案"}</h3>
+        ${question.self ? "" : `<span class="le-key">${esc(answerDisplay(question))}</span>${correctOptionDetail(question)}`}
+        <p>${rich(question.analysis)}</p></div>`;
+    } else $("#le-reveal-slot").innerHTML = `
       <div class="le-feedback ${tone}" role="status"><b>${title}</b><span>${detail}</span></div>
       <div class="le-answer" tabindex="-1"><h3>正确答案</h3><span class="le-key">${esc(answerDisplay(question))}</span>${correctOptionDetail(question)}</div>
-      ${guideHtml}
+      ${beginnerGuideHtml(question)}
       <div class="le-analysis"><h3>题目解析 <small>${source}</small></h3>${stepsHtml}</div>`;
     if (state.exam.course === "comm") window.CommFigures?.mount($("#le-reveal-slot"), question.id);
     if (outcome === "self") {
@@ -844,15 +929,17 @@
       $("#le-next").onclick = finishQuestion;
     }
     $(".le-answer").focus({ preventScroll: true });
+    if (embedded()) $("#le-reveal-slot").scrollIntoView({block:"nearest"});
   }
 
   function submitAnswer() {
     if (state.submitted) return;
     const question = current();
     if (!question) return;
-    if (question.type === "calc" || !question.options.length) {
+    if (question.self || question.type === "calc" || !question.options.length) {
       state.submitted = true;
       state.outcome = "self";
+      for (const option of overlay.querySelectorAll(".le-option")) option.disabled = true;
       $("#le-before-submit").remove();
       renderReveal(question, "self");
       return;
@@ -872,6 +959,7 @@
       setWrong(question, true);
     }
     recordAttempt(question, good);
+    question.saveAnswer?.(chosen);
     refreshHistoryBadge(question);
     markOptions(question);
     $("#le-before-submit").remove();
@@ -884,13 +972,15 @@
     const question = current();
     state.wasWrong = isWrong(question);
     if (kind === "known") {
-      state.correct++;
+      if (!question.self) state.correct++;
       setWrong(question, false);
     } else {
-      state.wrong++;
+      if (question.self) state.reviewCount++;
+      else state.wrong++;
       state.retry.push(question);
       setWrong(question, true);
     }
+    if (question.self) state.selfCount++;
     recordAttempt(question, kind === "known");
     finishQuestion();
   }
@@ -912,9 +1002,11 @@
     const familiar = familiarCount();
     $("#le-subtitle").textContent = `${state.exam.courseName} · 本轮完成`;
     done.innerHTML = `
-      <div class="le-done-badge">${state.wrong ? "再练一次就会更稳" : "这一轮全部答对"}</div>
+      ${embedded() ? `<h3>本轮完成 ${state.queue.length} 题</h3>
+      <p>${state.correct + state.wrong ? `答对 ${state.correct} 题，答错 ${state.wrong} 题。` : ""}${state.selfCount ? `自评 ${state.selfCount} 题，其中 ${state.reviewCount} 题待巩固。` : ""}</p>` :
+      `<div class="le-done-badge">${state.wrong ? "再练一次就会更稳" : "这一轮全部答对"}</div>
       <h3>${state.wrong ? "本轮刷题完成" : "这一轮全部拿下"}</h3>
-      <p>本轮作答 ${state.queue.length} 题，答对 ${state.correct} 题${state.wrong ? `，答错或待巩固 ${state.wrong} 题。` : "，没有新增错题。"}</p>
+      <p>本轮作答 ${state.queue.length} 题，答对 ${state.correct} 题${state.wrong ? `，答错或待巩固 ${state.wrong} 题。` : "，没有新增错题。"}</p>`}
       <div class="le-stats">
         <span><b>${overallWrong}</b><small>当前错题</small></span>
         <span><b>${familiar}</b><small>已熟悉</small></span>
@@ -935,6 +1027,7 @@
     $("#le-new").onclick = () => startRound(filteredQuestions(), { round: 1 });
     $("#le-finish").onclick = closeDrawer;
     ($("#le-retry") || $("#le-wrongbook") || $("#le-new")).focus({ preventScroll: true });
+    if (embedded()) done.scrollIntoView({block:"nearest"});
   }
 
   launcher.onclick = openDrawer;
@@ -942,9 +1035,16 @@
     open: openDrawer,
     mountInline,
     leaveInline,
+    recordEmbedded(id, correct) {
+      const q = window.EmbeddedPractice.byRecord.get(id);
+      if (!q) return;
+      setWrong(q,!correct);
+      recordAttempt(q,correct);
+    },
     close: closeDrawer,
     getProgress: () => JSON.parse(JSON.stringify(savedProgress)),
   };
+  window.dispatchEvent(new Event("exam-drawer-ready"));
   $("#le-close", overlay).onclick = closeDrawer;
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) closeDrawer();
@@ -955,7 +1055,7 @@
       event.preventDefault();
       closeDrawer();
     }
-    if (event.key === "Enter" && !state.submitted && !$("#le-card").hidden) {
+    if (event.key === "Enter" && !state.submitted && !$("#le-card").hidden && !event.target.closest("textarea,input,button,select,a")) {
       const submit = $("#le-submit");
       if (submit && !submit.disabled) {
         event.preventDefault();

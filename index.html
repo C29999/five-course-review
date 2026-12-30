@@ -415,9 +415,6 @@ summary{display:none!important}
 .answer-msg{font-size:14px;padding-top:7px;color:var(--muted)}
 .answer-msg:empty{display:none}.answer-msg.good{color:#0a684e}.answer-msg.incorrect{color:#a14218}
 .examtools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 10px}
-#embedded-filter{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:14px;color:var(--key)}
-#embedded-filter[hidden]{display:none}
-#embedded-paper{min-width:0;flex:1;max-width:560px;font:inherit;color:inherit;padding:8px;border:1px solid var(--line);background:white;border-radius:6px}
 #course3 [data-paper] :is(h4,.pick span){white-space:pre-line;overflow-wrap:anywhere}
 #course3 [data-paper] textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;padding:10px;border:1px solid var(--line);border-radius:6px}
 #course3 [data-paper] label.pick{cursor:pointer}
@@ -780,7 +777,7 @@ summary{display:none!important}
  .focus-item>summary{break-after:avoid}
  .focus-detail{padding:6px 12px}
 }
-</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a6c58'/%3E%3Cpath d='M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27' fill='none' stroke='%23d8ffab' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="stylesheet" href="exam-drawer.css?v=lan1"><link rel="stylesheet" href="comm-hub.css?v=calc1"><link rel="stylesheet" href="signals-hub.css?v=mind6"><link rel="stylesheet" href="comm-figures.css?v=20261224c"><link rel="stylesheet" href="qr-transfer.css?v=qr1"><link rel="stylesheet" href="comm-calc.css?v=derive1"><link rel="stylesheet" href="study-math.css?v=learn1"><link rel="stylesheet" href="study-view.css?v=learn1"><link rel="stylesheet" href="study-ai.css?v=pic5"><link rel="stylesheet" href="study-board.css?v=mind6"><link rel="stylesheet" href="study-finals.css?v=am7"><link rel="stylesheet" href="comm-spectrum.css?v=1"></head>
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a6c58'/%3E%3Cpath d='M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27' fill='none' stroke='%23d8ffab' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="stylesheet" href="exam-drawer.css?v=embcards1"><link rel="stylesheet" href="comm-hub.css?v=calc1"><link rel="stylesheet" href="signals-hub.css?v=mind6"><link rel="stylesheet" href="comm-figures.css?v=20261224c"><link rel="stylesheet" href="qr-transfer.css?v=qr1"><link rel="stylesheet" href="comm-calc.css?v=derive1"><link rel="stylesheet" href="study-math.css?v=learn1"><link rel="stylesheet" href="study-view.css?v=learn1"><link rel="stylesheet" href="study-ai.css?v=pic5"><link rel="stylesheet" href="study-board.css?v=mind6"><link rel="stylesheet" href="study-finals.css?v=am7"><link rel="stylesheet" href="comm-spectrum.css?v=1"></head>
 <body>
 <header><div class="bar">
 <h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0a6c58"/><g stroke="#d8ffab" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M7 9Q14 9 18 12Q22 9 29 9V25Q23 24 18 27Q13 24 7 25ZM18 12V27"/></g></svg>五科期末复习</h1>
@@ -3576,10 +3573,7 @@ summary{display:none!important}
          <p>启动先看最先执行的片内代码，再看外部介质、可用内存和内核加载。不要把文件存储位置和执行先后混淆。</p><details class="gloss"><summary>展开概念</summary>Bootloader 指引导程序。iROM 是片内只读存储器，SRAM 可在启动早期提供少量工作空间，外部内存通常需要先初始化。</details></article><article class="formula-item" data-card><div class="lessonhead"><small>第 17 节</small><button class="route" data-visit="17">跟算例题 →</button></div><h4>读汇编片段时先做什么</h4>
          <p>分清机器指令、伪指令、伪操作。实验环境里还会考 Vim 的普通模式与 ln 的软硬链接区别。</p><details class="gloss"><summary>展开概念</summary>AREA、EQU 等指令性说明取决于汇编器方言。LDR R0,=常数 是常见伪指令。对比 MOV 时要注意立即数能否直接编码。</details></article></div><div class="deep" data-pane="deep"><article class="item" data-card="" data-pair="5"><small>综合测验第 3、5、8 题</small><h4>ARM 位运算：逐位推导 BIC、MVN、MOV</h4><p>令 R2=0xB3，执行 BIC R3,R2,#0xB0；另执行 MVN R2,#0x0F。结果各是什么？</p><details><summary>展开解题过程</summary><p>BIC 是按位清零，0xB3 &amp; ~0xB0 = 0x03。32 位 MVN 将 0x0000000F 每一位取反，得到 0xFFFFFFF0。MOV 复制源值到目的寄存器。</p><p class="tip"><b>易错点</b>　先写出字长和掩码。仅把 0x0F 的低 8 位取反会漏掉高 24 位。</p></details><label><input data-key="t3-0" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="5">回到这节课 →</button></div></article><article class="item" data-card="" data-pair="9"><small>综合测验第 2、17、18、25 题</small><h4>子程序、寄存器和 ARM 状态下的 PC</h4><p>经典 A32 指令位于地址 0x1000，执行 BL 时返回地址写在哪里？同一地址普通读取 PC 得到什么？</p><details><summary>展开解题过程</summary><p>BL 把下一条指令地址 0x1004 写入 LR（R14）。经典 A32 下作为操作数读取 PC 常得到当前指令地址+8，即 0x1008。R13 是 SP，R15 是 PC。</p><p class="tip"><b>易错点</b>　区分返回地址与读取 PC 的值。先明确 A32 或 Thumb 状态，再套用偏移。</p></details><label><input data-key="t3-1" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="9">回到这节课 →</button></div></article><article class="item" data-card="" data-pair="7"><small>综合测验第 10、15、17 题</small><h4>小端存储与寄存器间接寻址</h4><p>把 0x02168465 从 0x2000 开始按小端存储，相邻四个地址中分别是什么？</p><details><summary>展开解题过程</summary><p>先补足八位十六进制数，再从低有效字节依次排。0x2000 至 0x2003 分别为 65、84、16、02。LDR R0,[R1] 表示用 R1 中的地址读取内存。</p><p class="tip"><b>易错点</b>　一个地址存一个字节。小端改变字节顺序，每个字节内的两个十六进制数字保持原顺序。</p></details><label><input data-key="t3-2" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="7">回到这节课 →</button></div></article><article class="item" data-card="" data-pair="11"><small>综合测验第 7、9、11、13、20–23、26 题</small><h4>CPSR、特权模式与异常返回</h4><p>以经典 ARM A/R 模型为例，需要读取 CPSR，使用哪一类指令？User 模式的模式位是多少？</p><details><summary>展开解题过程</summary><p>MRS 把状态寄存器读入通用寄存器；MSR 用于写入允许修改的字段。经典 User 模式 M[4:0]=10000。异常进入时，相应模式的 SPSR 可保存此前的 CPSR。</p><p class="tip"><b>易错点</b>　题目中的 Cortex-A8 与 Cortex-M 的异常模型不同。讨论模式数时应说明是否计入安全扩展的 Monitor 模式。</p></details><label><input data-key="t3-3" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="11">回到这节课 →</button></div></article><article class="item" data-card="" data-pair="2"><small>综合测验第 6、14、19、27、29、30 题</small><h4>区分架构、处理器核与具体芯片</h4><p>把 ARMv7-A、Cortex-A8、S3C2440、Cortex-M3 分别归类。</p><details><summary>展开解题过程</summary><p>ARMv7-A 是架构规范，Cortex-A8 和 Cortex-M3 都是内核，S3C2440 是具体芯片。Cortex-A 面向应用，R 面向实时，M 面向微控制器。</p><p class="tip"><b>易错点</b>　STM32 是产品家族。STM32F1 常见 Cortex-M3，其他系列可使用不同内核。Thumb-2 同时支持 16 位和 32 位编码。</p></details><label><input data-key="t3-4" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="2">回到这节课 →</button></div></article><article class="item" data-card="" data-pair="13"><small>综合测验-3 第 3 题，附原图</small><h4>页表地址翻译：保留页内偏移</h4><p>页大小为 4 KiB，虚地址 17428。按题图，16–20 KiB 的虚页对应物理页框 4。怎样得到物理地址？</p><details><summary>展开解题过程</summary><p>17428 除以 4096 得虚页号 4、余数 1044。查到页框号为 4，物理地址=4×4096+1044=17428。本题虚实地址相同，原因是该页恰好映射到同号页框。</p><p class="tip"><b>易错点</b>　页框号来自页表，页内偏移不变。其他页仍可能映射到完全不同的位置。</p></details><label><input data-key="t3-5" type="checkbox"/> 已掌握</label><div class="trail"><button class="route" data-visit="13">回到这节课 →</button></div></article></div>
     <div data-pane="practice">
-      <div class="examtools"><button class="subgroup" data-part="bank">全部题</button><button class="subgroup" data-sub="测验1">测验 1 补充</button><button class="subgroup" data-sub="测验2">综合测验 2</button><button class="subgroup" data-sub="测验3">测验 3</button><button class="subgroup" data-sub="作业">作业原题</button><button class="subgroup" data-part="test">入门自测</button><button class="subgroup wrong-count" data-part="wrong">错题本</button><small class="grade-text"></small></div>
-      <label id="embedded-filter" hidden>作业分组 <select id="embedded-paper"><option value="">全部作业 · 144 题</option></select></label>
-      <p class="intro banktext">测验 90 题 · 作业 144 题。答案为复习参考，填空、简答及有歧义的题目自评，不计入对错统计。</p>
-      <p class="intro bankinfo" role="status"></p>
+      <div id="embedded-cards" class="inline-learning-host" hidden></div>
       <div class="examlist"><article class="examcard studycard" data-record="orig3-1" data-correct="C" data-card data-bank="测验1" data-pair="1" data-serial="1">
         <div class="eyebrow"><b>测验 1 补充 · 01</b><span>单选</span></div><h4>手机上运行的京东app，属于嵌入式系统结构中的哪个部分？</h4><div class="quizoptions"><button class="pick" data-letter="A" aria-pressed="false"><b>A</b><span>内核</span></button><button class="pick" data-letter="B" aria-pressed="false"><b>B</b><span>Bootloader</span></button><button class="pick" data-letter="C" aria-pressed="false"><b>C</b><span>文件系统</span></button><button class="pick" data-letter="D" aria-pressed="false"><b>D</b><span>启动相关代码</span></button></div><div role="status" class="answer-msg"></div><details class="resolution"><summary>核对解析</summary><p class="tip"><b>参考答案　C</b> 题目按存放层次划分，给出的选项中 C「文件系统」最合适；按软件用途分类，京东 App 属于应用软件。注意题干在问哪一种分类。</p></details>
         <div class="trail"><button class="route" data-visit="1">一块开发板怎样工作 →</button><button class="route" data-again>重新作答</button></div></article><article class="examcard studycard" data-record="orig3-2" data-correct="A" data-card data-bank="测验1" data-pair="9" data-serial="2">
@@ -4119,7 +4113,7 @@ end</code></pre></details><div class="trail"><button class="route" data-visit="2
  end
 endmodule</code></pre></details><div class="trail"><button class="route" data-visit="18">D 与 JK 触发器 →</button></div></article></div><div class="mini-list"></div></div><div class="refs" data-pane="ref"><article data-card><h4>本课资料范围</h4><p>依据第 2、3、5 章及实验二、三、六、七共 7 份课件和 mux4_1.v、test_mux4_1.v。页码按各自课件从 1 开始计数。</p></article><article data-card><h4>第 2 章　EDA 技术概述 · 36 页</h4><p>第 18–28 页梳理设计流程。第 36 页的 6 个问题适合闭卷复述。</p><button class="route" data-visit="3">回到这节课 →</button></article><article data-card><h4>第 3 章　可编程逻辑器件 · 51 页</h4><p>第 9–27 页对照阵列，第 30–45 页对照 CPLD 与 FPGA。第 51 页有 6 题。</p><button class="route" data-visit="4">回到这节课 →</button></article><article data-card><h4>第 5 章　Verilog HDL 语法与要素 · 233 页</h4><p>第 12–57 页学会读数、声明与运算。第 60–125 页看结构与赋值。第 126–203 页练条件、循环与设计。第 204–230 页读测试平台。最后 3 页有 21 题。</p><button class="route" data-visit="6">回到这节课 →</button></article><article data-card><h4>实验二　选择器 · 15 页</h4><p>配套 mux4_1.v 是门级描述，test_mux4_1.v 以 5 ns 为间隔修改选择信号。延伸到八选一和全加器。</p><button class="route" data-visit="12">回到这节课 →</button></article><article data-card><h4>实验三　译码、编码与投票 · 15 页</h4><p>第 3 页检查低有效和使能。第 9–11 页看高位优先。第 14–15 页检查 4 票是否通过。</p><button class="route" data-visit="14">回到这节课 →</button></article><article data-card><h4>实验六　触发器与寄存器 · 13 页</h4><p>第 4–5 页看 JK，第 9 页看同步复位，第 12–13 页练移位和加载。</p><button class="route" data-visit="18">回到这节课 →</button></article><article data-card><h4>实验七　计数器 · 9 页</h4><p>第 4 页看同步计数，第 7–8 页练异步清零的模 100。再对照代码页，注意复位沿。</p><button class="route" data-visit="20">回到这节课 →</button></article></div></section></main>
 <div class="summary"><footer>五科期末复习　·　参考解答按现有资料推导，未作为教师评分标准。复习记录保存在本机。已配对的设备共用一份加密进度。</footer></div>
-    <script src="signals-quiz-4.js"></script><script src="signals-homework.js?v=20261223k"></script><script src="comm-quiz-1.js"></script><script src="comm-homework.js?v=20261223k"></script><script src="pako.min.js?v=20261223k"></script><script src="sync-seed.js?v=20261225p"></script><script src="records-sync.js?v=qr1"></script><script src="comm-figures.js?v=20261224c"></script><script src="qr-libs.js?v=qr1"></script><script src="qr-transfer.js?v=qr1"></script><script src="exam-drawer.js?v=qr1"></script><script src="comm-calc-data.js?v=spectrum1"></script><script src="comm-priority.js?v=spectrum1"></script><script src="katex.min.js?v=learn1"></script><script src="study-icons.js?v=agent7"></script><script src="study-math.js?v=learn1"></script><script src="study-graphics.js?v=mobile8"></script><script src="study-map.js?v=mind6"></script><script src="comm-derivations.js?v=spectrum1"></script><script src="comm-spectrum.js?v=1"></script><script src="comm-calc.js?v=spectrum1"></script><script src="study-draw.js?v=board2"></script><script src="study-finals.js?v=spectrum1"></script><script src="tutor-rules.js?v=pic5"></script><script src="tutor-data.js?v=coach3"></script><script src="tutor-access.js?v=agent7"></script><script src="study-context.js?v=sg3"></script><script src="markdown-it.min.js?v=agent7"></script><script src="tutor-render.js?v=mobile8"></script><script src="study-help.js?v=mobile8"></script><script src="study-ai.js?v=pic6"></script><script src="comm-hub.js?v=pic5"></script><script src="signal-lessons.js?v=sg3"></script><script src="signal-figures.js?v=sg3"></script><script src="signal-formulas.js?v=cards4"></script><script src="signal-calc.js?v=mind6"></script><script src="signals-hub.js?v=term1"></script><script src="embedded-outline.js?v=1"></script><script src="embedded-focus.js?v=1"></script><script src="embedded-bank.js?v=2"></script><script src="embedded-practice.js?v=1"></script><script>'use strict';
+    <script src="signals-quiz-4.js"></script><script src="signals-homework.js?v=20261223k"></script><script src="comm-quiz-1.js"></script><script src="comm-homework.js?v=20261223k"></script><script src="pako.min.js?v=20261223k"></script><script src="sync-seed.js?v=20261225p"></script><script src="records-sync.js?v=qr1"></script><script src="comm-figures.js?v=20261224c"></script><script src="qr-libs.js?v=qr1"></script><script src="qr-transfer.js?v=qr1"></script><script src="exam-drawer.js?v=embcards1"></script><script src="comm-calc-data.js?v=spectrum1"></script><script src="comm-priority.js?v=spectrum1"></script><script src="katex.min.js?v=learn1"></script><script src="study-icons.js?v=agent7"></script><script src="study-math.js?v=learn1"></script><script src="study-graphics.js?v=mobile8"></script><script src="study-map.js?v=mind6"></script><script src="comm-derivations.js?v=spectrum1"></script><script src="comm-spectrum.js?v=1"></script><script src="comm-calc.js?v=spectrum1"></script><script src="study-draw.js?v=board2"></script><script src="study-finals.js?v=spectrum1"></script><script src="tutor-rules.js?v=pic5"></script><script src="tutor-data.js?v=coach3"></script><script src="tutor-access.js?v=agent7"></script><script src="study-context.js?v=sg3"></script><script src="markdown-it.min.js?v=agent7"></script><script src="tutor-render.js?v=mobile8"></script><script src="study-help.js?v=mobile8"></script><script src="study-ai.js?v=pic6"></script><script src="comm-hub.js?v=pic5"></script><script src="signal-lessons.js?v=sg3"></script><script src="signal-figures.js?v=sg3"></script><script src="signal-formulas.js?v=cards4"></script><script src="signal-calc.js?v=mind6"></script><script src="signals-hub.js?v=term1"></script><script src="embedded-outline.js?v=1"></script><script src="embedded-focus.js?v=1"></script><script src="embedded-bank.js?v=2"></script><script src="embedded-practice.js?v=embcards1"></script><script>'use strict';
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const search=$('#search'), guide=$('#course1'), topics=$$('.lesson'), tests=$$('.question');
 let course='all', mode='start', unit='1', group='6';
@@ -4269,6 +4263,9 @@ function expandText(){
 }
 function display(){
   const q=clean(search.value);
+  if(course!=='3'||q||!['bank','test','wrong'].includes(state.get('3').page)){
+    if($('#embedded-cards .le-inline'))window.LearningExamDrawer?.leaveInline();
+  }
   press('[data-n]','n',course);
   search.placeholder=course==='all'?'搜索五科内容':'搜索本课程';
   let count=0;
@@ -5107,7 +5104,7 @@ function resetBox(card){
   m.textContent='';m.className='answer-msg';
   $('.resolution',card).open=false;
 }
-function setAnswer(card,answer,restore=false){
+function setAnswer(card,answer,restore=false,fromDrawer=false){
   const yes=answer===card.dataset.correct;
   const id=card.dataset.record;
   const root=card.closest('.studio');
@@ -5124,7 +5121,10 @@ function setAnswer(card,answer,restore=false){
     m.className='answer-msg '+(yes?'good':'incorrect');
     $('.resolution',node).open=!restore;
   }
-  if(!restore){save('five-'+id,answer);updateNumbers(root)}
+  if(!restore){
+    save('five-'+id,answer);updateNumbers(root);
+    if(root.id==='course3'&&!fromDrawer)window.LearningExamDrawer?.recordEmbedded(id,yes);
+  }
 }
 function updateNumbers(root){
   const r=stateFor(root),good=r.lessons.filter(c=>result(c)==='good').length;
@@ -5136,9 +5136,10 @@ function updateNumbers(root){
     $('span',b).textContent=status==='good'?'✓':status==='wrong'?'!':'';
     $('span',b).classList.toggle('retry',status==='wrong');
   }
-  $('.wrong-count',root).textContent='错题重练 '+wrong;
   $('.revisit',root).textContent='重练错题 '+wrong;
   $('.revisit',root).disabled=!wrong;
+  if(root.id==='course3')return;
+  $('.wrong-count',root).textContent='错题重练 '+wrong;
   const total=r.cards.filter(c=>result(c)!=='new').length;
   $('.grade-text',root).textContent='本课已答 '+total+' / '+r.cards.length+'　答对 '+(total-wrong);
   if(root.dataset.course==='2'){
@@ -5197,12 +5198,6 @@ function initStudio(root){
     if(b)a.scrollTop=Math.max(0,b.offsetTop-145);
   }
   pick.onchange=()=>visit(pick.value);
-  if(id==='3'){
-    $('#embedded-paper').onchange=e=>{
-      r.paper=e.target.value;
-      display();
-    };
-  }
   if(id==='2'){
     const open=value=>{setChapter(value);move('chapters')};
     $('#book-select').onchange=ev=>open(ev.target.value);
@@ -5251,7 +5246,7 @@ function initStudio(root){
     }
     if(d.part||d.match||d.sub){
       r.pair=d.match||'';r.subset=d.sub||'';
-      if(id==='3')r.paper='';
+      if(id==='3'){r.paper='';r.serial=''}
       const chosen=d.part||'bank';
       if(chosen==='wrong'){
         r.snapshot=r.cards.filter(a=>result(a)==='wrong').map(a=>a.dataset.record);
@@ -5293,11 +5288,23 @@ function showStudio(el,query){
     if(!item.hidden)hits++;
   }
   if(looking)$('.speed',el).hidden=true;
-  $('.examtools',el).hidden=looking;
   if(el.id==='course3'){
-    $('#embedded-filter').hidden=looking||page!=='bank'||r.subset!=='作业';
-    $('#embedded-paper').value=r.paper||'';
+    const active=!looking&&pane==='practice'&&course==='3'&&!search.value;
+    const host=window.EmbeddedPractice.host;
+    host.hidden=!active;
+    $('.examlist',el).hidden=!looking;
+    $('.mini-list',el).hidden=true;
+    for(const card of $$('.examlist .examcard',el)){
+      card.hidden=!looking||!hit(card,query);
+      if(!card.hidden)hits++;
+    }
+    if(active)window.EmbeddedPractice.mount(r);
+    if(looking){
+      for(const p of $$('[data-pane]',el))p.hidden=!$('.course-note:not([hidden]),[data-card]:not([hidden])',p);
+    }
+    return hits;
   }
+  $('.examtools',el).hidden=looking;
   $('.banktext',el).hidden=looking||mini||page==='wrong';
   const matched=$$('.examlist [data-pair]',el).some(a=>a.dataset.pair===r.pair);
   for(const card of $$('.examcard',el)){
@@ -5309,7 +5316,6 @@ function showStudio(el,query){
     else if(page==='wrong')visible=r.snapshot.includes(d.record);
     else if(r.pair)visible=d.pair===r.pair&&study!==matched;
     else visible=study===mini&&(!r.subset||d.bank===r.subset);
-    if(!looking&&page==='bank'&&r.subset==='作业'&&r.paper&&d.paper!==r.paper)visible=false;
     card.hidden=!visible;
     if(visible){banks++;hits++}
   }
@@ -5345,10 +5351,10 @@ function drawDesk(q){
   if(!location.hash || location.hash==='#signal-calc' || /^#comm-(ch[1-9]|focus|calc)$/.test(location.hash)||location.hash.startsWith('#embedded-')){
     const pane=course==='2'&&state.get('2').page;
     const embedded=state.get('3');
-    const hash=course==='3'&&embedded.page==='embfocus'?'#embedded-focus':course==='3'&&embedded.page==='bank'&&!embedded.pair?
+    const hash=course==='3'&&embedded.page==='embfocus'?'#embedded-focus':course==='3'&&embedded.page==='test'?'#embedded-test':course==='3'&&embedded.page==='bank'&&!embedded.pair?
       '#embedded-'+(embedded.subset==='作业'?embedded.paper||'homework':embedded.subset.replace('测验','quiz')||'bank'):
       course==='1'&&guide.dataset.sigTab==='calc'?'#signal-calc':pane==='chapters'?'#comm-ch'+bookChapter:pane==='focus'?'#comm-focus':pane==='calc'?'#comm-calc':'';
-    if(hash!==location.hash){
+    if(hash!==location.hash&&!(embedded.serial&&hash&&location.hash===hash+'-'+embedded.serial)){
       const url=new URL(location.href);
       url.hash=hash;
       try{history.replaceState(history.state,'',url)}catch{}
@@ -5392,16 +5398,12 @@ for(const link of $$('[data-bridge]'))link.onclick=()=>{
 
 // A chapter link must not change the saved introductory lesson.
 function readChapterLink(){
-  const embedded=location.hash.match(/^#embedded-(focus|bank|quiz[123]|homework|h(?:[1-9]|1[0-4]))(?:-(\d{1,2}))?$/);
+  const embedded=location.hash.match(/^#embedded-(focus|bank|test|quiz[123]|homework|h(?:[1-9]|1[0-4]))(?:-(\d{1,2}))?$/);
   if(embedded){
     course='3';search.value='';
     const target=embedded[1];
-    const subset=['bank','focus'].includes(target)?'':target.startsWith('quiz')?target.replace('quiz','测验'):'作业';
-    Object.assign(state.get(course),{page:target==='focus'?'embfocus':'bank',subset,pair:'',paper:/^h\d/.test(target)?target:''});
-    if(embedded[2])requestAnimationFrame(()=>{
-      const id=target==='quiz2'?'e2':target;
-      $('#course3 [data-paper="'+id+'"][data-serial="'+embedded[2]+'"]')?.scrollIntoView({block:'start'});
-    });
+    const subset=['bank','focus','test'].includes(target)?'':target.startsWith('quiz')?target.replace('quiz','测验'):'作业';
+    Object.assign(state.get(course),{page:target==='focus'?'embfocus':target==='test'?'test':'bank',subset,pair:'',paper:/^h\d/.test(target)?target:'',serial:embedded[2]||''});
     return true;
   }
   if(location.hash==='#signal-calc'){
@@ -5423,6 +5425,9 @@ function readChapterLink(){
 window.addEventListener('hashchange',()=>{
   if(readChapterLink()){display();window.scrollTo(0,0)}
   if(location.hash==='#signal-calc')window.setSignalTab?.('calc');
+});
+window.addEventListener('exam-drawer-ready',()=>{
+  if(!$('#embedded-cards').hidden)window.EmbeddedPractice.mount(state.get('3'));
 });
 readChapterLink();
 

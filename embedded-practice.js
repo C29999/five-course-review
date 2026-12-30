@@ -4,7 +4,6 @@
   const papers = window.embeddedPapers;
   const list = root.querySelector('.examlist');
   const titles = Array.from(root.querySelectorAll('.course-note h3'), h => h.textContent);
-  const select = root.querySelector('#embedded-paper');
   const figureLabels = {
     'h4-8':'虚拟地址与物理地址的页框映射',
     'h6-4':'ARM 指令和初始寄存器值',
@@ -42,7 +41,6 @@
   list.querySelector('[data-bank="测验3"]').insertAdjacentHTML('beforebegin',exam.questions.map(q=>card(exam,q)).join(''));
   for(const paper of papers){
     if(paper===exam)continue;
-    select.add(new Option(paper.title+' · '+paper.questions.length+' 题',paper.id));
     list.insertAdjacentHTML('beforeend',paper.questions.map(q=>card(paper,q)).join(''));
   }
   for(const field of list.querySelectorAll('[data-paper] textarea')){
@@ -55,4 +53,80 @@
       }
     };
   }
+
+  // Reuse the source cards so search, lesson checks and the drawer share one answer key.
+  const lessons = [...root.querySelectorAll('.course-note')];
+  const groups = new Map([['quiz1','测验 1 补充'],['quiz2','综合测验 2'],['quiz3','测验 3']]);
+  for(const paper of papers){
+    if(paper!==exam)groups.set(paper.id,'作业 '+paper.id.slice(1)+' · '+paper.title.replace(/（客观题版）|\(客观题版\)/g,''));
+  }
+  groups.set('test','入门自测');
+  const types = {'单选':'single','多选':'multiple','判断':'judge','填空':'fill','简答':'short'};
+  const byRecord = new Map();
+  function toQuestion(node){
+    const {record,correct,unitid,pair,paper,bank,serial}=node.dataset;
+    const group = unitid?'test':paper==='e2'?'quiz2':paper||bank.replace('测验','quiz');
+    const id = unitid||String(Number(serial)-(group==='quiz3'?30:0));
+    const unit = unitid||pair;
+    const body = unitid?node.querySelector('.onecheck'):node;
+    const tip = body.querySelector('.tip').cloneNode(true);
+    tip.querySelector('b')?.remove();
+    let options = [...body.querySelectorAll('.pick span')].map(o=>o.textContent);
+    if(!options.length)options=[...body.querySelectorAll(':scope > p:not(.intro)')].map(o=>o.textContent.replace(/^[A-E]\s+/,''));
+    const label = body.querySelector('.eyebrow span')?.textContent.split(' · ')[0].replace(/题$/,'');
+    const question = {
+      ownerId:'embedded-'+group,id,group,unit,record,
+      type:types[label]||(options.length===2?'judge':correct?.length>1?'multiple':'single'),
+      stem:body.querySelector('h4').textContent,options,answer:correct||'',self:!correct,
+      analysis:tip.textContent.trim(),caption:groups.get(group)+' · 第 '+id+' 题',
+      image:body.querySelector('img'),attachment:body.querySelector('.intro')?.textContent,
+      draft:body.querySelector('textarea'),lesson:titles[unit-1],
+      get saved(){return node.dataset.saved||''},
+      saveAnswer(answer){setAnswer(node,answer,false,true)}
+    };
+    if(record)byRecord.set(record,question);
+    return question;
+  }
+  const originals=[...list.querySelectorAll('[data-bank]')].map(toQuestion);
+  const intro=lessons.map(toQuestion);
+  function deck(key,title,questions){
+    const graded=questions.filter(q=>!q.self).length;
+    return {
+      id:'embedded-'+key,course:'embedded',courseName:'嵌入式系统',title,
+      questions,source:'嵌入式系统 · '+title,meta:questions.length+' 题',
+      note:(graded?'自动判分 '+graded+' 题。':'')+(graded<questions.length?'自评 '+(questions.length-graded)+' 题，不计入正确率。':'')+'答案仅供复习参考。'
+    };
+  }
+  const decks=[deck('bank','全部原题',originals)];
+  for(const [key,title] of groups){
+    if(key==='h1')decks.push(deck('homework','全部作业',originals.filter(q=>q.group.startsWith('h'))));
+    decks.push(deck(key,title,key==='test'?intro:originals.filter(q=>q.group===key)));
+  }
+  const host=root.querySelector('#embedded-cards');
+  function mount(state){
+    const drawer=window.LearningExamDrawer;
+    if(!drawer)return;
+    let key=state.page==='test'?'test':state.subset==='作业'?state.paper||'homework':state.subset.replace('测验','quiz')||'bank';
+    let choices=decks;
+    if(state.pair){
+      const related=originals.filter(q=>q.unit===state.pair);
+      key='unit'+state.pair;
+      choices=[deck(key,titles[state.pair-1],related.length?related:[intro[state.pair-1]]),...decks];
+    }else if(state.page==='wrong'){
+      key='course';
+      choices=[deck(key,'原题与入门自测',[...originals,...intro]),...decks];
+    }
+    drawer.mountInline(host,'embedded-'+key,{exams:choices,questionId:state.serial,wrong:state.page==='wrong'});
+    state.serial='';
+  }
+  function selectDeck(id){
+    const key=id.slice('embedded-'.length);
+    if(!decks.some(d=>d.id===id))return;
+    const subset=key.startsWith('quiz')?key.replace('quiz','测验'):key.startsWith('h')?'作业':'';
+    Object.assign(stateFor(root),{page:key==='test'?'test':'bank',subset,pair:'',paper:/^h\d/.test(key)?key:'',serial:''});
+    const url=new URL(location.href);
+    url.hash=id;
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
+  }
+  window.EmbeddedPractice={mount,selectDeck,byRecord,host};
 })();

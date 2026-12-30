@@ -133,6 +133,21 @@
 .le-finish{border:1px solid #d4dddb;border-radius:10px;background:#fff;color:#334f55;padding:10px 16px;font-size:14px}
 .le-finish:hover{background:#f3f7f6;color:#334f55}
 .inline-learning-host{min-width:0}
+#embedded-cards{overflow-wrap:anywhere;scroll-margin-top:90px}
+#embedded-cards :is(.le-setup,.le-card,.le-options){grid-template-columns:minmax(0,1fr)}
+#embedded-cards :is(.le-field,.le-select,.le-option span,.le-progress progress){min-width:0}
+#embedded-cards .le-field .le-include{display:flex;gap:6px;align-items:center;margin:12px 0 0;cursor:pointer}
+#embedded-cards .le-include input{width:16px;height:16px;accent-color:#0a6c58}
+#embedded-cards .le-progress .le-finish{flex:none;width:auto;font-size:13px;padding:6px 10px}
+#embedded-cards :is(.le-card,.le-done,#le-reveal-slot){scroll-margin-block:95px 60px}
+#embedded-cards .le-answer p{margin:10px 0 0;white-space:pre-wrap}
+#embedded-cards .le-draft{width:100%;padding:12px;font:inherit;resize:vertical;border:1px solid #cadad6;border-radius:8px;background:white}
+#embedded-cards .emb-figure img{max-width:100%;max-height:55vh;object-fit:contain}
+#embedded-cards .le-start:disabled{opacity:.55;cursor:not-allowed}
+#embedded-cards .le-head small{letter-spacing:0}
+#embedded-cards .le-head{position:static;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#embedded-cards .le-progress progress{width:0}
+#embedded-cards .le-option span{white-space:pre-wrap}
 .le-overlay.le-inline{position:static;inset:auto;z-index:auto;display:block;padding:0;background:transparent;backdrop-filter:none;place-items:initial}
 .le-overlay.le-inline[hidden]{display:none!important}
 .le-overlay.le-inline .le-dialog{width:100%;max-height:none;overflow:visible;border:1px solid #d6e3df;border-radius:16px;box-shadow:0 8px 26px #123e3c12}
