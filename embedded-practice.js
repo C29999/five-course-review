@@ -153,8 +153,10 @@
     final:{2:'memory',4:'priority',12:'modes',15:'bl',16:'modes',20:'banks',23:'status',26:'modes',27:'mvn'}
   };
   function attachLab(card,question){
+    const topic=question.group==='final'?({3:'address',6:'nzcv',22:'nzcv',27:'mvn',29:'perms'})[question.id]:
+      question.group==='quiz2'&&Number(question.id)===20?'address':null;
     const lab=demonstrations[question.group]?.[question.id];
-    if(!lab)return;
+    if(!topic&&!lab)return;
     const button=document.createElement('button');
     button.type='button';
     button.className='emb-demo';
@@ -164,11 +166,14 @@
     button.onclick=()=>{
       const dialog=document.createElement('dialog');
       dialog.className='emb-lab-dialog';
-      dialog.setAttribute('aria-label','ARM 动态演示');
+      dialog.setAttribute('aria-label','题目动态演示');
       dialog.innerHTML=`<div><strong></strong><button type="button" autofocus>${window.studyIcons.x}返回作答</button></div><iframe title="ARM 交互实验"></iframe>`;
       dialog.querySelector('strong').textContent=question.caption;
       const frame=dialog.querySelector('iframe');
-      frame.src=`ARM-lab.html?lab=${lab}&example=${question.group}-${question.id}`;
+      if(topic){
+        frame.title='嵌入式系统分步讲解';
+        frame.src='embedded-lessons.html#'+topic;
+      }else frame.src=`ARM-lab.html?lab=${lab}&example=${question.group}-${question.id}`;
       const closeDemo=event=>{
         if(event.source!==frame.contentWindow || event.data!=='close-embedded-demo')return;
         if(location.protocol==='file:' || event.origin===location.origin)dialog.close();

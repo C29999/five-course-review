@@ -575,7 +575,12 @@
     const countValue = poolCount ? Math.min(poolCount, Math.max(1, countAll ? poolCount : Number(state.count) || 1)) : 1;
     setup.innerHTML = `
       <div class="le-field"><label for="le-exam">题库</label><select class="le-select" id="le-exam">${examOptions}</select></div>
-      ${state.exam.mixed ? `<div class="emb-lab-link"><a href="ARM-lab.html" target="_blank" rel="noopener">${window.studyIcons.play}ARM 指令实验室 ${window.studyIcons["arrow-up-right"]}</a><span>12 个动态实验</span></div>` : ""}
+      ${state.exam.mixed ? `<div class="emb-lab-link">
+        <a href="ARM-lab.html" target="_blank" rel="noopener">${window.studyIcons.play}ARM 指令实验室 ${window.studyIcons["arrow-up-right"]}</a>
+        <a href="embedded-review-a4.pdf" target="_blank" rel="noopener">${window.studyIcons["file-text"]}全课 A4 速查</a>
+        <div class="emb-concepts">${[['mvn','MOV 与 MVN'],['address','四种寻址'],['nzcv','NZCV 标志位'],['perms','Linux 权限']].map(([key,label])=>
+          `<a href="embedded-lessons.html#${key}" target="_blank" rel="noopener">${window.studyIcons.play}${label}</a>`).join('')}</div>
+      </div>` : ""}
       ${embedded() && state.exam.past ? '<div class="past-actions"><a href="#embedded-priority">测验与上年期末混刷 →</a></div>' : ""}
       <div class="le-stats" role="status">
         <span title="累计作答 ${attemptSummary.attempts} 次"><b>${attemptSummary.questions}</b><small>已练题</small></span>
