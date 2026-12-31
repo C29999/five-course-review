@@ -153,8 +153,10 @@
     final:{2:'memory',4:'priority',12:'modes',15:'bl',16:'modes',20:'banks',23:'status',26:'modes',27:'mvn'}
   };
   function attachLab(card,question){
-    const topic=question.group==='final'?({3:'address',6:'nzcv',22:'nzcv',27:'mvn',29:'perms'})[question.id]:
-      question.group==='quiz2'&&Number(question.id)===20?'address':null;
+    const topic={
+      final:{3:'address',5:'boot',6:'nzcv',22:'nzcv',27:'mvn',29:'perms',31:'boot'},
+      quiz2:{20:'address'},quiz3:{24:'boot'},h10:{1:'boot',12:'boot'},test:{16:'boot'}
+    }[question.group]?.[question.id];
     const lab=demonstrations[question.group]?.[question.id];
     if(!topic&&!lab)return;
     const button=document.createElement('button');

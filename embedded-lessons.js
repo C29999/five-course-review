@@ -110,7 +110,7 @@
     host.querySelectorAll('[data-address]').forEach((b,i)=>b.onclick=()=>show(i));
     show(3);
   }
-  const topics={mvn:movLesson,address:addressing,nzcv:window.EmbeddedLessons.nzcv,perms:window.EmbeddedLessons.perms};
+  const topics={mvn:movLesson,address:addressing,nzcv:window.EmbeddedLessons.nzcv,perms:window.EmbeddedLessons.perms,boot:window.EmbeddedLessons.boot};
   let dispose;
   function openLesson(){
     const key=location.hash.slice(1);
